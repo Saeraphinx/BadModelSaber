@@ -83,6 +83,7 @@
       "customLicense": "Custom License...",
       "source": "Source",
       "viewSource": "View Source",
+      "encoreRepoUrl": "Encore Repository URL",
       "uploadAt": "Upload at",
       "fileHash": "File Hash"
     },
@@ -273,6 +274,8 @@
     "nameIdExplanation": "The Manifest ID is a unique identifier for this project that is used in the manifest (e.g. the \"id\" field in a BSIPA manifest) of all of your versions. It is typically the same as the name. This cannot be changed after the project is created.",
     "deprecatedVersionWarning": "Your selected game version is no longer supported.",
     "deprecatedVersionWarningDescription": "This version is no longer community supported and may not receive mod updates. Please consider updating your game to a more recent or supported version.",
+    "encoreRepoAvailable": "Encore Unofficial Repository is available!",
+    "encoreRepoAvailableDescription": "This project has an unofficial Encore Repository available for use. You can use this to receive updates from the author directly via the repository. Using this repository is not required. <b>Versions obtained through the repository have not been verified by the approval team. Use at your own risk!</b>",
     "createProject": {
       "title": "Create Project",
       "subtitle": "Please fill out the form below to create a new project.",
