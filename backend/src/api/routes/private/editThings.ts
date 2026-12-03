@@ -123,6 +123,7 @@ export const updateThingsRouter = router({
                 category: true,
                 summary: true,
                 gitUrl: true,
+                encoreRepoUrl: true,
             }).extend({
                 authorIds: z.array(dbId).min(1),
             }).strict().partial()

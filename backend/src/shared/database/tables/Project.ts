@@ -21,7 +21,7 @@ import { GameVersion } from "./GameVersion.ts";
 
 
 export type ProjectInfer = InferAttributes<Project>;
-export type ProjectAllowedEdit = Partial<Pick<Project, `name` | `summary` | `description` | `category` | `gitUrl` | `collaboratorIds`> & { authorIds: number[] }>;
+export type ProjectAllowedEdit = Partial<Pick<Project, `name` | `summary` | `description` | `category` | `gitUrl` | `collaboratorIds` | `encoreRepoUrl`> & { authorIds: number[] }>;
 export type ProjectWhereOptions = WhereOptions<Project>;
 export type ProjectValidStatuses = Status.Public | Status.Private | Status.Removed;
 export const ProjectValidStatusesArray = [Status.Public, Status.Private, Status.Removed] as const;
@@ -90,6 +90,13 @@ export class Project extends Model<InferAttributes<Project>, InferCreationAttrib
     @Column(DataType.TEXT)
     declare gitUrl: string; // the URL of the project's git repository
 
+    /**
+     * The URL of the project's encore repository page. Usually, these are per user rather than per project. As such, multiple projects may share the same encore URL.
+     */
+    @AllowNull(true)
+    @Column(DataType.STRING)
+    declare encoreRepoUrl: string | null; // the URL of the project's encore page
+
     @AllowNull(true)
     @Column(DataType.INTEGER)
     declare lastApprovedById: CreationOptional<number> | null;
@@ -112,7 +119,7 @@ export class Project extends Model<InferAttributes<Project>, InferCreationAttrib
     @AllowNull(false)
     @Default(false)
     @Column(DataType.BOOLEAN)
-    declare isFeatured: CreationOptional<boolean>; 
+    declare isFeatured: CreationOptional<boolean>;
 
     @CreatedAt
     declare readonly createdAt: CreationOptional<Date>;
@@ -166,6 +173,7 @@ export class Project extends Model<InferAttributes<Project>, InferCreationAttrib
         status: z.enum(ProjectValidStatusesArray),
         iconFileName: z.string(),
         gitUrl: z.url(),
+        encoreRepoUrl: z.url().nullable(),
         lastApprovedById: dbId.nullable(),
         lastUpdatedById: dbId,
         collaboratorIds: z.array(dbId),
@@ -179,6 +187,7 @@ export class Project extends Model<InferAttributes<Project>, InferCreationAttrib
     public static validatorCreation = z.object({
         ...Project.validator.shape,
         id: Project.validator.shape.id.or(z.instanceof(Literal)).nullish(),
+        encoreRepoUrl: Project.validator.shape.encoreRepoUrl.nullish(),
         collaboratorIds: Project.validator.shape.collaboratorIds.nullish(),
         status: Project.validator.shape.status.nullish(),
         statusHistory: Project.validator.shape.statusHistory.nullish(),
@@ -452,6 +461,7 @@ export class Project extends Model<InferAttributes<Project>, InferCreationAttrib
             category: data.category ?? this.category,
             gitUrl: data.gitUrl ?? this.gitUrl,
             collaboratorIds: data.collaboratorIds ?? this.collaboratorIds,
+            encoreRepoUrl: data.encoreRepoUrl ?? this.encoreRepoUrl,
         });
         if (data.authorIds) {
             await this.$set(`authors`, data.authorIds);
@@ -602,6 +612,7 @@ export class Project extends Model<InferAttributes<Project>, InferCreationAttrib
             status: this.status,
             iconFileUrl: this.iconUrl,
             gitUrl: this.gitUrl,
+            encoreRepoUrl: this.encoreRepoUrl,
             statusHistory: this.statusHistory,
             createdAt: this.createdAt,
             updatedAt: this.updatedAt,
