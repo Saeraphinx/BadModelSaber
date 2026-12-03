@@ -12,7 +12,7 @@
   import Label from "$shadcn/components/ui/label/label.svelte";
   import * as Select from "$shadcn/components/ui/select";
   import { Spinner } from "$shadcn/components/ui/spinner";
-  import { CheckIcon } from "@lucide/svelte";
+  import { CheckIcon, TriangleAlertIcon } from "@lucide/svelte";
   import JSZip from "jszip";
   import { parse, validRange } from "semver";
   import { onMount } from "svelte";
@@ -235,6 +235,15 @@
       <span>
         <Label class="p-1 pb-2" for="supportedGameVersions">{m[`common.dataTable.supportedGameVersions`]()}</Label>
         <GameVersionSelector bind:selectedGameVersionIds={supportedGameVersionIds} {gameVersions} />
+        {#if supportedGameVersionIds.length > 0 && supportedGameVersionIds.every(id => gameVersions.find(v => v.id === id)?.isDeprecated)}
+          <div class="flex flex-col gap-2 bg-orange-800/20 px-4 py-2 rounded-md">
+            <div class="flex flex-row items-center gap-2">
+              <TriangleAlertIcon class="h-16 w-16 text-amber-500 mx-1" />
+            <span class="text-base/tight text-amber-500">{m[`mods.deprecatedVersionUploadWarning`]()}</span>
+          </div>
+          <span class="text-xs text-orange-300">{m[`mods.deprecatedVersionUploadWarningDescription`]()}</span>
+        </div>
+        {/if}
       </span>
     </div>
     <!-- dependencies -->

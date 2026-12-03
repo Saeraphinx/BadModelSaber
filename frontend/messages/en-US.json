@@ -276,6 +276,8 @@
     "nameIdExplanation": "The Manifest ID is a unique identifier for this project that is used in the manifest (e.g. the \"id\" field in a BSIPA manifest) of all of your versions. It is typically the same as the name. This cannot be changed after the project is created.",
     "deprecatedVersionWarning": "Your selected game version is no longer supported.",
     "deprecatedVersionWarningDescription": "This version is no longer community supported and may not receive mod updates. Please consider updating your game to a more recent or supported version.",
+    "deprecatedVersionUploadWarning": "You are attempting to upload a version for a deprecated game version.",
+    "deprecatedVersionUploadWarningDescription": "All of the versions that you have selected are currently marked as deprecated. Approvers typically do not review these versions, and they may not be approved for public release. We still encourage you to upload them, as they will go through an automatic process and will eventually be made available to users.",
     "createProject": {
       "title": "Create Project",
       "subtitle": "Please fill out the form below to create a new project.",
