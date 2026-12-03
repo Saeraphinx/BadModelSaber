@@ -42,7 +42,7 @@
   <img src="/modelsaber-logo-web.svg" alt="ModelSaber Logo" class="h-24 w-24" />
   <h1 class="text-4xl font-bold">{ m[`homepage.title`]() }</h1>
   <p class="text-lg text-gray-500 text-center">{ subtitle }</p>
-  <div class="flex flex-row justify-center gap-2 mt-2">
+  <div class="flex flex-row flex-wrap justify-center gap-2 mt-2">
     <Button href="/mods">{ m[`homepage.buttons.browseMods`]() }</Button>
     <Button variant="outline" href="/assets">{ m[`homepage.buttons.browseAssets`]() }</Button>
     <Button variant="outline" href="https://bsmg.wiki">{ m[`homepage.buttons.wiki`]() } <ExternalLinkIcon /></Button>
