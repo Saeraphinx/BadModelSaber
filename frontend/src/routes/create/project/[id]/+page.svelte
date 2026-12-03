@@ -239,9 +239,9 @@
           <div class="flex flex-col gap-2 bg-orange-800/20 px-4 py-2 rounded-md">
             <div class="flex flex-row items-center gap-2">
               <TriangleAlertIcon class="h-16 w-16 text-amber-500 mx-1" />
-            <span class="text-base/tight text-amber-500">{m[`mods.deprecatedVersionUploadWarning`]()}</span>
+            <span class="text-base/tight text-amber-500">{m[`mods.createVersion.deprecatedVersionUploadWarning`]()}</span>
           </div>
-          <span class="text-xs text-orange-300">{m[`mods.deprecatedVersionUploadWarningDescription`]()}</span>
+          <span class="text-xs text-orange-300">{m[`mods.createVersion.deprecatedVersionUploadWarningDescription`]()}</span>
         </div>
         {/if}
       </span>
