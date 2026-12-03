@@ -600,6 +600,7 @@ export const projectApiV3Schema = z.object({
   status: z.enum(Status),
   iconFileUrl: z.url(),
   gitUrl: z.url(),
+  encoreRepoUrl: z.url().nullable(),
   statusHistory: z.array(statusHistorySchema),
   translation: z.object({
     name: z.string().nullable(),
