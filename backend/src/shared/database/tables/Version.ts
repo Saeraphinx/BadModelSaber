@@ -551,6 +551,8 @@ export class Version extends Model<InferAttributes<Version>, InferCreationAttrib
         }
         this.lastUpdatedById = user.id;
         await this.save();
+        // todo: clean this
+        Logger.info(`Version ${this.id} updated by user ${user.id}. ${JSON.stringify(data)}`);
         Webhooks.sendWebhookLog((await this.project)?.gameName || `unknown`, WebhookLogType.Text_Edited, false, WebhookPayloadGenerator.generateEditedThingPayload(this, user, this.projectId));
         return this;
     }
