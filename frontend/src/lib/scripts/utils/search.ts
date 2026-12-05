@@ -26,14 +26,14 @@ export function generateAssetSearchEngine(assets: AssetApiV3[]) {
 
 export function generateProjectSearchEngine(mods: {project: ProjectApiV3, version: VersionApiV3}[]) {
   const searchEngine = new Index({
-    tokenize: "tolerant"
+    tokenize: "bidirectional"
   })
 
   let returnMap = new Map<number, ElementType<typeof mods>>();
 
   mods.forEach((mod) => {
     returnMap.set(mod.project.id, mod);
-    searchEngine.add(mod.project.id, `${mod.project.name} ${mod.project.description} ${mod.project.authors.map((a) => `${a.displayName} ${a.username}`).join(` `)} }`);
+    searchEngine.add(mod.project.id, `${mod.project.name} ${mod.project.nameId} ${mod.project.summary} ${mod.project.authors.map((a) => `${a.displayName} ${a.username}`).join(` `)} }`);
   });
 
   return {
