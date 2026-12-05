@@ -142,7 +142,7 @@
   "search.filters": "Fiwtews",
   "search.cardsPerPage": "# pew page",
   "search.pagination.perPage": "{{count}} per page",
-  "search.pagination.summary": "{{start}}-{{end}} of {{total}} results",
+  "search.pagination.summary": "{{start}}-{{end}} of {{count}} results",
   "search.placeholder": "Seawch...",
   "search.cardSizes.linked": "Winked",
   "search.cardSizes.small": "Smaww",
