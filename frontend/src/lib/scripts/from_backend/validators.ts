@@ -70,6 +70,8 @@ export const zProject = z.object({
   lastUpdatedById: dbId,
   collaboratorIds: z.array(dbId),
   statusHistory: z.array(statusHistorySchema),
+  encoreRepoUrl: z.url().nullable(),
+  isFeatured: z.boolean(),
   createdAt: z.date(),
   updatedAt: z.date(),
   deletedAt: z.date().nullable(),

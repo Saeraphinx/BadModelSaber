@@ -290,7 +290,9 @@
       "thumbnailFooter": "Please ensure your icon follows the rules listed above.",
       "fetchReadme": "Fetch Readme from GitHub",
       "fetchReadmeError": "Could not fetch README from GitHub. Please make sure the repository has a README.md file in the root directory.",
-      "fetchReadmeSuccess": "Fetched README from GitHub successfully. You can now save it as the description translation."
+      "fetchReadmeSuccess": "Fetched README from GitHub successfully. You can now save it as the description translation.",
+      "encoreRepoAbout": "Encore User Repository URL",
+      "encoreRepoAboutDescription": "An optional URL to an Encore User Repository for this project. Users can add this repository to receive updates directly from the author. This is only available for users who are using Encore as their mod manager."
     },
     "createVersion": {
       "title": "Create Version for {{projectName}}",
