@@ -172,7 +172,7 @@
     "cardsPerPage": "每页数量",
     "pagination": {
       "perPage": "每页 {{count}} 条",
-      "summary": "{{start}}-{{end}} / 共 {{total}} 条"
+      "summary": "{{start}}-{{end}} / 共 {{count}} 条"
     },
     "placeholder": "搜索...",
     "cardSizes": {

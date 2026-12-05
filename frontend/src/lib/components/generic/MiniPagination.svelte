@@ -17,7 +17,7 @@
     return m[`search.pagination.summary`]({
       start: (currentPage - 1) * selectedPageSize + 1,
       end: selectedPageSize * currentPage > totalCount ? totalCount : selectedPageSize * currentPage,
-      total: totalCount,
+      count: totalCount,
     });
   });
 </script>

@@ -173,7 +173,10 @@
     "cardsPerPage": "# per page",
     "pagination": {
       "perPage": "{{count}} per page",
-      "summary": "{{start}}-{{end}} of {{total}} results"
+      "summary": "{{start}}-{{end}} of {{count}} results",
+      "summary_zero": "No results",
+      "summary_one": "{{start}}-{{end}} of {{count}} result",
+      "summary_other": "{{start}}-{{end}} of {{count}} results"
     },
     "placeholder": "Search...",
     "cardSizes": {
