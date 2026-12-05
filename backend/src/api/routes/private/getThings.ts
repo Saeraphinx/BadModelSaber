@@ -119,9 +119,7 @@ export const getThingsInternalRouter = router({
                     include: [{
                         model: User,
                     }]
-                }, {
-                    model: GameVersion,
-                }],
+                }, GameVersion],
             });
 
             let output = await Promise.all(versions

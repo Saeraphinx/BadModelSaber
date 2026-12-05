@@ -5,7 +5,7 @@ import z from "zod/v4";
 import { Game } from "./Game.ts";
 import { Logger } from "../../Logger.ts";
 import { DEFAULT_BSMG_MODDERS_USER_ID, User } from "./User.ts";
-import { ProjectAuthor } from "./Junctions.ts";
+import { ProjectAuthor, VersionGameVersion } from "./Junctions.ts";
 import { Version } from "./Version.ts";
 import { satisfies } from "semver";
 import { Translation } from "./Translation.ts";
@@ -300,8 +300,18 @@ export class Project extends Model<InferAttributes<Project>, InferCreationAttrib
     // #endregion
     // #region Version Lookups
     public async getLatestVersion(supportedGameVersionIds?: number, semverRange?: string, statuses: Status[] = [Status.Verified]): Promise<Version | null> {
+        let versionIds = await VersionGameVersion.findAll({
+            where: {
+                gameVersionId: supportedGameVersionIds,
+            },
+            attributes: [`versionId`],
+        }).then(versions => versions.map(v => v.versionId));
+
         let whereOptions: WhereOptions<Version> = {
             projectId: this.id,
+            id: {
+                [Op.in]: versionIds,
+            }
         }
 
         if (statuses && statuses.length > 0) {
@@ -309,17 +319,10 @@ export class Project extends Model<InferAttributes<Project>, InferCreationAttrib
                 [Op.in]: statuses,
             };
         }
+
         let sermverOnly = await Version.findAll({
             where: whereOptions,
             attributes: [`id`, `semver`],
-            include: supportedGameVersionIds ? [{
-                model: GameVersion,
-                where: {
-                    id: supportedGameVersionIds,
-                },
-                through: { attributes: [] },
-                required: true,
-            }] : [],
         }).then(versions => versions.sort((a, b) => {
             if (a.semver && b.semver) {
                 return b.semver.compare(a.semver);

@@ -208,6 +208,7 @@
     let promises = [];
     for (const modId of baSelectedVersionIds) {
       let version = modsEligibleForBulkAction.find((mod) => mod.version.id === modId)?.version;
+      debugger;
       let gameVersionIds = version?.supportedGameVersions.map((gv) => gv.id) ?? [];
       if (gameVersionIds.length === 0) {
         toast.error(`Mod with ID ${modId} does not have any supported game versions. Skipping.`);
