@@ -1,4 +1,4 @@
-import { GameVersion, ModApiV1, ModApiV1Schema, ModApiv2Schema, ModVersionsApiv2Schema, Project, Status, User, Version } from "../../../../shared/Database.ts";
+import { GameVersion, ModApiV1, ModApiV1Schema, ModApiv2Schema, ModVersionsApiv2Schema, Project, Status, User, Version, VersionGameVersion } from "../../../../shared/Database.ts";
 import { z } from "zod/v4";
 import { anyProcedure, router } from "../../../trpc.ts";
 import { coerce, compare } from "semver";
@@ -81,13 +81,6 @@ export const getModsV1Router = router({
         .output(z.array(ModApiV1Schema))
         .query(async ({ input, ctx }) => {
             let showUnverified = input.status !== `approved`
-            let gameVersionWhereOptions: WhereOptions<GameVersion> = {
-                gameName: 'beatsaber',
-            };
-
-            if (input.gameVersion) {
-                gameVersionWhereOptions.version = input.gameVersion;
-            }
 
             const cache = QueryCache.modV1Cache.get(JSON.stringify(input));
             if (cache) {
@@ -95,16 +88,27 @@ export const getModsV1Router = router({
                 return cache;
             }
 
+            let allowedGameVersions = await GameVersion.findAll({
+                where: {
+                    gameName: `beatsaber`,
+                    ...(input.gameVersion ? { version: input.gameVersion } : {}),
+                },
+                attributes: [`id`],
+            }).then(versions => versions.map(v => v.id));
+
+            let allowedIds = await VersionGameVersion.findAll({
+                where: {
+                    gameVersionId: allowedGameVersions,
+                },
+                attributes: [`versionId`],
+            }).then(versions => versions.map(v => v.versionId));
+
             let versions = await Version.findAll({
                 where: {
                     status: showUnverified ? [Status.Verified, Status.Unverified, Status.Queue, Status.Testing] : [Status.Verified],
+                    id: { [Op.in]: allowedIds },
                 },
-                include: [Project, User, {
-                    model: GameVersion,
-                    where: gameVersionWhereOptions,
-                    through: { attributes: [] },
-                    required: true,
-                }],
+                include: [Project, User, GameVersion],
             });
 
             let output = await Promise.all(versions.sort((a, b) => compare(b.semver, a.semver)) // sort versions in descending order

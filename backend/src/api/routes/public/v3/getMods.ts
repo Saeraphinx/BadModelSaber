@@ -1,5 +1,5 @@
 import { Logger } from "../../../../shared/Logger.ts";
-import { availableBackendLocaleCodes, GameVersion, GameVersionWhereOptions, Project, ProjectApiV3, projectApiV3Schema, ProjectWhereOptions, Status, User, UserPermissions, Version, VersionApiV3, versionApiV3Schema, VersionValidStatusesArray } from "../../../../shared/Database.ts";
+import { availableBackendLocaleCodes, GameVersion, GameVersionWhereOptions, Project, ProjectApiV3, projectApiV3Schema, ProjectWhereOptions, Status, User, UserPermissions, Version, VersionApiV3, versionApiV3Schema, VersionGameVersion, VersionValidStatusesArray } from "../../../../shared/Database.ts";
 import { anyGameProcedure, anyProcedure, gameProcedure, router } from "../../../trpc.ts";
 import z from "zod/v4";
 import { TRPCError } from "@trpc/server";
@@ -47,20 +47,31 @@ export const GetModsV3 = router({
                 };
             }   
 
-            const availableGameVerison = await GameVersion.findAll({
+            const availableGameVerisonIds = await GameVersion.findAll({
                 where: gvWhereOptions,
                 attributes: ['id']
             }).then(gv => gv.map(g => g.id));
 
-            if (availableGameVerison.length === 0) {
+            if (availableGameVerisonIds.length === 0) {
                 throw new TRPCError({ code: 'NOT_FOUND', message: 'No game versions found for the specified game and version.' });
             }
 
+            const matches = await VersionGameVersion.findAll({
+                where: { gameVersionId: { [Op.in]: availableGameVerisonIds } },
+                attributes: ["versionId"],
+            }).then(matches => matches.map(m => m.versionId));
+
             let projectFilters: WhereOptions<Project> = {};
             let userFilters: WhereOptions<User> = {};
-            let versionFilters: WhereOptions<Version> = {};
+            let versionFilters: WhereOptions<Version> = {
+                id: {
+                    [Op.in]: matches,
+                },
+            };
+
             if (input.name) {
                 projectFilters = {
+                    ...projectFilters,
                     name: {
                         [Op.iLike]: `%${escapeLike(input.name)}%`
                     }
@@ -69,6 +80,7 @@ export const GetModsV3 = router({
 
             if (input.authors && input.authors.length > 0) {
                 userFilters = {
+                    ...userFilters,
                     id: {
                         [Op.in]: input.authors,
                     }
@@ -78,6 +90,7 @@ export const GetModsV3 = router({
             if (input.status && input.status.length > 0) {
                 if (input.status.every(s => User.getAllowedStatuses(ctx.user, 'mod', input.gameName).includes(s))) {
                     versionFilters = {
+                        ...versionFilters,
                         status: {
                             [Op.in]: input.status,
                         },
@@ -114,12 +127,7 @@ export const GetModsV3 = router({
                             [Op.in]: User.getAllowedStatuses(ctx.user, 'mod'),
                         }
                     },
-                }, {
-                    model: GameVersion,
-                    where: {
-                        id: availableGameVerison
-                    },
-                }],
+                }, GameVersion],
             }).then(v => {
                 timingString += `, db;dur=${Date.now() - startTime}`;
                 startTime = Date.now();

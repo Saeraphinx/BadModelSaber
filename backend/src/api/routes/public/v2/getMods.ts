@@ -1,4 +1,4 @@
-import { GameVersion, ModApiv2Schema, ModVersionsApiv2Schema, Project, Status, User, UserPermissions, Version } from "../../../../shared/Database.ts";
+import { GameVersion, ModApiv2Schema, ModVersionsApiv2Schema, Project, Status, User, UserPermissions, Version, VersionGameVersion } from "../../../../shared/Database.ts";
 import { z } from "zod/v4";
 import { Op, WhereOptions, Sequelize } from "sequelize";
 import { anyProcedure, router } from "../../../trpc.ts";
@@ -32,12 +32,6 @@ export const getModsV2Router = router({
         .query(async ({ input, ctx }) => {
             let timingString = ``;
             let startTime = Date.now();
-            let gameVersionWhereOptions: WhereOptions<GameVersion> = {
-                gameName: input.gameName.toLowerCase(), // case insensitive, bsmanager defaults to BeatSaber
-            };
-            if (input.gameVersion) {
-                gameVersionWhereOptions.version = input.gameVersion;
-            }
 
             let allowedStatuses: Status[];
             switch (input.status) {
@@ -71,10 +65,26 @@ export const getModsV2Router = router({
                 return cache;
             }
 
+            let allowedGameVersions = await GameVersion.findAll({
+                where: {
+                    gameName: input.gameName.toLowerCase(),
+                    ...(input.gameVersion ? { version: input.gameVersion } : {}),
+                },
+                attributes: [`id`],
+            }).then(versions => versions.map(v => v.id));
+
+            let allowedIds = await VersionGameVersion.findAll({
+                where: {
+                    gameVersionId: allowedGameVersions,
+                },
+                attributes: [`versionId`],
+            }).then(versions => versions.map(v => v.versionId));
+
             let versions = await Version.findAll({
                 where: {
                     status: allowedStatuses,
                     platform: { [Op.in]: platforms },
+                    id: { [Op.in]: allowedIds },
                 },
                 include: [User, {
                     model: Project,
@@ -82,12 +92,8 @@ export const getModsV2Router = router({
                     where: {
                         status: [Status.Public]
                     }
-                }, {
-                        model: GameVersion,
-                        where: gameVersionWhereOptions,
-                        through: { attributes: [] },
-                        required: true, // inner join
-                    }],
+                }, { model: GameVersion }
+                ],
                 order: [['projectId', 'ASC'], ['semver', 'DESC']],
             }).then(results => {
                 timingString += `db;dur=${Date.now() - startTime}`;
