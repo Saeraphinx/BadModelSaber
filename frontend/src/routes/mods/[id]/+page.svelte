@@ -15,7 +15,8 @@
   import * as Tabs from "$shadcn/components/ui/tabs/index.js";
   import Textarea from "$shadcn/components/ui/textarea/textarea.svelte";
   import * as Select from "$shadcn/components/ui/select";
-  import { SquarePenIcon, LanguagesIcon, PlusIcon, UploadIcon, BadgeInfoIcon } from "@lucide/svelte";
+  import * as HoverCard from "$shadcn/components/ui/hover-card";
+  import { SquarePenIcon, LanguagesIcon, PlusIcon, UploadIcon, BadgeInfoIcon, InfoIcon } from "@lucide/svelte";
   import UserBadge from "$lib/components/users/UserBadge.svelte";
   import UserSelectionDialog from "$lib/components/dialogs/UserSelectionDialog.svelte";
   import { zProject } from "$lib/scripts/from_backend/validators.js";
@@ -75,6 +76,7 @@
   let editedAuthors = $state<UserApiV3[]>([]);
   let editedCollaborators = $state<UserApiV3[]>([]);
   let editedGitUrl = $state(``);
+  let editedEncoreUrl: string | null = $state(null);
   let editedIconFile: FileList | undefined = $state();
 
   let isTranslating = $state(false);
@@ -92,6 +94,7 @@
     editedCategory = project.category;
     editedAuthors = project.authors;
     editedGitUrl = project.gitUrl;
+    editedEncoreUrl = project.encoreRepoUrl;
     //editedCollaborators // gets loaded below
 
     isTranslating = false;
@@ -112,6 +115,7 @@
         description: true,
         category: true,
         gitUrl: true,
+        encoreRepoUrl: true,
         authorIds: true,
         collaboratorIds: true,
       })
@@ -121,6 +125,7 @@
         description: editedDescription,
         category: editedCategory,
         gitUrl: editedGitUrl,
+        encoreRepoUrl: editedEncoreUrl,
         authorIds: userIds,
         collaboratorIds: collaboratorIds,
       });
@@ -418,6 +423,19 @@
             <Input id="summary" bind:value={editedSummary} />
             <Label for="sourceurl">{m[`common.dataTable.sourceUrl`]()}</Label>
             <Input id="sourceurl" bind:value={editedGitUrl} />
+            <span class="flex flex-row items-center gap-1">
+              <Label for="encoreUrl">{m[`common.dataTable.encoreRepoUrl`]()}</Label>
+              <HoverCard.Root>
+                <HoverCard.Trigger>
+                  <InfoIcon class="h-4 w-4" />
+                </HoverCard.Trigger>
+                <HoverCard.Content>
+                  <p class="text-base font-semibold">{m[`mods.createProject.encoreRepoAbout`]()}</p>
+                  <p class="text-sm text-muted-foreground">{m[`mods.createProject.encoreRepoAboutDescription`]()}</p>
+                </HoverCard.Content>
+              </HoverCard.Root>
+            </span>
+            <Input id="encoreUrl" bind:value={editedEncoreUrl} />
             <Label for="category">{m[`common.dataTable.category`]()}</Label>
             <Select.Root type="single" bind:value={editedCategory}>
               <Select.Trigger class="w-full" id="category">
