@@ -61,7 +61,8 @@ export class Webhooks {
         for (let webhookConfig of webhookConfigs) {
             if (webhookConfig.types.includes(type) && webhookConfig.isAssetWebhook === isAssetWebhook) {
                 try {
-                    let res = await webhookConfig.client.send(await payload);
+                    let payloadResult = await payload;
+                    let res = await webhookConfig.client.send(payloadResult);
                     Logger.info(`Sent webhook log of type ${type} to ${webhookConfig.url} for game ${gameName}`);
                     results.push(res);
                 } catch (error) {
@@ -106,7 +107,7 @@ export class WebhookPayloadGenerator {
                     url: `${EnvConfig.server.frontendUrl}/users/${userPreformingAction.id}`
                 },
                 title: `${capitalizeWords(type)} Status Updated`,
-                url: `${EnvConfig.server.frontendUrl}/${thing}s/${thing.id}`,
+                url: `${EnvConfig.server.frontendUrl}/${type}s/${thing.id}`,
                 thumbnail: { url: thingIconUrl as string },
                 description: `The status of the ${type} **${thing instanceof Version ? parentIfVersion?.name : thing.name}** (ID: ${thing.id}) has been updated from **${oldStatus}** to **${newStatus}**.\n\n**Reason:** ${reason}`,
                 color: color,
@@ -203,7 +204,7 @@ export class WebhookPayloadGenerator {
                     url: `${EnvConfig.server.frontendUrl}/users/${author.id}`
                 },
                 title: `New Version Uploaded for ${project.name}: ${version.semver.raw}`,
-                url: `${EnvConfig.server.frontendUrl}/projects/${project.id}/versions/${version.id}`,
+                url: `${EnvConfig.server.frontendUrl}/mods/${project.id}#${version.id}`,
                 thumbnail: { url: project.iconUrl },
                 description: `A new version (**${version.semver.raw}**) has been uploaded for the project **${project.name}** by ${author.displayName}.`,
                 color: Colors.Purple,

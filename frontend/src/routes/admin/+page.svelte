@@ -322,6 +322,60 @@
   >
 {/snippet}
 
+{#snippet manualWebhookTestMenu()}
+  {let webhookTestId = $state("")}
+  {let webhookType: WebhookLogType = $state(WebhookLogType.AddedToQueueAsset)}
+  {let thingType: "asset" | "project" | "version" = $state(`asset`)}
+  <Tabs.Root bind:value={thingType}>
+    <Tabs.List class="m-auto">
+      <Tabs.Trigger value="asset">Asset</Tabs.Trigger>
+      <Tabs.Trigger value="project">Project</Tabs.Trigger>
+      <Tabs.Trigger value="version">Version</Tabs.Trigger>
+    </Tabs.List>
+  </Tabs.Root>
+  <div class="flex flex-col">
+    <Label class="mt-4 mb-2">Target ID</Label>
+    <Input type="number" bind:value={webhookTestId} placeholder="User ID" />
+  </div>
+  <div class="flex flex-col">
+    <Label class="mt-4 mb-2">Webhook Type</Label>
+    <Select.Root type="single" bind:value={webhookType}>
+      <Select.Trigger class="w-full">
+        {webhookType}
+      </Select.Trigger>
+      <Select.Content>
+        {#each Object.values(WebhookLogType) as type}
+          <Select.Item value={type}>{type}</Select.Item>
+        {/each}
+      </Select.Content>
+    </Select.Root>
+  </div>
+  <Button
+    onclick={() => {
+      let parsedUserId = parseInt(webhookTestId);
+      if (!parsedUserId || isNaN(parsedUserId)) {
+        toast.error("Please enter a valid ID.");
+        return;
+      }
+      if (!thingType) {
+        toast.error("Please select a type to test webhook for.");
+        return;
+      }
+
+      // trpc.internal.admin.dev.testWebhook
+      //   .mutate({ id: parsedUserId, thingType: thingType })
+      //   .then(() => {
+      //     toast.success("Successfully tested webhook.");
+      //   })
+      //   .catch((err) => {
+      //     console.error(err);
+      //     toast.error("Failed to test webhook.", { description: parseErrorMessage(err) });
+      //   });
+    }}
+    class="mt-4 mb-2 w-full">Test Webhook</Button
+  >
+{/snippet}
+
 {#snippet manualOneShotButtons()}
   <Button
     variant="destructive"
@@ -553,10 +607,14 @@
               <!-- <Tabs.Trigger disabled value="alerts">Alerts</Tabs.Trigger>
               <Tabs.Trigger disabled value="requests">Requests</Tabs.Trigger> -->
               <Tabs.Trigger value="delete">Delete</Tabs.Trigger>
+              <!-- <Tabs.Trigger value="webhook">Test Webhook</Tabs.Trigger> -->
             </Tabs.List>
             <Tabs.Content value="delete">
               {@render manualDeleteMenu()}
             </Tabs.Content>
+            <!-- <Tabs.Content value="webhook">
+              {@render manualWebhookTestMenu()}
+            </Tabs.Content> -->
           </Tabs.Root>
         </div>
         <div class="flex w-[300px] flex-col items-center gap-4 rounded-lg bg-accent p-4">
