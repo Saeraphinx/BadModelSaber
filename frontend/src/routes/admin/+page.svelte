@@ -119,29 +119,6 @@
   let selectedGameName: string = $state("");
   let selectedGameCanVersion = $derived.by(() => checkRoles(user, [UserPermissions.Game_EditVersions], selectedGame?.name));
   let selectedGameCanEdit = $derived.by(() => checkRoles(user, [UserPermissions.Game_Edit], selectedGame?.name));
-
-  // dialogs
-  let createGameDialogOpen = $state(false);
-  let newGameName = $state("");
-  let newGameDisplayName = $state("");
-
-  let createVersionDialogOpen = $state(false);
-  let createVersionVersion = $state("");
-
-  let createWebhookDialogOpen = $state(false);
-  let newWebhookUrl = $state("");
-  let newWebhookTypes: WebhookLogType[] = $state([]);
-  let newWebhookIsAsset = $state(false);
-
-  let editWebhookDialogOpen = $state(false);
-  let editWebhookId = $state("");
-  let editWebhookTypes: WebhookLogType[] = $state([]);
-  let editWebhookIsAsset = $state(false);
-
-  let setGroupNameDialogOpen = $state(false);
-  let setGroupNameVersionId = $state(-1);
-  let setGroupNameValue = $state("");
-
   async function fetchGames() {
     let showExtra = checkRoles(user, [UserPermissions.Game_ViewExtras]);
     return await trpc.v3.games.getGames
@@ -174,6 +151,35 @@
   });
   // #endregion
 
+  // dialogs
+  let createGameDialogOpen = $state(false);
+  let newGameName = $state("");
+  let newGameDisplayName = $state("");
+
+  let createVersionDialogOpen = $state(false);
+  let createVersionVersion = $state("");
+
+  let createWebhookDialogOpen = $state(false);
+  let newWebhookUrl = $state("");
+  let newWebhookTypes: WebhookLogType[] = $state([]);
+  let newWebhookIsAsset = $state(false);
+
+  let editWebhookDialogOpen = $state(false);
+  let editWebhookId = $state("");
+  let editWebhookTypes: WebhookLogType[] = $state([]);
+  let editWebhookIsAsset = $state(false);
+
+  let setGroupNameDialogOpen = $state(false);
+  let setGroupNameVersionId = $state(-1);
+  let setGroupNameValue = $state("");
+
+  let confirmBulkChangeDialogOpen = $state(false);
+  let confirmBulkChangeChanges = $state([]);
+  let confirmBulkChangeConfirmAction = $state(() => {});
+  // #endregion
+
+  
+
   // #region Bulk Mod Actions (depends on Game Management)
   let modsEligibleForBulkAction: Awaited<ReturnType<typeof fetchModsEligibleForBulkAction>> = $state([]);
   let baSelectedGameName = $state("");
@@ -203,6 +209,17 @@
   async function baEditSelectedMods() {
     if (!baSelectedGameVersionTo) {
       toast.error("Please select a target game version.");
+      return;
+    }
+    if (baSelectedVersionIds.length === 0) {
+      toast.error("Please select at least one mod to apply the bulk change.");
+      return;
+    }
+    let confirmString = `Are you sure you want to apply this bulk change to ${baSelectedVersionIds.length} mods?\n\n${baSelectedVersionIds.map(modId => {
+      let mod = modsEligibleForBulkAction.find((mod) => mod.version.id === modId);
+      return `${mod?.project?.name} ${mod?.version?.semver} | Add ${baSelectedGameVersionTo?.version} to array of ${mod?.version?.supportedGameVersions.length} other GVs.`;
+    }).join("\n")}`;
+    if (!confirm(confirmString)) {
       return;
     }
     let promises = [];
