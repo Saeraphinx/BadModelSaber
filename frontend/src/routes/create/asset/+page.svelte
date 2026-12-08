@@ -1,20 +1,20 @@
 <script lang="ts">
-  import { AssetFileFormat, AssetTypesWithRenderingMethod, RenderingModes, Tags } from "$lib/scripts/from_backend/DBExtras";
-  import LicenseSelector from "$lib/components/forms/LicenseSelector.svelte";
-  import Button from "$shadcn/components/ui/button/button.svelte";
-  import Input from "$shadcn/components/ui/input/input.svelte";
-  import Label from "$shadcn/components/ui/label/label.svelte";
-  import Textarea from "$shadcn/components/ui/textarea/textarea.svelte";
-  import TagPicker from "$lib/components/dialogs/TagPickerDialog.svelte";
+  import { AssetFileFormat, AssetTypesWithRenderingMethod, RenderingModes, Tags } from "#lib/scripts/from_backend/DBExtras.ts";
+  import LicenseSelector from "#lib/components/forms/LicenseSelector.svelte";
+  import Button from "#shadcn/components/ui/button/button.svelte";
+  import Input from "#shadcn/components/ui/input/input.svelte";
+  import Label from "#shadcn/components/ui/label/label.svelte";
+  import Textarea from "#shadcn/components/ui/textarea/textarea.svelte";
+  import TagPicker from "#lib/components/dialogs/TagPickerDialog.svelte";
   import { TagIcon } from "@lucide/svelte";
-  import TagBadge from "$lib/components/assets/TagBadge.svelte";
-  import TypeSelector from "$lib/components/forms/TypeSelector.svelte";
-  import { parseErrorMessage, trpc, handleTrpcSuccessWithToast, handleTrpcErrorWithToast } from "$lib/scripts/utils/api";
+  import TagBadge from "#lib/components/assets/TagBadge.svelte";
+  import TypeSelector from "#lib/components/forms/TypeSelector.svelte";
+  import { parseErrorMessage, trpc, handleTrpcSuccessWithToast, handleTrpcErrorWithToast } from "#lib/scripts/utils/api.ts";
   import { toast } from "svelte-sonner";
-  import { zAsset } from "$lib/scripts/from_backend/validators";
-  import { m } from "$lib/paraglide/messages";
+  import { zAsset } from "#lib/scripts/from_backend/validators.ts";
+  import { m } from "#lib/paraglide/messages.js";
   import * as RadioGroup from "../../../lib/shadcn/components/ui/radio-group";
-  import { getRenderingMethodString, getRenderingMethodSupportedGV } from "$lib/scripts/utils/stylizer";
+  import { getRenderingMethodString, getRenderingMethodSupportedGV } from "#lib/scripts/utils/stylizer.ts";
   import { onMount } from "svelte";
   import { goto } from "$app/navigation";
 
@@ -34,14 +34,14 @@
   let isAbleToSubmit: boolean = $derived.by(() => {
     return Boolean(
       zAsset.shape.name.safeParse(name).success &&
-        zAsset.shape.description.safeParse(description).success &&
-        (license !== `custom` || zAsset.shape.licenseUrl.safeParse(customLicense).success) &&
-        !!asset &&
-        asset.length > 0 &&
-        !!thumbnails &&
-        thumbnails.length > 0 &&
-        (license !== "custom" || customLicense.length > 0) &&
-        (!AssetTypesWithRenderingMethod.includes(type) || renderingMethod.length > 0),
+      zAsset.shape.description.safeParse(description).success &&
+      (license !== `custom` || zAsset.shape.licenseUrl.safeParse(customLicense).success) &&
+      !!asset &&
+      asset.length > 0 &&
+      !!thumbnails &&
+      thumbnails.length > 0 &&
+      (license !== "custom" || customLicense.length > 0) &&
+      (!AssetTypesWithRenderingMethod.includes(type) || renderingMethod.length > 0)
     );
   });
 
@@ -58,8 +58,8 @@
         sourceUrl: null,
         tags,
         credits,
-        renderingMethod: renderingMethod && AssetTypesWithRenderingMethod.includes(type) ? renderingMethod : null,
-      }),
+        renderingMethod: renderingMethod && AssetTypesWithRenderingMethod.includes(type) ? renderingMethod : null
+      })
     );
     console.log("Submitting asset with data:", formData.get("data"));
     if (!asset || !asset[0]) {
@@ -84,7 +84,7 @@
         handleTrpcSuccessWithToast(m[`toasts.submit.success`](), false, (newAsset) => {
           localStorage.removeItem(`createAssetData`);
           goto(`/assets/${newAsset.id}`);
-      }),
+        })
       )
       .catch(handleTrpcErrorWithToast(m[`toasts.submit.error`]()));
   }
@@ -100,8 +100,8 @@
         customLicense,
         tags,
         credits,
-        renderingMethod,
-      }),
+        renderingMethod
+      })
     );
   }
   onMount(() => {
@@ -126,15 +126,15 @@
   });
 </script>
 
-<div class="flex flex-col text-center w-full p-4">
-  <h1 class="text-2xl font-bold mb-4">{m[`assets.upload.title`]()}</h1>
-  <p class="text-base mb-4">{m[`assets.upload.subtitle`]()}</p>
+<div class="flex w-full flex-col p-4 text-center">
+  <h1 class="mb-4 text-2xl font-bold">{m[`assets.upload.title`]()}</h1>
+  <p class="mb-4 text-base">{m[`assets.upload.subtitle`]()}</p>
 </div>
 
-<div class="flex flex-row flex-wrap justify-center p-4 gap-4">
-  <div class="flex flex-col w-full max-w-xl">
+<div class="flex flex-row flex-wrap justify-center gap-4 p-4">
+  <div class="flex w-full max-w-xl flex-col">
     <!-- left side -->
-    <div class="flex flex-col justify-center w-full max-w-xl p-4 gap-2 bg-card rounded-lg shadow-md" oninput={saveDataToLocalStorage}>
+    <div class="flex w-full max-w-xl flex-col justify-center gap-2 rounded-lg bg-card p-4 shadow-md" oninput={saveDataToLocalStorage}>
       <span>
         <Label class="p-1 pb-2" for="name">{m[`common.dataTable.name`]()}</Label>
         <Input bind:value={name} aria-invalid={!zAsset.shape.name.safeParse(name).success} id="name" />
@@ -195,33 +195,28 @@
       </span>
     </div>
   </div>
-  <div class="flex flex-col w-full max-w-md">
+  <div class="flex w-full max-w-md flex-col">
     <!-- right side -->
-    <div class="flex flex-col justify-center w-full max-w-md p-4 bg-card rounded-lg shadow-md">
+    <div class="flex w-full max-w-md flex-col justify-center rounded-lg bg-card p-4 shadow-md">
       <p>{m[`assets.upload.thumbnailRuleListHeader`]()}</p>
-      <ul class="list-disc ml-6">
+      <ul class="ml-6 list-disc">
         <li>{m[`assets.upload.thumbnailRuleList1`]()}</li>
         <li>{m[`assets.upload.thumbnailRuleList2`]()}</li>
         <li>{m[`assets.upload.thumbnailRuleList3`]()}</li>
         <li>{m[`assets.upload.thumbnailRuleList4`]()}</li>
       </ul>
     </div>
-    <div class="flex flex-col justify-center w-full max-w-md p-4 bg-card rounded-lg shadow-md mt-4">
+    <div class="mt-4 flex w-full max-w-md flex-col justify-center rounded-lg bg-card p-4 shadow-md">
       <!-- value is the first file in the files array -->
       <Label class="p-1 pb-2" for="thumbnail">{m[`assets.upload.thumbnail`]()}</Label>
       <Input id="thumbnail" type="file" bind:files={thumbnails} accept=".png,.jpeg,.webp,.gif" multiple />
-      <p class="text-sm text-muted-foreground mt-2 pl-1">{m[`assets.upload.thumbnailFooter`]()}</p>
+      <p class="mt-2 pl-1 text-sm text-muted-foreground">{m[`assets.upload.thumbnailFooter`]()}</p>
       <span class="h-4"></span>
       <Label class="p-1 pb-2" for="zip">{m[`common.asset`]()}</Label>
-      <Input
-        bind:files={asset}
-        class=""
-        type="file"
-        id="asset"
-        accept=".{type.split(`_`)[1]}" />
-      <p class="text-sm text-muted-foreground mt-2 pl-1">{m[`assets.upload.ensureRights`]()}</p>
+      <Input bind:files={asset} class="" type="file" id="asset" accept=".{type.split(`_`)[1]}" />
+      <p class="mt-2 pl-1 text-sm text-muted-foreground">{m[`assets.upload.ensureRights`]()}</p>
     </div>
-    <div class="flex flex-col justify-center w-full max-w-md p-4 bg-card rounded-lg shadow-md mt-4">
+    <div class="mt-4 flex w-full max-w-md flex-col justify-center rounded-lg bg-card p-4 shadow-md">
       <Button onclick={submitAsset} disabled={!isAbleToSubmit} class="w-full">{m[`dialogs.submit`]()}</Button>
     </div>
   </div>

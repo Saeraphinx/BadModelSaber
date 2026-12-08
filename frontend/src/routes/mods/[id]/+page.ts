@@ -1,17 +1,17 @@
 import { error } from "@sveltejs/kit";
 import type { PageLoad } from "./$types";
-import { handleTrpcError } from "$lib/scripts/utils/api";
-import { getProjectThumbnailUrl } from "$lib/scripts/utils/api";
+import { handleTrpcError } from "#lib/scripts/utils/api.ts";
+import { getProjectThumbnailUrl } from "#lib/scripts/utils/api.ts";
 import { availableLocales } from "../../../lib/scripts/from_backend/DBExtras";
 import { getLocale } from "../../../lib/paraglide/runtime";
-import { m } from "$lib/paraglide/messages";
+import { m } from "#lib/paraglide/messages.js";
 
 //export const ssr = false;
 export const load: PageLoad = async ({ parent, params }) => {
   const projectId = parseInt(params.id);
 
   if (projectId <= 0) {
-    throw error(404, 'Invalid project ID');
+    throw error(404, "Invalid project ID");
   }
 
   const { user, trpc } = await parent();
@@ -28,11 +28,11 @@ export const load: PageLoad = async ({ parent, params }) => {
     pageMetadata: {
       title: `${pnv.project.name} - ${games.game.displayName} ${m[`common.mod`]()}`,
       description: `${pnv.project.summary || m[`mods.noSummary`]()}`,
-      imageUrl: getProjectThumbnailUrl(pnv.project),
+      imageUrl: getProjectThumbnailUrl(pnv.project)
     },
     pageData: {
       pnv: pnv,
-      games: games,
-    },
+      games: games
+    }
   };
-}
+};

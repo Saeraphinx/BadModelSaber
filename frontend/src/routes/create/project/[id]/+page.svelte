@@ -1,23 +1,23 @@
 <script lang="ts">
-  import DependencySelector from "$lib/components/forms/ProjectSelector.svelte";
-  import GameVersionSelector from "$lib/components/forms/GameVersionSelector.svelte";
-  import { m } from "$lib/paraglide/messages";
-  import { Status, type GameVersionApiV3, type GameVersionApiV3_full } from "$lib/scripts/from_backend/DBExtras.js";
-  import { getManifestFromFile, getManifestFromZip, type Manifest } from "$lib/scripts/from_backend/modParser.js";
-  import { manifestAllDependenciesExist, manifestGameVersionIsLowestSupportedVersion } from "$lib/scripts/utils/checkManifest.js";
-  import { Button } from "$shadcn/components/ui/button";
-  import * as Command from "$shadcn/components/ui/command/index.js";
-  import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "$shadcn/components/ui/dialog/index.js";
-  import Input from "$shadcn/components/ui/input/input.svelte";
-  import Label from "$shadcn/components/ui/label/label.svelte";
-  import * as Select from "$shadcn/components/ui/select";
-  import { Spinner } from "$shadcn/components/ui/spinner";
+  import DependencySelector from "#lib/components/forms/ProjectSelector.svelte";
+  import GameVersionSelector from "#lib/components/forms/GameVersionSelector.svelte";
+  import { m } from "#lib/paraglide/messages.js";
+  import { Status, type GameVersionApiV3, type GameVersionApiV3_full } from "#lib/scripts/from_backend/DBExtras.js";
+  import { getManifestFromFile, getManifestFromZip, type Manifest } from "#lib/scripts/from_backend/modParser.js";
+  import { manifestAllDependenciesExist, manifestGameVersionIsLowestSupportedVersion } from "#lib/scripts/utils/checkManifest.js";
+  import { Button } from "#shadcn/components/ui/button";
+  import * as Command from "#shadcn/components/ui/command/index.js";
+  import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "#shadcn/components/ui/dialog/index.js";
+  import Input from "#shadcn/components/ui/input/input.svelte";
+  import Label from "#shadcn/components/ui/label/label.svelte";
+  import * as Select from "#shadcn/components/ui/select";
+  import { Spinner } from "#shadcn/components/ui/spinner";
   import { CheckIcon, TriangleAlertIcon } from "@lucide/svelte";
   import JSZip from "jszip";
   import { parse, validRange } from "semver";
   import { onMount } from "svelte";
   import { toast } from "svelte-sonner";
-  import { handleTrpcErrorWithToast, handleTrpcSuccessWithToast, parseErrorMessage } from "$lib/scripts/utils/api.js";
+  import { handleTrpcErrorWithToast, handleTrpcSuccessWithToast, parseErrorMessage } from "#lib/scripts/utils/api.js";
   import { goto } from "$app/navigation";
   import { getStatusString } from "../../../../lib/scripts/utils/stylizer.js";
 
@@ -26,8 +26,8 @@
     trpc,
     pageData: {
       pnv: { project, versions },
-      gav: { game, gameVersions: _gv },
-    },
+      gav: { game, gameVersions: _gv }
+    }
   } = $derived(_internal);
   // svelte-ignore state_referenced_locally
   const gameVersions = _gv as GameVersionApiV3_full[];
@@ -50,13 +50,13 @@
     if (
       !manifestGameVersionIsLowestSupportedVersion(
         manifest,
-        gameVersions.filter((gv) => supportedGameVersionIds.includes(gv.id)),
+        gameVersions.filter((gv) => supportedGameVersionIds.includes(gv.id))
       )
     ) {
       issues.push({
         issueType: `error`,
         str: m[`mods.manifestChecks.manifestGameVersionIsntLowest`]({ manifestGameVersion: manifest.gameVersion }),
-        majorIssue: true,
+        majorIssue: true
       });
     }
     if (manifest.name !== project.name) {
@@ -74,7 +74,7 @@
       issues.push(
         ...depIssues.map((issue) => {
           return { str: issue, issueType: `error` as `error`, majorIssue: false };
-        }),
+        })
       );
     }
 
@@ -158,17 +158,19 @@
         supportedGameVersionIds: supportedGameVersionIds,
         dependencies: webDependencies.map((d) => {
           return { pId: d.pId, sv: d.sv };
-        }),
-      }),
+        })
+      })
     );
     formData.append("modZip", file);
     formData.append("immediateSubmit", `on`); // omit to not submit immediately, include to submit immediately
     await trpc.v3.upload.versionUpload
       .mutate(formData)
-      .then(handleTrpcSuccessWithToast(m[`toasts.submit.success`](), false, (newVersion) => {
-        localStorage.removeItem(`createVersionData-${project.id}`);
-        goto(`/mods/${project.id}`);
-      }))
+      .then(
+        handleTrpcSuccessWithToast(m[`toasts.submit.success`](), false, (newVersion) => {
+          localStorage.removeItem(`createVersionData-${project.id}`);
+          goto(`/mods/${project.id}`);
+        })
+      )
       .catch(handleTrpcErrorWithToast(m[`toasts.submit.error`]()));
   }
 
@@ -199,19 +201,19 @@
   }
 </script>
 
-<div class="flex flex-col text-center w-full p-4">
-  <h1 class="text-2xl font-bold mb-4">{m[`mods.createVersion.title`]({ projectName: project.name })}</h1>
-  <p class="text-base mb-4">{m[`mods.createVersion.subtitle`]({ projectName: project.name })}</p>
+<div class="flex w-full flex-col p-4 text-center">
+  <h1 class="mb-4 text-2xl font-bold">{m[`mods.createVersion.title`]({ projectName: project.name })}</h1>
+  <p class="mb-4 text-base">{m[`mods.createVersion.subtitle`]({ projectName: project.name })}</p>
 </div>
 
-<div class="flex flex-row flex-wrap justify-center p-4 gap-4">
-  <div class="flex flex-col w-full max-w-md">
+<div class="flex flex-row flex-wrap justify-center gap-4 p-4">
+  <div class="flex w-full max-w-md flex-col">
     <!-- left side -->
-    <div class="flex flex-col justify-center w-full max-w-md p-4 gap-2 bg-card rounded-lg shadow-md">
+    <div class="flex w-full max-w-md flex-col justify-center gap-2 rounded-lg bg-card p-4 shadow-md">
       <span>
         <Label class="p-1 pb-2" for="semver">{m[`common.dataTable.semver`]()}</Label>
         <Input bind:value={semverString} aria-invalid={!parse(semverString)} id="semver" />
-        <p class="text-sm text-muted-foreground mt-2 pl-1">{m[`mods.createVersion.semverShouldMatchManifest`]()}</p>
+        <p class="mt-2 pl-1 text-sm text-muted-foreground">{m[`mods.createVersion.semverShouldMatchManifest`]()}</p>
       </span>
       <span>
         <Label class="p-1 pb-2" for="platform">{m[`common.dataTable.platform`]()}</Label>
@@ -235,21 +237,21 @@
       <span>
         <Label class="p-1 pb-2" for="supportedGameVersions">{m[`common.dataTable.supportedGameVersions`]()}</Label>
         <GameVersionSelector bind:selectedGameVersionIds={supportedGameVersionIds} {gameVersions} />
-        {#if supportedGameVersionIds.length > 0 && supportedGameVersionIds.every(id => gameVersions.find(v => v.id === id)?.isDeprecated)}
-          <div class="flex flex-col gap-2 bg-orange-800/20 px-4 py-2 rounded-md">
+        {#if supportedGameVersionIds.length > 0 && supportedGameVersionIds.every((id) => gameVersions.find((v) => v.id === id)?.isDeprecated)}
+          <div class="flex flex-col gap-2 rounded-md bg-orange-800/20 px-4 py-2">
             <div class="flex flex-row items-center gap-2">
-              <TriangleAlertIcon class="h-16 w-16 text-amber-500 mx-1" />
-            <span class="text-base/tight text-amber-500">{m[`mods.createVersion.deprecatedVersionUploadWarning`]()}</span>
+              <TriangleAlertIcon class="mx-1 h-16 w-16 text-amber-500" />
+              <span class="text-base/tight text-amber-500">{m[`mods.createVersion.deprecatedVersionUploadWarning`]()}</span>
+            </div>
+            <span class="text-xs text-orange-300">{m[`mods.createVersion.deprecatedVersionUploadWarningDescription`]()}</span>
           </div>
-          <span class="text-xs text-orange-300">{m[`mods.createVersion.deprecatedVersionUploadWarningDescription`]()}</span>
-        </div>
         {/if}
       </span>
     </div>
     <!-- dependencies -->
-    <div class="flex flex-col justify-center w-full max-w-md p-4 bg-card rounded-lg shadow-md gap-2 mt-4">
+    <div class="mt-4 flex w-full max-w-md flex-col justify-center gap-2 rounded-lg bg-card p-4 shadow-md">
       <Label class="p-1 pb-2" for="dependencies">{m[`common.dataTable.dependencies`]()}</Label>
-      <div id="dependencies" class="grid grid-cols-[2fr_1fr_0.4fr] col-gap-1 gap-2 items-center">
+      <div id="dependencies" class="col-gap-1 grid grid-cols-[2fr_1fr_0.4fr] items-center gap-2">
         {#each webDependencies as dep, i}
           <DependencySelector gameName={project.gameName} bind:selectedProjectId={webDependencies[i].pId} bind:selectedProjectName={webDependencies[i].pName} bind:selectedProjectNameId={webDependencies[i].pNameId} />
           <Input bind:value={webDependencies[i].sv} placeholder={`SemVer`} aria-invalid={validRange(dep.sv, false) ? false : true} />
@@ -266,29 +268,29 @@
       <Button variant="ghost" class="w-full" onclick={importAllFromManifest} disabled={!allowManifestImport}>{m[`mods.createVersion.importAllFromManifest`]()}</Button>
     </div>
   </div>
-  <div class="flex flex-col w-full max-w-md">
+  <div class="flex w-full max-w-md flex-col">
     <!-- right side -->
-    <div class="flex flex-col justify-center w-full max-w-md p-4 bg-card rounded-lg shadow-md">
+    <div class="flex w-full max-w-md flex-col justify-center rounded-lg bg-card p-4 shadow-md">
       <span>
         <Label class="p-1 pb-2" for="zip">{m[`common.version`]()}</Label>
         <Input bind:files class="" type="file" id="zip" accept=".zip,.dll" />
       </span>
       {#if files && files[0] && files[0].name.endsWith(`.dll`)}
-        <p class="text-sm text-muted-foreground mt-2 pl-1">{m[`mods.createVersion.packingFileIntoZip`]()}</p>
+        <p class="mt-2 pl-1 text-sm text-muted-foreground">{m[`mods.createVersion.packingFileIntoZip`]()}</p>
       {/if}
     </div>
-    <div class="flex flex-col justify-center w-full max-w-md p-4 bg-card rounded-lg shadow-md mt-4">
+    <div class="mt-4 flex w-full max-w-md flex-col justify-center rounded-lg bg-card p-4 shadow-md">
       <div class="flex flex-col gap-2">
         <h2 class="text-lg font-bold">{m[`mods.manifestChecks.manifestData`]()}</h2>
         {#if manifest}
-          <ol class="text-sm max-h-64 w-full overflow-auto p-2 bg-muted rounded-2xl whitespace-pre font-mono list-decimal" aria-hidden="true">
+          <ol class="max-h-64 w-full list-decimal overflow-auto rounded-2xl bg-muted p-2 font-mono text-sm whitespace-pre" aria-hidden="true">
             {#each JSON.stringify(manifest, null, 2).split(`\n`) as line}
               <li>{line}</li>
             {/each}
           </ol>
           {#if manifestIssues.length > 0}
             <div class="flex flex-col gap-2">
-              <ul class="list-disc list-outside text-sm">
+              <ul class="list-outside list-disc text-sm">
                 {#each manifestIssues as issue}
                   {#if issue.issueType === `error`}
                     <li class="text-red-500">{issue.str}</li>
@@ -306,7 +308,7 @@
         {/if}
       </div>
     </div>
-    <div class="flex flex-col justify-center w-full max-w-md p-4 bg-card rounded-lg shadow-md mt-4">
+    <div class="mt-4 flex w-full max-w-md flex-col justify-center rounded-lg bg-card p-4 shadow-md">
       <Button
         class="w-full"
         disabled={semverString.length === 0 ||
@@ -319,10 +321,11 @@
           files.length > 1 ||
           manifestIssues.some((i) => i.majorIssue) ||
           submissionIssues.length > 0}
-        onclick={submit}>{m[`dialogs.submit`]()}</Button>
+        onclick={submit}>{m[`dialogs.submit`]()}</Button
+      >
       {#if submissionIssues.length > 0}
         <div class="flex flex-col gap-2">
-          <ul class="list-disc list-outside text-sm mt-2">
+          <ul class="mt-2 list-outside list-disc text-sm">
             {#each submissionIssues as issue}
               {#if issue.issueType === `error`}
                 <li class="text-red-500">{issue.str}</li>
@@ -358,7 +361,8 @@
                     value={version.id.toString()}
                     onSelect={() => {
                       versionIdToCloneFrom = version.id;
-                    }}>
+                    }}
+                  >
                     {version.semver}
                     {#if versionIdToCloneFrom == version.id}
                       <CheckIcon />
@@ -388,8 +392,10 @@
               openDepCloneDialog = false;
             })
             .catch(handleTrpcErrorWithToast());
-        }}>
-        {m[`dialogs.submit`]()}</Button>
+        }}
+      >
+        {m[`dialogs.submit`]()}</Button
+      >
     </DialogFooter>
   </DialogContent>
 </Dialog>

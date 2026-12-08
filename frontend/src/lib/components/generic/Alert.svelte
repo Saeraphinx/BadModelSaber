@@ -1,12 +1,12 @@
 <script lang="ts">
-  import { AlertType, type AlertApiV3 } from '$lib/scripts/from_backend/DBExtras';
-  import { parseErrorMessage, trpc, handleTrpcErrorWithToast } from '$lib/scripts/utils/api';
-  import Button from '$shadcn/components/ui/button/button.svelte';
-  import { cn } from '$shadcn/utils';
-  import { ExternalLinkIcon } from '@lucide/svelte';
-  import { toast } from 'svelte-sonner';
-  import type { HTMLAttributes } from 'svelte/elements';
-  import { m } from "$lib/paraglide/messages";
+  import { AlertType, type AlertApiV3 } from "#lib/scripts/from_backend/DBExtras.ts";
+  import { parseErrorMessage, trpc, handleTrpcErrorWithToast } from "#lib/scripts/utils/api.ts";
+  import Button from "#shadcn/components/ui/button/button.svelte";
+  import { cn } from "#shadcn/utils";
+  import { ExternalLinkIcon } from "@lucide/svelte";
+  import { toast } from "svelte-sonner";
+  import type { HTMLAttributes } from "svelte/elements";
+  import { m } from "#lib/paraglide/messages.js";
 
   let {
     alert,
@@ -27,16 +27,16 @@
     switch (alert.type) {
       case AlertType.RequestAccepted:
       case AlertType.ThingGood:
-        return 'bg-green-800/20';
+        return "bg-green-800/20";
       case AlertType.ThingBad:
-        return 'bg-red-800/20';
+        return "bg-red-800/20";
       case AlertType.RequestDeclined:
       case AlertType.ThingWarn:
-        return 'bg-yellow-800/20';
+        return "bg-yellow-800/20";
       case AlertType.ThingInfo:
-        return 'bg-blue-800/20';
+        return "bg-blue-800/20";
       default:
-        return 'bg-gray-800';
+        return "bg-gray-800";
     }
   });
 
@@ -87,13 +87,13 @@
       </Button>
     {/if}
     {#if !alert.read}
-    <Button variant="outline" onclick={markRead}>
-      {m[`layout.alertSidebar.markAsRead`]()}
-    </Button>
+      <Button variant="outline" onclick={markRead}>
+        {m[`layout.alertSidebar.markAsRead`]()}
+      </Button>
     {:else}
-    <Button variant="destructive" onclick={deleteAlert}>
-      {m[`dialogs.delete`]()}
-    </Button>
+      <Button variant="destructive" onclick={deleteAlert}>
+        {m[`dialogs.delete`]()}
+      </Button>
     {/if}
   </div>
 </div>

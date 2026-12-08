@@ -1,10 +1,10 @@
 <script lang="ts">
-  import { m } from "$lib/paraglide/messages";
-  import { Button, type ButtonProps } from "$shadcn/components/ui/button";
-  import * as Dialog from "$shadcn/components/ui/dialog";
+  import { m } from "#lib/paraglide/messages.js";
+  import { Button, type ButtonProps } from "#shadcn/components/ui/button";
+  import * as Dialog from "#shadcn/components/ui/dialog";
   import { onMount, type Snippet } from "svelte";
   import type { ClassValue } from "svelte/elements";
-  import { Status } from "$lib/scripts/from_backend/DBExtras";
+  import { Status } from "#lib/scripts/from_backend/DBExtras.ts";
 
   let {
     href,
@@ -69,12 +69,13 @@
   class={_class}
   onclick={(e) => {
     if (showWarning) {
-        e.preventDefault();
-        startCountdown();
-        dialogVisible = true;
+      e.preventDefault();
+      startCountdown();
+      dialogVisible = true;
     }
   }}
-  {...restProps}>
+  {...restProps}
+>
   {#if children}
     {@render children()}
   {:else}
@@ -83,7 +84,7 @@
 </Button>
 
 {#if dialogVisible}
-    {@render showDialog()}
+  {@render showDialog()}
 {/if}
 
 {#snippet showDialog()}
@@ -107,12 +108,16 @@
       {/if}
       <p class="text-sm text-muted-foreground">{m[`dialogs.download.neverShowAgain`]()}</p>
       <Dialog.Footer>
-        <Button disabled={ignoreCountdown >= 1} variant="ghost" onclick={() => {
-          localStorage.setItem(`suppressUnverifiedDownloadWarning-${downloadType}-${status}`, "true");
-          dialogVisible = false;
-          showWarning = false;
-        }}>{m[`dialogs.dontShowAgain`]()}</Button>
-        <Button href={href} variant="outline" disabled={dlCountdown >= 1} onclick={() => (dialogVisible = false)}>{m[`common.buttons.download`]()}{dlCountdown >= 1 ? ` (${dlCountdown})` : ``}</Button>
+        <Button
+          disabled={ignoreCountdown >= 1}
+          variant="ghost"
+          onclick={() => {
+            localStorage.setItem(`suppressUnverifiedDownloadWarning-${downloadType}-${status}`, "true");
+            dialogVisible = false;
+            showWarning = false;
+          }}>{m[`dialogs.dontShowAgain`]()}</Button
+        >
+        <Button {href} variant="outline" disabled={dlCountdown >= 1} onclick={() => (dialogVisible = false)}>{m[`common.buttons.download`]()}{dlCountdown >= 1 ? ` (${dlCountdown})` : ``}</Button>
         <Button onclick={() => (dialogVisible = false)}>{m[`dialogs.cancel`]()}</Button>
       </Dialog.Footer>
     </Dialog.Content>

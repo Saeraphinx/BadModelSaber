@@ -1,9 +1,9 @@
-import { UserPermissions } from "$lib/scripts/from_backend/DBExtras";
+import { UserPermissions } from "#lib/scripts/from_backend/DBExtras.ts";
 import { error } from "@sveltejs/kit";
 import type { PageLoad } from "./$types";
-import { checkRoles } from "$lib/scripts/utils/checkRoles.js";
-import { createTRPC, handleTrpcError } from "$lib/scripts/utils/api.js";
-import { m } from "$lib/paraglide/messages";
+import { checkRoles } from "#lib/scripts/utils/checkRoles.js";
+import { createTRPC, handleTrpcError } from "#lib/scripts/utils/api.js";
+import { m } from "#lib/paraglide/messages.js";
 
 //export const ssr = false;
 export const load: PageLoad = async ({ fetch }) => {
@@ -11,17 +11,17 @@ export const load: PageLoad = async ({ fetch }) => {
 
   let games = await trpc.v3.games.getGames.query().catch(handleTrpcError());
   let gameVersions = await trpc.v3.games.getGameVersions.query({
-    gameName: games.find(g => g.isDefault)?.name || games[0]?.name,
-    includeExtras: `true`,
-  })
+    gameName: games.find((g) => g.isDefault)?.name || games[0]?.name,
+    includeExtras: `true`
+  });
 
   return {
     pageMetadata: {
-      title: m[`mods.compare.title`](),
+      title: m[`mods.compare.title`]()
     },
     pageData: {
       games: games || [],
-      defaultGame: gameVersions || [],
+      defaultGame: gameVersions || []
     }
   };
-}
+};

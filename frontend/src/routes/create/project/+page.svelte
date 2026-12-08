@@ -1,11 +1,11 @@
 <script lang="ts">
-  import { m } from "$lib/paraglide/messages";
-  import { zProject } from "$lib/scripts/from_backend/validators.js";
-  import { Button } from "$shadcn/components/ui/button";
-  import { Input } from "$shadcn/components/ui/input";
-  import { Label } from "$shadcn/components/ui/label";
-  import * as Select from "$shadcn/components/ui/select/index.js";
-  import { Textarea } from "$shadcn/components/ui/textarea";
+  import { m } from "#lib/paraglide/messages.js";
+  import { zProject } from "#lib/scripts/from_backend/validators.js";
+  import { Button } from "#shadcn/components/ui/button";
+  import { Input } from "#shadcn/components/ui/input";
+  import { Label } from "#shadcn/components/ui/label";
+  import * as Select from "#shadcn/components/ui/select/index.js";
+  import { Textarea } from "#shadcn/components/ui/textarea";
   import { onMount } from "svelte";
   import { handleTrpcSuccessWithToast, handleTrpcErrorWithToast } from "../../../lib/scripts/utils/api.js";
   import * as HoverCard from "../../../lib/shadcn/components/ui/hover-card/index.js";
@@ -57,25 +57,21 @@
     console.log(validTypes.includes(file.type));
     return validTypes.includes(file.type);
   });
-  let isAllValid: boolean = $derived(
-      isNameValid &&
-      isNameIdValid &&
-      isSummaryValid &&
-      isDescriptionValid &&
-      isGitUrlValid &&
-      isThumbnailValid
-  );
-  
+  let isAllValid: boolean = $derived(isNameValid && isNameIdValid && isSummaryValid && isDescriptionValid && isGitUrlValid && isThumbnailValid);
+
   function saveDataToLocalStorage() {
-    localStorage.setItem(`createProjectData`, JSON.stringify({ 
-      projectName, 
-      projectNameId, 
-      projectSummary, 
-      projectDescription, 
-      projectCategory, 
-      projectGameName, 
-      projectGitUrl,
-    }));
+    localStorage.setItem(
+      `createProjectData`,
+      JSON.stringify({
+        projectName,
+        projectNameId,
+        projectSummary,
+        projectDescription,
+        projectCategory,
+        projectGameName,
+        projectGitUrl
+      })
+    );
   }
 
   onMount(async () => {
@@ -112,7 +108,7 @@
         description: projectDescription,
         category: projectCategory,
         gameName: projectGameName,
-        gitUrl: projectGitUrl,
+        gitUrl: projectGitUrl
       })
     );
     if (projectThumbnail && projectThumbnail.length > 0) {
@@ -120,21 +116,26 @@
     }
 
     console.log("Submitting asset with data:", formData.get("data"));
-    let newProject = await trpc.v3.upload.projectCreate.mutate(formData).then(handleTrpcSuccessWithToast(m[`toasts.submit.success`](), false, (newProject) => {
-      localStorage.removeItem(`createProjectData`);
-      goto(`/mods/${newProject.id}`);
-    })).catch(handleTrpcErrorWithToast(m[`toasts.submit.error`]()));
+    let newProject = await trpc.v3.upload.projectCreate
+      .mutate(formData)
+      .then(
+        handleTrpcSuccessWithToast(m[`toasts.submit.success`](), false, (newProject) => {
+          localStorage.removeItem(`createProjectData`);
+          goto(`/mods/${newProject.id}`);
+        })
+      )
+      .catch(handleTrpcErrorWithToast(m[`toasts.submit.error`]()));
   }
 </script>
 
-<div class="flex flex-col text-center w-full p-4">
-  <h1 class="text-2xl font-bold mb-4">{m[`mods.createProject.title`]()}</h1>
-  <p class="text-base mb-4">{m[`mods.createProject.subtitle`]()}</p>
+<div class="flex w-full flex-col p-4 text-center">
+  <h1 class="mb-4 text-2xl font-bold">{m[`mods.createProject.title`]()}</h1>
+  <p class="mb-4 text-base">{m[`mods.createProject.subtitle`]()}</p>
 </div>
-<div class="flex flex-row flex-wrap justify-center p-4 gap-4" oninput={saveDataToLocalStorage}>
-  <div class="flex flex-col w-full max-w-sm">
+<div class="flex flex-row flex-wrap justify-center gap-4 p-4" oninput={saveDataToLocalStorage}>
+  <div class="flex w-full max-w-sm flex-col">
     <!-- left side -->
-    <div class="flex flex-col justify-center w-full max-w-md p-4 gap-2 bg-card rounded-lg shadow-md">
+    <div class="flex w-full max-w-md flex-col justify-center gap-2 rounded-lg bg-card p-4 shadow-md">
       <span>
         <Label class="p-1 pb-2" for="name">{m[`common.dataTable.name`]()}</Label>
         <Input bind:value={projectName} aria-invalid={!isNameValid} id="name" />
@@ -146,7 +147,7 @@
             <HoverCard.Trigger class="">
               <InfoIcon class="h-4 w-4 text-gray-500" />
             </HoverCard.Trigger>
-            <HoverCard.Content class="bg-card p-2 rounded shadow-md">
+            <HoverCard.Content class="rounded bg-card p-2 shadow-md">
               <p class="text-sm text-foreground">{m[`mods.nameIdExplanation`]()}</p>
             </HoverCard.Content>
           </HoverCard.Root>
@@ -184,35 +185,35 @@
         <Input bind:value={projectGitUrl} aria-invalid={!isGitUrlValid} id="gitUrl" />
       </span>
     </div>
-    <div class="flex flex-col justify-center w-full max-w-md p-4 bg-card rounded-lg shadow-md mt-4">
+    <div class="mt-4 flex w-full max-w-md flex-col justify-center rounded-lg bg-card p-4 shadow-md">
       <p>{m[`mods.createProject.thumbnailRuleListHeader`]()}</p>
-      <ul class="list-disc ml-6">
+      <ul class="ml-6 list-disc">
         <li>{m[`mods.createProject.thumbnailRuleList1`]()}</li>
         <li>{m[`mods.createProject.thumbnailRuleList2`]()}</li>
         <li>{m[`mods.createProject.thumbnailRuleList3`]()}</li>
         <li>{m[`mods.createProject.thumbnailRuleList4`]()}</li>
       </ul>
     </div>
-    <div class="flex flex-col justify-center w-full max-w-md p-4 bg-card rounded-lg shadow-md mt-4">
+    <div class="mt-4 flex w-full max-w-md flex-col justify-center rounded-lg bg-card p-4 shadow-md">
       <!-- value is the first file in the files array -->
       <Label class="p-1 pb-2" for="thumbnail">{m[`common.dataTable.icon`]()}</Label>
       <Input id="thumbnail" aria-invalid={!isThumbnailValid} type="file" bind:files={projectThumbnail} accept=".png,.jpeg,.webp,.gif" />
-      <p class="text-sm text-muted-foreground mt-2 pl-1">{m[`mods.createProject.thumbnailFooter`]()}</p>
+      <p class="mt-2 pl-1 text-sm text-muted-foreground">{m[`mods.createProject.thumbnailFooter`]()}</p>
     </div>
   </div>
-  <div class="flex flex-col w-full max-w-2xl">
+  <div class="flex w-full max-w-2xl flex-col">
     <!-- right side -->
-    <div class="flex flex-col justify-center w-full max-w-2xl p-4 gap-2 bg-card rounded-lg shadow-md">
+    <div class="flex w-full max-w-2xl flex-col justify-center gap-2 rounded-lg bg-card p-4 shadow-md">
       <span>
         <Label class="p-1 pb-2" for="summary">{m[`common.dataTable.summary`]()}</Label>
-        <Textarea class="min-h-10 max-h-27 h-10" bind:value={projectSummary} aria-invalid={!isSummaryValid} id="summary" />
+        <Textarea class="h-10 max-h-27 min-h-10" bind:value={projectSummary} aria-invalid={!isSummaryValid} id="summary" />
       </span>
       <span>
         <Label class="p-1 pb-2" for="description">{m[`common.dataTable.description`]()}</Label>
         <Textarea class="min-h-64" bind:value={projectDescription} aria-invalid={!isDescriptionValid} id="description" />
       </span>
     </div>
-    <div class="flex flex-col justify-center w-full max-w-2xl p-4 bg-card rounded-lg shadow-md mt-4">
+    <div class="mt-4 flex w-full max-w-2xl flex-col justify-center rounded-lg bg-card p-4 shadow-md">
       <Button class="w-full" onclick={submitProject} disabled={!isAllValid}>{m[`dialogs.submit`]()}</Button>
     </div>
   </div>

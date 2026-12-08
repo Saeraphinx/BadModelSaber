@@ -1,9 +1,9 @@
 <script lang="ts">
-  import { Button } from "$shadcn/components/ui/button";
+  import { Button } from "#shadcn/components/ui/button";
   import { XIcon } from "@lucide/svelte";
-  import { UserPermissions, type UserApiV3 } from "$lib/scripts/from_backend/DBExtras";
+  import { UserPermissions, type UserApiV3 } from "#lib/scripts/from_backend/DBExtras.ts";
   import type { HTMLAttributes } from "svelte/elements";
-  import { cn } from "$shadcn/utils";
+  import { cn } from "#shadcn/utils";
   import { getRoleData } from "../../scripts/utils/stylizer";
 
   const {
@@ -24,7 +24,7 @@
     if (roleStyles.length === 0)
       return {
         badgeBorder: `bg-card`,
-        textColor: `text-white`,
+        textColor: `text-white`
       };
 
     let developerRole = roleStyles.find((role) => role.value === UserPermissions.C_Developer);
@@ -37,7 +37,7 @@
   let userAvatarUrl = $derived.by(() => {
     if (user.permissions.sitewide.includes(UserPermissions.C_System)) {
       if (user.id === 999) {
-        return "/users/pfp/bsmg.png"
+        return "/users/pfp/bsmg.png";
       }
       return "/system_pfp.svg";
     } else if (user.avatarUrl.includes("github.com")) {
@@ -48,16 +48,16 @@
   });
 </script>
 
-<div class={cn(`flex items-center justify-start ${small ? `gap-1` : `gap-2`} ${roleStyle.badgeBorder} border-2 text-white rounded-full  ${onClick ? `` : `${small ? `pr-2` : `pr-3`}`}`, className)} {...restProps}>
+<div class={cn(`flex items-center justify-start ${small ? `gap-1` : `gap-2`} ${roleStyle.badgeBorder} rounded-full border-2 text-white  ${onClick ? `` : `${small ? `pr-2` : `pr-3`}`}`, className)} {...restProps}>
   {#if small}
-    <img src={userAvatarUrl} alt={user.displayName} class="w-6 h-6 rounded-full border-2 border-accent" crossorigin="anonymous" />
+    <img src={userAvatarUrl} alt={user.displayName} class="h-6 w-6 rounded-full border-2 border-accent" crossorigin="anonymous" />
   {:else}
-    <img src={userAvatarUrl} alt={user.displayName} class="w-8 h-8 rounded-full border-2 border-accent" crossorigin="anonymous" />
+    <img src={userAvatarUrl} alt={user.displayName} class="h-8 w-8 rounded-full border-2 border-accent" crossorigin="anonymous" />
   {/if}
-  <a href="/users/{user.id}" class="{small ? `text-xs` : `text-sm`}">{user.displayName}</a>
+  <a href="/users/{user.id}" class={small ? `text-xs` : `text-sm`}>{user.displayName}</a>
   {#if onClick}
-    <Button variant="ghost" size="sm" class="has-[>svg]:px-1 has-[>svg]:pr-2 rounded-full" onclick={onClick}>
-      <XIcon class="w-2 h-2 text-gray-400" />
+    <Button variant="ghost" size="sm" class="rounded-full has-[>svg]:px-1 has-[>svg]:pr-2" onclick={onClick}>
+      <XIcon class="h-2 w-2 text-gray-400" />
     </Button>
   {/if}
 </div>

@@ -1,61 +1,61 @@
 <script lang="ts">
-  import AssetCard from "$lib/components/assets/AssetCard.svelte";
-  import RequestMessage from "$lib/components/requests/RequestMessage.svelte";
-  import { RequestType, UserPermissions, type UserApiV3 } from "$lib/scripts/from_backend/DBExtras.js";
-  import { handleTrpcErrorWithToast, handleTrpcSuccessWithToast, parseErrorMessage } from "$lib/scripts/utils/api.js";
-  import type { RequestMessage as ReqMessage } from "$lib/scripts/from_backend/DBExtras.js";
-  import Textarea from "$shadcn/components/ui/textarea/textarea.svelte";
-  import Button from "$shadcn/components/ui/button/button.svelte";
-  import { m } from "$lib/paraglide/messages";
+  import AssetCard from "#lib/components/assets/AssetCard.svelte";
+  import RequestMessage from "#lib/components/requests/RequestMessage.svelte";
+  import { RequestType, UserPermissions, type UserApiV3 } from "#lib/scripts/from_backend/DBExtras.js";
+  import { handleTrpcErrorWithToast, handleTrpcSuccessWithToast, parseErrorMessage } from "#lib/scripts/utils/api.js";
+  import type { RequestMessage as ReqMessage } from "#lib/scripts/from_backend/DBExtras.js";
+  import Textarea from "#shadcn/components/ui/textarea/textarea.svelte";
+  import Button from "#shadcn/components/ui/button/button.svelte";
+  import { m } from "#lib/paraglide/messages.js";
   import { onMount } from "svelte";
-  import Spinner from "$shadcn/components/ui/spinner/spinner.svelte";
+  import Spinner from "#shadcn/components/ui/spinner/spinner.svelte";
   import { toast } from "svelte-sonner";
-  import { checkRoles } from "$lib/scripts/utils/checkRoles.js";
+  import { checkRoles } from "#lib/scripts/utils/checkRoles.js";
   import ModCard from "../../../lib/components/mods/ModCard.svelte";
   import VersionCard from "../../../lib/components/mods/VersionCard.svelte";
   import { getRequestTypeString } from "../../../lib/scripts/utils/stylizer";
-  import { invalidateAll } from "$app/navigation";
+  import { refreshAll } from "$app/navigation";
 
   const { data: _internal } = $props();
   const { trpc, user, pageData } = $derived(_internal);
 
-  let typeInfo: {type: string, nameProp: `username` | `name`, managePerm: UserPermissions} = $derived.by(() => {
+  let typeInfo: { type: string; nameProp: `username` | `name`; managePerm: UserPermissions } = $derived.by(() => {
     switch (pageData.requestType) {
       case RequestType.User_Report:
-        return {type: `user`, nameProp: `username`, managePerm: UserPermissions.Requests_ManageUsers};
+        return { type: `user`, nameProp: `username`, managePerm: UserPermissions.Requests_ManageUsers };
       case RequestType.Project_Report:
-        return {type: `project`, nameProp: `name`, managePerm: UserPermissions.Requests_ManageMods};
+        return { type: `project`, nameProp: `name`, managePerm: UserPermissions.Requests_ManageMods };
       default:
-        return {type: `asset`, nameProp: `name`, managePerm: UserPermissions.Requests_ManageAssets};
+        return { type: `asset`, nameProp: `name`, managePerm: UserPermissions.Requests_ManageAssets };
     }
   });
 
   // Message Content
-  let users = $state<Map<number, { id: number; displayName: string; avatarUrl: string; useSystemAvatar: boolean, displayRole?: UserPermissions }>>(new Map());
+  let users = $state<Map<number, { id: number; displayName: string; avatarUrl: string; useSystemAvatar: boolean; displayRole?: UserPermissions }>>(new Map());
   let messages: (ReqMessage & { initMessage?: boolean })[] = $state([]);
   onMount(() => {
     let initialString = "";
     if (pageData.requestType === RequestType.Asset_Credit) {
       initialString = m[`requests.initialMessageCredit`]({
         name: pageData?.requester?.displayName || "Unknown User",
-        assetName: pageData.refrencedThingName ?? "Unknown Asset",
+        assetName: pageData.refrencedThingName ?? "Unknown Asset"
       });
     } else if (pageData.requestType === RequestType.Asset_Link) {
       initialString = m[`requests.initialMessageLink`]({
         name: pageData?.requester?.displayName || "Unknown User",
         assetName: (pageData.refrencedThing && typeInfo.nameProp in pageData.refrencedThing ? pageData.refrencedThing[typeInfo.nameProp as keyof typeof pageData.refrencedThing] : null) ?? "Unknown Asset",
-        toLinkAssetName: "Unknown Asset",
+        toLinkAssetName: "Unknown Asset"
       });
     } else {
       initialString = m[`requests.initialMessageReport`]({
         name: pageData.requester?.displayName || "Unknown User",
-        assetName: pageData.refrencedThingName,
+        assetName: pageData.refrencedThingName
       });
     }
     let initMessage = false;
-    if (checkRoles(user, [UserPermissions.Requests_ManageAll, typeInfo.managePerm], pageData.refrencedGameName) || (pageData.requestResponseBy === user?.id)) {
+    if (checkRoles(user, [UserPermissions.Requests_ManageAll, typeInfo.managePerm], pageData.refrencedGameName) || pageData.requestResponseBy === user?.id) {
       if (pageData.accepted === null) {
-        initMessage = true
+        initMessage = true;
         initialString += `\n\n${m[`requests.wouldYouLikeToAcceptOrReject`]()}`;
       }
     }
@@ -65,9 +65,9 @@
         userId: 5,
         message: initialString,
         timestamp: new Date(pageData.createdAt).toISOString(),
-        initMessage,
+        initMessage
       },
-      ...pageData.messages,
+      ...pageData.messages
     ];
   });
 
@@ -91,12 +91,12 @@
         userIds.add(message.userId);
       }
     });
-    users.set(user.id, {...user, displayRole: getRoleToDisplay(user.permissions), useSystemAvatar: false});
+    users.set(user.id, { ...user, displayRole: getRoleToDisplay(user.permissions), useSystemAvatar: false });
     if (pageData.refrencedThing && `uploader` in pageData.refrencedThing && !users.has(pageData.refrencedThing.uploader!.id)) {
-      users.set(pageData.refrencedThing.uploader!.id, {...pageData.refrencedThing.uploader!, displayRole: getRoleToDisplay(pageData.refrencedThing.uploader!.permissions), useSystemAvatar: false});
+      users.set(pageData.refrencedThing.uploader!.id, { ...pageData.refrencedThing.uploader!, displayRole: getRoleToDisplay(pageData.refrencedThing.uploader!.permissions), useSystemAvatar: false });
     }
     if (pageData.requesterId && !users.has(pageData.requesterId)) {
-      users.set(pageData.requester!.id, {...pageData.requester!, displayRole: getRoleToDisplay(pageData.requester!.permissions), useSystemAvatar: false});
+      users.set(pageData.requester!.id, { ...pageData.requester!, displayRole: getRoleToDisplay(pageData.requester!.permissions), useSystemAvatar: false });
     }
     let promises = [];
     if (userIds.size > 0) {
@@ -119,7 +119,7 @@
             .catch((err) => {
               console.error(`Failed to fetch user ${userId}:`, err);
               users.set(userId, { id: userId, displayName: `Unknown User ${userId}`, avatarUrl: "/default-avatar.png", useSystemAvatar: true });
-            }),
+            })
         );
       }
     }
@@ -142,11 +142,11 @@
   let isSending = $state(false);
   async function sendMessage() {
     if (messageBox.trim() == "") return;
-    isSending = true
+    isSending = true;
     await trpc.internal.requests.addMessage
       .mutate({
         id: pageData.id,
-        message: messageBox.trim(),
+        message: messageBox.trim()
       })
       .then((res) => {
         messages = [
@@ -154,8 +154,8 @@
           {
             userId: user!.id,
             message: messageBox,
-            timestamp: new Date().toISOString(),
-          },
+            timestamp: new Date().toISOString()
+          }
         ];
         messageBox = "";
         isSending = false;
@@ -164,26 +164,29 @@
   }
 
   async function handleRequest(accepted: boolean) {
-    await trpc.internal.requests.handleRequest.mutate({
-      action: accepted ? `accept` : `decline`,
-      id: pageData.id
-    }).then(() => invalidateAll()).catch(handleTrpcErrorWithToast());
+    await trpc.internal.requests.handleRequest
+      .mutate({
+        action: accepted ? `accept` : `decline`,
+        id: pageData.id
+      })
+      .then(() => refreshAll())
+      .catch(handleTrpcErrorWithToast());
   }
 </script>
 
 <div class="flex flex-row items-start justify-center gap-4" data-sveltekit-preload-code="false">
-  <div class="flex flex-col gap-2 w-sm max-w-sm">
+  <div class="flex w-sm max-w-sm flex-col gap-2">
     {#if pageData.refrencedThing && `oldId` in pageData.refrencedThing}
       <AssetCard asset={pageData.refrencedThing} size="large" alwaysShowHover />
     {:else if pageData.refrencedThing && `summary` in pageData.refrencedThing}
       <ModCard project={pageData.refrencedThing} />
     {:else if pageData.refrencedThing && `supportedGameVersions` in pageData.refrencedThing}
       {#await trpc.internal.getThings.getProject.query({ projectId: pageData.refrencedThing.projectId }) then project}
-        <ModCard project={project} version={pageData.refrencedThing} gameDisplayName={project.gameName} class="w-sm max-w-sm"/>
+        <ModCard {project} version={pageData.refrencedThing} gameDisplayName={project.gameName} class="w-sm max-w-sm" />
       {/await}
       <VersionCard version={pageData.refrencedThing} />
     {/if}
-    <div class="flex flex-col items-start gap-2 bg-card p-4 rounded-lg shadow-md w-full">
+    <div class="flex w-full flex-col items-start gap-2 rounded-lg bg-card p-4 shadow-md">
       <h1 class="text-2xl font-bold">{m[`requests.tableTitle`]({ type: getRequestTypeString(pageData.requestType) })}</h1>
       <p class="text-gray-500">{m[`requests.requestID`]({ id: pageData.id })}</p>
       <p class="text-gray-500">{m[`requests.status`]({ status: pageData.accepted === null ? m[`requests.notResolved`]() : pageData.accepted ? m[`requests.accepted`]() : m[`requests.rejected`]() })}</p>
@@ -192,13 +195,23 @@
       <p class="text-gray-500">{m[`requests.createdAt`]({ date: new Date(pageData.createdAt).toLocaleDateString() })}</p>
     </div>
   </div>
-  <div class="flex flex-col w-full max-w-2xl">
+  <div class="flex w-full max-w-2xl flex-col">
     {#await populateUsers()}
       <p>{m[`loading`]()}</p>
     {:then}
       {#key messages}
         {#each messages as message}
-          <RequestMessage accept={() => {handleRequest(true)}} reject={() => {handleRequest(false)}} {message} user={users.get(message.userId) || { id: -1, displayName: "Unknown User", avatarUrl: "", useSystemAvatar: true }} class="w-full max-w-2xl mb-4" />
+          <RequestMessage
+            accept={() => {
+              handleRequest(true);
+            }}
+            reject={() => {
+              handleRequest(false);
+            }}
+            {message}
+            user={users.get(message.userId) || { id: -1, displayName: "Unknown User", avatarUrl: "", useSystemAvatar: true }}
+            class="mb-4 w-full max-w-2xl"
+          />
         {:else}
           <p class="text-muted-foreground">{m[`requests.noMessagesFound`]()}</p>
         {/each}

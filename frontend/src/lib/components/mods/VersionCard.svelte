@@ -1,17 +1,17 @@
 <script lang="ts">
-  import { Status, type GameVersionApiV3, type VersionApiV3 } from "$lib/scripts/from_backend/DBExtras";
-  import { getRelativeTimeString, getStatusString } from "$lib/scripts/utils/stylizer";
-  import * as Accordion from "$shadcn/components/ui/accordion/index";
+  import { Status, type GameVersionApiV3, type VersionApiV3 } from "#lib/scripts/from_backend/DBExtras.ts";
+  import { getRelativeTimeString, getStatusString } from "#lib/scripts/utils/stylizer.ts";
+  import * as Accordion from "#shadcn/components/ui/accordion/index";
   import { BadgeInfoIcon, DownloadIcon, FileCodeIcon, FolderIcon, InfoIcon, Link2Icon, LinkIcon, MegaphoneIcon, ServerCogIcon, SquarePenIcon, XIcon } from "@lucide/svelte";
   import ApprovalDialog from "../dialogs/ApprovalDialog.svelte";
   import CodeDialog from "../dialogs/CodeDialog.svelte";
   import ReportDialog from "../dialogs/ReportDialog.svelte";
   import StatusHoverCard from "../generic/StatusHoverCard.svelte";
-  import { getVersionDecompUrl, getVersionDownloadUrl, getVersionManifestUrl, handleTrpcErrorWithToast, handleTrpcSuccessWithToast, parseErrorMessage, trpc } from "$lib/scripts/utils/api";
-  import Spinner from "$shadcn/components/ui/spinner/spinner.svelte";
-  import Button from "$shadcn/components/ui/button/button.svelte";
+  import { getVersionDecompUrl, getVersionDownloadUrl, getVersionManifestUrl, handleTrpcErrorWithToast, handleTrpcSuccessWithToast, parseErrorMessage, trpc } from "#lib/scripts/utils/api.ts";
+  import Spinner from "#shadcn/components/ui/spinner/spinner.svelte";
+  import Button from "#shadcn/components/ui/button/button.svelte";
   import DownloadButton from "../generic/DownloadButton.svelte";
-  import * as Select from "$shadcn/components/ui/select";
+  import * as Select from "#shadcn/components/ui/select";
   import { toast } from "svelte-sonner";
   import { gvCompareDecending } from "../../scripts/from_backend/sortGV";
   import { onMount, tick } from "svelte";
@@ -40,10 +40,9 @@
     id?: string;
   } = $props();
 
-
-  let depProjects: Awaited<ReturnType<typeof getDependencyProjects>> = $state([])
+  let depProjects: Awaited<ReturnType<typeof getDependencyProjects>> = $state([]);
   async function getDependencyProjects() {
-    return await trpc.internal.getThings.getBulkProjects.query({ projectIds: version.dependencies.map(d => d.pId) }).then(projects => {
+    return await trpc.internal.getThings.getBulkProjects.query({ projectIds: version.dependencies.map((d) => d.pId) }).then((projects) => {
       depProjects = projects;
       return projects;
     });
@@ -52,49 +51,54 @@
   async function showCode(type: "code" | "manifest" | "files") {
     let data = `No data available.`;
     if (codeDialog) {
-      if (type === "code")
-        data = await fetch(getVersionDecompUrl(version)).then(res => res.ok ? res.text() : `Failed to fetch code: ${res.statusText}`);
-      else if (type === "manifest")
-        data = await fetch(getVersionManifestUrl(version)).then(res => res.ok ? res.text() : `Failed to fetch manifest: ${res.statusText}`);
-      else if (type === "files")
-        data = JSON.stringify(version.contentHashes);
+      if (type === "code") data = await fetch(getVersionDecompUrl(version)).then((res) => (res.ok ? res.text() : `Failed to fetch code: ${res.statusText}`));
+      else if (type === "manifest") data = await fetch(getVersionManifestUrl(version)).then((res) => (res.ok ? res.text() : `Failed to fetch manifest: ${res.statusText}`));
+      else if (type === "files") data = JSON.stringify(version.contentHashes);
       if (data === "null" || data.trim() === "") data = `No data available.`;
-      codeDialog.showDialog(data, type === "code" ? `cs` : `json`, Boolean(approvalDialog),  type === "code" ? getVersionDecompUrl(version) : getVersionManifestUrl(version), approvalDialog && type === "code" ? version.id : undefined);
+      codeDialog.showDialog(data, type === "code" ? `cs` : `json`, Boolean(approvalDialog), type === "code" ? getVersionDecompUrl(version) : getVersionManifestUrl(version), approvalDialog && type === "code" ? version.id : undefined);
     }
   }
 
   let isEditing = $state(false);
   // svelte-ignore state_referenced_locally
-  let editedGameVersionIds = $state(version.supportedGameVersions.map(gv => gv.id.toString()));
+  let editedGameVersionIds = $state(version.supportedGameVersions.map((gv) => gv.id.toString()));
   // svelte-ignore state_referenced_locally
   let editedDependencies = $state(version.dependencies);
 
   function saveChanges() {
-    trpc.internal.updateThings.version.updateVersion.mutate({
-      id: version.id,
-      data: {
-        supportedGameVersionIds: editedGameVersionIds.map(id => parseInt(id)),
-      }
-    }).then(handleTrpcSuccessWithToast(m[`toasts.save.success`](), false, () => {
-      isEditing = false;
-      version.supportedGameVersions = gameVersions.filter(gv => editedGameVersionIds.includes(gv.id.toString()));
-    })).catch(handleTrpcErrorWithToast(m[`toasts.save.error`]()));
+    trpc.internal.updateThings.version.updateVersion
+      .mutate({
+        id: version.id,
+        data: {
+          supportedGameVersionIds: editedGameVersionIds.map((id) => parseInt(id))
+        }
+      })
+      .then(
+        handleTrpcSuccessWithToast(m[`toasts.save.success`](), false, () => {
+          isEditing = false;
+          version.supportedGameVersions = gameVersions.filter((gv) => editedGameVersionIds.includes(gv.id.toString()));
+        })
+      )
+      .catch(handleTrpcErrorWithToast(m[`toasts.save.error`]()));
   }
 
   // #region Approval Actions
   function submitForApproval() {
-    trpc.internal.updateThings.version.submitForApproval.mutate({
-      id: version.id
-    })
-    .then(handleTrpcSuccessWithToast(m[`toasts.submit.success`]()))
-    .catch(handleTrpcErrorWithToast(m[`toasts.submit.error`]()));
+    trpc.internal.updateThings.version.submitForApproval
+      .mutate({
+        id: version.id
+      })
+      .then(handleTrpcSuccessWithToast(m[`toasts.submit.success`]()))
+      .catch(handleTrpcErrorWithToast(m[`toasts.submit.error`]()));
   }
 
   function removeFromQueue() {
-    trpc.internal.updateThings.version.removeFromQueue.mutate({
-      id: version.id
-    }).then(handleTrpcSuccessWithToast(m[`toasts.save.success`]()))
-    .catch(handleTrpcErrorWithToast(m[`toasts.save.error`]()));
+    trpc.internal.updateThings.version.removeFromQueue
+      .mutate({
+        id: version.id
+      })
+      .then(handleTrpcSuccessWithToast(m[`toasts.save.success`]()))
+      .catch(handleTrpcErrorWithToast(m[`toasts.save.error`]()));
   }
   // #endregion Approval Actions
 
@@ -111,18 +115,17 @@
       }
     }
   });
-  
 </script>
 
-<div id="{id}" class="p-2 border rounded-md bg-card {highlighted ? `border-2 border-blue-500` : ``}" data-sveltekit-preload-data="false" data-sveltekit-preload-code="false" >
-  <div class="flex items-center justify-between mb-2 px-2">
-    <a class="text-lg font-medium pt-0.5" href="/mods/{version.projectId}#{version.id}">{version.semver}</a>
+<div {id} class="rounded-md border bg-card p-2 {highlighted ? `border-2 border-blue-500` : ``}" data-sveltekit-preload-data="false" data-sveltekit-preload-code="false">
+  <div class="mb-2 flex items-center justify-between px-2">
+    <a class="pt-0.5 text-lg font-medium" href="/mods/{version.projectId}#{version.id}">{version.semver}</a>
     <span class="flex flex-row items-center gap-1">
       <!-- <Button variant="ghost" size="sm" href="/mods/{version.projectId}#{version.id}" class="has-[>svg]:px-1 h-6"><Link2Icon class="text-gray-400"/></Button> -->
       <p title={new Date(version.createdAt).toISOString()} class="text-sm text-gray-500">{getRelativeTimeString(new Date(version.createdAt))}</p>
       <StatusHoverCard status={version.status} type="mod" countdownDate={version.nextStatusChangeTime} />
       {#if isEditable && version.status === Status.Queue}
-        <Button variant="outline" size="sm" class="has-[>svg]:px-0 mt-0.5 h-6 w-6" onclick={() => removeFromQueue()}>
+        <Button variant="outline" size="sm" class="mt-0.5 h-6 w-6 has-[>svg]:px-0" onclick={() => removeFromQueue()}>
           <XIcon class="h-3.5 w-3.5" />
         </Button>
       {/if}
@@ -131,7 +134,7 @@
   <div class="flex flex-col items-center">
     <Accordion.Root type="multiple" value={["supportedGameVersions"]} class="w-full">
       <Accordion.Item value="supportedGameVersions" class="px-2 py-1">
-        <Accordion.Trigger class="text-sm font-normal p-0.5">
+        <Accordion.Trigger class="p-0.5 text-sm font-normal">
           <span class="flex flex-row items-center gap-1">
             <ServerCogIcon class="h-4 w-4" />
             {m[`common.dataTable.supportedGameVersions`]()}
@@ -139,29 +142,29 @@
         </Accordion.Trigger>
         <Accordion.Content class="p-2">
           {#if isEditing}
-           <div>
-            <Select.Root type="multiple" bind:value={editedGameVersionIds}>
-              <Select.Trigger class="w-full">
-                {m[`common.selectedCount`]({ count: editedGameVersionIds.length })}
-              </Select.Trigger>
-              <Select.Content class="w-full">
-                {#each gameVersions as gv}
-                  <Select.Item value={gv.id.toString()}>{gv.version}</Select.Item>
-                {/each}
-              </Select.Content>
-            </Select.Root>
-           </div>
-         {:else}
-          <div class="flex flex-row flex-wrap gap-1">
-            {#each version.supportedGameVersions.sort(gvCompareDecending) as gv}
-              <span class="text-sm bg-accent p-0.5 px-1 rounded-md">{gv.version}</span>
-            {/each}
-          </div>
-        {/if}
+            <div>
+              <Select.Root type="multiple" bind:value={editedGameVersionIds}>
+                <Select.Trigger class="w-full">
+                  {m[`common.selectedCount`]({ count: editedGameVersionIds.length })}
+                </Select.Trigger>
+                <Select.Content class="w-full">
+                  {#each gameVersions as gv}
+                    <Select.Item value={gv.id.toString()}>{gv.version}</Select.Item>
+                  {/each}
+                </Select.Content>
+              </Select.Root>
+            </div>
+          {:else}
+            <div class="flex flex-row flex-wrap gap-1">
+              {#each version.supportedGameVersions.sort(gvCompareDecending) as gv}
+                <span class="rounded-md bg-accent p-0.5 px-1 text-sm">{gv.version}</span>
+              {/each}
+            </div>
+          {/if}
         </Accordion.Content>
       </Accordion.Item>
       <Accordion.Item value="dependencies" class="px-2 py-1">
-        <Accordion.Trigger class="text-sm font-normal p-0.5">
+        <Accordion.Trigger class="p-0.5 text-sm font-normal">
           <span class="flex flex-row items-center gap-1">
             <FolderIcon class="h-4 w-4" />
             {m[`common.dataTable.dependencies`]()}
@@ -171,16 +174,16 @@
           <div class="flex flex-row flex-wrap gap-1">
             {#if version.dependencies.length > 0}
               {#await getDependencyProjects()}
-                <div class="flex flex-row items-center justify-center p-2 gap-2">
+                <div class="flex flex-row items-center justify-center gap-2 p-2">
                   <Spinner class="h-6 w-6" />
-                  <p class="text-sm text-gray-500 ml-2">{m[`common.dataTable.loadingDependencies`]()}</p>
+                  <p class="ml-2 text-sm text-gray-500">{m[`common.dataTable.loadingDependencies`]()}</p>
                 </div>
-              {:then projects} 
-                {#each version.dependencies.sort((a,b) => a.pId - b.pId) as dep}
-                  {#if projects.find(p => p.id === dep.pId)}
-                    <a href={`/mods/${dep.pId}`} class="text-sm bg-accent p-0.5 px-1 rounded-md">{projects.find(p => p.id === dep.pId)?.name} <span class="text-xs text-muted-foreground">{dep.sv}</span></a>
+              {:then projects}
+                {#each version.dependencies.sort((a, b) => a.pId - b.pId) as dep}
+                  {#if projects.find((p) => p.id === dep.pId)}
+                    <a href={`/mods/${dep.pId}`} class="rounded-md bg-accent p-0.5 px-1 text-sm">{projects.find((p) => p.id === dep.pId)?.name} <span class="text-xs text-muted-foreground">{dep.sv}</span></a>
                   {:else}
-                    <p class="text-sm bg-accent">ID #{dep.pId} {dep.sv}</p>
+                    <p class="bg-accent text-sm">ID #{dep.pId} {dep.sv}</p>
                   {/if}
                 {/each}
               {/await}
@@ -192,14 +195,14 @@
       </Accordion.Item>
       {#if codeDialog}
         <Accordion.Item value="openDialogs" class="px-2 py-1">
-          <Accordion.Trigger class="text-sm font-normal p-0.5">
+          <Accordion.Trigger class="p-0.5 text-sm font-normal">
             <span class="flex flex-row items-center gap-1">
               <FileCodeIcon class="h-4 w-4" />
               {m[`common.dataTable.filesAndManifest`]()}
             </span>
           </Accordion.Trigger>
           <Accordion.Content class="p-2">
-            <div class="flex flex-row flex-wrap gap-2 justify-center">
+            <div class="flex flex-row flex-wrap justify-center gap-2">
               <Button variant="outline" size="sm" onclick={() => showCode("code")}>
                 {m[`common.dataTable.viewCode`]()}
               </Button>
@@ -215,7 +218,7 @@
       {/if}
       {#if showStatusHistory || approvalDialog}
         <Accordion.Item value="approval" class="px-2 py-1">
-          <Accordion.Trigger class="text-sm font-normal p-0.5">
+          <Accordion.Trigger class="p-0.5 text-sm font-normal">
             <span class="flex flex-row items-center gap-1">
               <BadgeInfoIcon class="h-4 w-4" />
               {m[`common.dataTable.approvalHistory`]()}
@@ -225,11 +228,11 @@
             {#if showStatusHistory}
               <div class="flex flex-col gap-2">
                 {#each version.statusHistory as sh}
-                  <div class="flex flex-row items-center gap-2 border-2 p-2 rounded-md">
-                    <p><span>{getStatusString(sh.status as Status)}</span> - {sh.userId} - {new Date(sh.timestamp).toLocaleString()}<br>{m[`mods.statusHistoryReason`]({ reason: sh.reason })}</p>
+                  <div class="flex flex-row items-center gap-2 rounded-md border-2 p-2">
+                    <p><span>{getStatusString(sh.status as Status)}</span> - {sh.userId} - {new Date(sh.timestamp).toLocaleString()}<br />{m[`mods.statusHistoryReason`]({ reason: sh.reason })}</p>
                   </div>
                 {:else}
-                  <p class="text-sm text-gray-500 text-center">{m[`mods.noStatusHistory`]()}</p>
+                  <p class="text-center text-sm text-gray-500">{m[`mods.noStatusHistory`]()}</p>
                 {/each}
               </div>
             {/if}
@@ -255,8 +258,8 @@
           </Accordion.Content>
         </Accordion.Item>
       {/if}
-      <Accordion.Item value="details" class="px-2 py-1 border-0">
-        <Accordion.Trigger class="text-sm font-normal p-0.5">
+      <Accordion.Item value="details" class="border-0 px-2 py-1">
+        <Accordion.Trigger class="p-0.5 text-sm font-normal">
           <span class="flex flex-row items-center gap-1">
             <InfoIcon class="h-4 w-4" />
             {m[`common.dataTable.details`]()}
@@ -264,15 +267,8 @@
         </Accordion.Trigger>
         <Accordion.Content class="p-2">
           <div class="flex flex-row flex-wrap gap-1">
-            {#each [
-              {title: m[`common.dataTable.id`]()  , content: `${version.id}`},
-              {title: m[`common.dataTable.fileSize`](), content: `${version.fileSize > (1024 * 1024) ? `${(version.fileSize / (1024 * 1024)).toFixed(2)} MB` : `${(version.fileSize / 1024).toFixed(2)} KB`}`},
-              {title: m[`common.dataTable.fileCount`](), content: `${version.contentHashes.length}`},
-              {title: m[`common.dataTable.uploadedBy`](), content: `${version.uploaderId}`},
-              {title: m[`common.dataTable.platform`](), content: `${version.platform}`},
-              {title: m[`common.dataTable.lastUpdated`](), content: `${new Date(version.updatedAt).toLocaleDateString()}`, tooltip: `${new Date(version.updatedAt).toLocaleString()}`}
-              ] as item}
-              <div class="flex flex-row text-sm bg-accent p-0.5 px-1 gap-0.5 rounded-md">
+            {#each [{ title: m[`common.dataTable.id`](), content: `${version.id}` }, { title: m[`common.dataTable.fileSize`](), content: `${version.fileSize > 1024 * 1024 ? `${(version.fileSize / (1024 * 1024)).toFixed(2)} MB` : `${(version.fileSize / 1024).toFixed(2)} KB`}` }, { title: m[`common.dataTable.fileCount`](), content: `${version.contentHashes.length}` }, { title: m[`common.dataTable.uploadedBy`](), content: `${version.uploaderId}` }, { title: m[`common.dataTable.platform`](), content: `${version.platform}` }, { title: m[`common.dataTable.lastUpdated`](), content: `${new Date(version.updatedAt).toLocaleDateString()}`, tooltip: `${new Date(version.updatedAt).toLocaleString()}` }] as item}
+              <div class="flex flex-row gap-0.5 rounded-md bg-accent p-0.5 px-1 text-sm">
                 <p class="text-sm text-muted-foreground">{item.title}:</p>
                 <p class="text-sm text-foreground" title={item.tooltip ? item.tooltip : undefined}>{item.content}</p>
               </div>
@@ -281,17 +277,17 @@
         </Accordion.Content>
       </Accordion.Item>
     </Accordion.Root>
-    <div class="flex flex-row justify-end gap-2 w-full">
+    <div class="flex w-full flex-row justify-end gap-2">
       {#if isEditable}
         {#if isEditing}
-          <Button variant="outline" size="sm" onclick={() => isEditing = !isEditing}>
+          <Button variant="outline" size="sm" onclick={() => (isEditing = !isEditing)}>
             {m[`dialogs.cancel`]()}
           </Button>
-           <Button variant="outline" size="sm" onclick={saveChanges}>
+          <Button variant="outline" size="sm" onclick={saveChanges}>
             {m[`dialogs.save`]()}
-           </Button>
+          </Button>
         {:else}
-          <Button variant="outline" size="sm" onclick={() => isEditing = !isEditing}>
+          <Button variant="outline" size="sm" onclick={() => (isEditing = !isEditing)}>
             <SquarePenIcon class="h-4 w-4" />
             {m[`dialogs.edit`]()}
           </Button>

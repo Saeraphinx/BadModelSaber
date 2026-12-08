@@ -1,19 +1,11 @@
 {
   "$schema": "https://inlang.com/schema/project-settings",
-  "modules": [
-    "https://cdn.jsdelivr.net/npm/@inlang/plugin-i18next@latest/dist/index.js",
-    "https://cdn.jsdelivr.net/npm/@inlang/plugin-m-function-matcher@2/dist/index.js"
-  ],
+  "modules": ["https://cdn.jsdelivr.net/npm/@inlang/plugin-i18next@latest/dist/index.js", "https://cdn.jsdelivr.net/npm/@inlang/plugin-m-function-matcher@2/dist/index.js"],
   "plugin.inlang.i18next": {
     "pathPattern": "./messages/{locale}.json"
   },
   "sourceLanguageTag": "en-US",
   "languageTags": ["en-US", "zh-CN", "owo", "keys"],
   "baseLocale": "en-US",
-  "locales": [
-    "en-US",
-    "zh-CN",
-    "owo",
-    "keys"
-  ]
+  "locales": ["en-US", "zh-CN", "owo", "keys"]
 }

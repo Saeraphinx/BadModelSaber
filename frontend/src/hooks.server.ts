@@ -1,10 +1,10 @@
-import { getTextDirection } from '$lib/paraglide/runtime';
-import { paraglideMiddleware } from '$lib/paraglide/server';
-import { m } from '$lib/paraglide/messages';
-import type { Handle, HandleFetch, ServerInit } from '@sveltejs/kit';
-import { env } from '$env/dynamic/public';
-import { env as penv } from '$env/dynamic/private';
-import { browser, dev } from '$app/environment';
+import type { Handle, HandleFetch, ServerInit } from "@sveltejs/kit/hooks";
+import { getTextDirection } from "#lib/paraglide/runtime.js";
+import { paraglideMiddleware } from "#lib/paraglide/server.js";
+import { m } from "#lib/paraglide/messages.js";
+import { PUBLIC_API_URL } from "$app/env/public";
+import { LOCAL_API_URL } from "$app/env/private";
+import { browser, dev } from "$app/env";
 
 // // creating a handle to use the paraglide middleware
 // const paraglideHandle: Handle = ({ event, resolve }) =>
@@ -23,11 +23,9 @@ export const handleFetch: HandleFetch = async ({ request, fetch: svelteFetch, ev
   let modifiedRequest = request;
   let fetchToUse = svelteFetch;
 
-  if (!browser && request.url.startsWith(env.PUBLIC_API_URL)) {
+  if (!browser && request.url.startsWith(PUBLIC_API_URL)) {
     // replace url with local version if the request is going to the API, no need to hit the proxy
-    let url = new URL(penv.LOCAL_API_URL
-      ? request.url.replace(env.PUBLIC_API_URL, penv.LOCAL_API_URL || env.PUBLIC_API_URL)
-      : request.url);
+    let url = new URL(LOCAL_API_URL ? request.url.replace(PUBLIC_API_URL, LOCAL_API_URL || PUBLIC_API_URL) : request.url);
 
     if (event.url.origin !== url.origin && dev && !hasWarnedAboutCORS) {
       console.warn(`Request to ${url.origin} is going to a different origin than the server (${event.url.origin} vs ${url.origin}). This request will require CORS.`);
@@ -37,35 +35,38 @@ export const handleFetch: HandleFetch = async ({ request, fetch: svelteFetch, ev
     const headers = new Headers(request.headers);
     headers.set("user-agent", "BMS-SvelteKit-Server");
     headers.set("origin", event.url.origin);
-    modifiedRequest = new Request(url, { 
-      method: request.method, 
-      headers, 
-      body: request.body, 
-      duplex: "half" 
+    modifiedRequest = new Request(url, {
+      method: request.method,
+      headers,
+      body: request.body,
+      duplex: "half"
     } as RequestInit);
 
     //fetchToUse = fetch;
   }
 
-  return fetchToUse(modifiedRequest).then((response) => {
-    //console.log(`Fetch request to ${request.url} returned with status ${response.status}`);
-    //console.log(event);
-    //console.log(modifiedRequest);
-    //console.log(response);
-    return response;
-  }).catch((err) => {
-    console.error(`Fetch request to ${request.url} failed with error:`, err);
+  return fetchToUse(modifiedRequest)
+    .then((response) => {
+      //console.log(`Fetch request to ${request.url} returned with status ${response.status}`);
+      //console.log(event);
+      //console.log(modifiedRequest);
+      //console.log(response);
+      return response;
+    })
+    .catch((err) => {
+      console.error(`Fetch request to ${request.url} failed with error:`, err);
 
-    throw err;
-  });
+      throw err;
+    });
 };
 
-const handleParaglide: Handle = ({ event, resolve }) => paraglideMiddleware(event.request, ({ request, locale }) => {
-  event.request = request;
+const handleParaglide: Handle = ({ event, resolve }) =>
+  paraglideMiddleware(event.request, ({ request, locale }) => {
+    event.request = request;
 
-  return resolve(event, {
-    transformPageChunk: ({ html }) => html.replace('%paraglide.lang%', locale).replace('%paraglide.dir%', getTextDirection(locale)).replace('%bms.loadingSite%', m.loadingSite({}, { locale }))
+    return resolve(event, {
+      transformPageChunk: ({ html }) => html.replace("%paraglide.lang%", locale).replace("%paraglide.dir%", getTextDirection(locale)).replace("%bms.loadingSite%", m.loadingSite({}, { locale }))
+    });
   });
-});
 
 export const handle: Handle = handleParaglide;

@@ -1,12 +1,11 @@
 <script lang="ts">
-  import * as Dialog from "$shadcn/components/ui/dialog";
-  import type { UserApiV3 } from "$lib/scripts/from_backend/DBExtras";
-  import { Button } from "$shadcn/components/ui/button";
-  import * as Command from "$shadcn/components/ui/command";
+  import * as Dialog from "#shadcn/components/ui/dialog";
+  import type { UserApiV3 } from "#lib/scripts/from_backend/DBExtras.ts";
+  import { Button } from "#shadcn/components/ui/button";
+  import * as Command from "#shadcn/components/ui/command";
   import debounce from "debounce";
-  import { trpc } from "$lib/scripts/utils/api";
-  import { m } from "$lib/paraglide/messages";
-
+  import { trpc } from "#lib/scripts/utils/api.ts";
+  import { m } from "#lib/paraglide/messages.js";
 
   let open = $state(false);
   let onSubmit: (user: UserApiV3) => void;
@@ -21,13 +20,13 @@
   // only search after the user has stopped typing for 300ms
 
   function searchUsers() {
-    trpc.internal.admin.user.searchUsers.query({query: searchQuery}).then(results => {
+    trpc.internal.admin.user.searchUsers.query({ query: searchQuery }).then((results) => {
       searchResults = results;
     });
   }
 </script>
 
-<Dialog.Root bind:open={open}>
+<Dialog.Root bind:open>
   <Dialog.Content>
     <Dialog.Header>
       <Dialog.Title>{m[`users.selectUser`]()}</Dialog.Title>
@@ -38,9 +37,14 @@
         <Command.List>
           <Command.Empty>{m[`common.noResults`]()}</Command.Empty>
           {#each searchResults as user (user.id)}
-            <Command.Item onSelect={() => {onSubmit(user); open = false}}>
+            <Command.Item
+              onSelect={() => {
+                onSubmit(user);
+                open = false;
+              }}
+            >
               <div class="flex items-center gap-2">
-                <img src={user.avatarUrl} alt="{user.displayName} Avatar" class="w-6 h-6 rounded-full"/>
+                <img src={user.avatarUrl} alt="{user.displayName} Avatar" class="h-6 w-6 rounded-full" />
                 <span>{user.displayName}</span>
               </div>
             </Command.Item>

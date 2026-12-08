@@ -1,9 +1,9 @@
 import type { ClassValue } from "svelte/elements";
 import { AssetFileFormat, Tags } from "../from_backend/DBExtras";
-import { m } from "$lib/paraglide/messages";
-import { getLocale } from "$lib/paraglide/runtime";
+import { m } from "#lib/paraglide/messages.js";
+import { getLocale } from "#lib/paraglide/runtime.js";
 
-export function getTagData(tag: Tags, assetType: AssetFileFormat, shouldShowInternal: boolean = false): { translatedTag: string, category: string, outlineColor: ClassValue, disabled: boolean, animated: boolean } {
+export function getTagData(tag: Tags, assetType: AssetFileFormat, shouldShowInternal: boolean = false): { translatedTag: string; category: string; outlineColor: ClassValue; disabled: boolean; animated: boolean } {
   let splitType = assetType.split("_");
   let type = splitType[0];
   let format = splitType[1];
@@ -134,7 +134,7 @@ export function getTagData(tag: Tags, assetType: AssetFileFormat, shouldShowInte
       break;
   }
   // #endregion categories & disabled
-  let translatedTag:string;
+  let translatedTag: string;
   try {
     translatedTag = m[`enums.tags.${tag}`]();
   } catch (e) {
@@ -147,13 +147,13 @@ export function getTagData(tag: Tags, assetType: AssetFileFormat, shouldShowInte
     category,
     outlineColor: intClass,
     animated,
-    disabled,
+    disabled
   };
 }
 
-export function getAllTagsData(assetType: AssetFileFormat, shouldShowInternal = false): { tag: Tags, data: ReturnType<typeof getTagData> }[] {
+export function getAllTagsData(assetType: AssetFileFormat, shouldShowInternal = false): { tag: Tags; data: ReturnType<typeof getTagData> }[] {
   return Object.values(Tags).map((tag) => ({
     tag,
-    data: getTagData(tag, assetType, shouldShowInternal),
+    data: getTagData(tag, assetType, shouldShowInternal)
   }));
 }

@@ -1,9 +1,9 @@
 <script lang="ts">
-  import { m } from "$lib/paraglide/messages";
-  import type { RequestMessage, UserPermissions } from "$lib/scripts/from_backend/DBExtras";
-  import { Button } from "$shadcn/components/ui/button";
-  import { Badge } from "$shadcn/components/ui/badge";
-  import { cn } from "$shadcn/utils";
+  import { m } from "#lib/paraglide/messages.js";
+  import type { RequestMessage, UserPermissions } from "#lib/scripts/from_backend/DBExtras.ts";
+  import { Button } from "#shadcn/components/ui/button";
+  import { Badge } from "#shadcn/components/ui/badge";
+  import { cn } from "#shadcn/utils";
   import type { ClassValue } from "svelte/elements";
   import { getRoleData } from "../../scripts/utils/stylizer";
 
@@ -15,14 +15,14 @@
       id: -1,
       displayName: "Unknown User",
       avatarUrl: "/default-avatar.png",
-      useSystemAvatar: false,
+      useSystemAvatar: false
     },
-    class: className = "",
-  } : {
-    accept: Function,
-    reject: Function,
+    class: className = ""
+  }: {
+    accept: Function;
+    reject: Function;
     message: RequestMessage & { initMessage?: boolean };
-    user?: { id:number, displayName: string; avatarUrl: string; useSystemAvatar: boolean, displayRole?: UserPermissions } ;
+    user?: { id: number; displayName: string; avatarUrl: string; useSystemAvatar: boolean; displayRole?: UserPermissions };
     class?: ClassValue;
   } = $props();
 
@@ -37,25 +37,35 @@
   });
 </script>
 
-<div class={cn(`p-4 bg-card rounded-lg shadow`, className)}>
-  <div class="flex items-center mb-2 justify-between">
+<div class={cn(`rounded-lg bg-card p-4 shadow`, className)}>
+  <div class="mb-2 flex items-center justify-between">
     <a href="/users/{user.id}" class="flex flex-row items-center gap-2">
-      <img src={userAvatarUrl} alt={user.displayName} class="w-8 h-8 rounded-full"/>
+      <img src={userAvatarUrl} alt={user.displayName} class="h-8 w-8 rounded-full" />
       <span class="font-semibold">{user.displayName}</span>
       {#if user.displayRole}
-        {const role = getRoleData(user.displayRole);}
+        {const role = getRoleData(user.displayRole)}
         <Badge class="mr-1 capitalize {role.textColor} {role.bgColor}">{role.text}</Badge>
       {/if}
-
     </a>
-    <span class="text-sm text-gray-500 ml-2">{new Date(message.timestamp).toLocaleString()}</span>
+    <span class="ml-2 text-sm text-gray-500">{new Date(message.timestamp).toLocaleString()}</span>
   </div>
   <div class="text-gray-800 dark:text-gray-200">
     <p class="whitespace-pre-line">{message.message}</p>
     {#if message.initMessage}
-      <div class="flex flex-row justify-center gap-4 mt-2">
-        <Button onclick={() => {reject()}} variant="secondary" class="w-1/4">{m[`dialogs.reject`]()}</Button>
-        <Button onclick={() => {accept()}} class="w-1/4">{m[`dialogs.accept`]()}</Button>
+      <div class="mt-2 flex flex-row justify-center gap-4">
+        <Button
+          onclick={() => {
+            reject();
+          }}
+          variant="secondary"
+          class="w-1/4">{m[`dialogs.reject`]()}</Button
+        >
+        <Button
+          onclick={() => {
+            accept();
+          }}
+          class="w-1/4">{m[`dialogs.accept`]()}</Button
+        >
       </div>
     {/if}
   </div>

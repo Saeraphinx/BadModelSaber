@@ -1,21 +1,21 @@
 <script lang="ts">
-  import { AssetFileFormat, type Tags } from "$lib/scripts/from_backend/DBExtras";
-  import { getAllTagsData } from "$lib/scripts/utils/tags";
-  import { Button } from "$shadcn/components/ui/button";
-  import Separator from "$shadcn/components/ui/separator/separator.svelte";
+  import { AssetFileFormat, type Tags } from "#lib/scripts/from_backend/DBExtras.ts";
+  import { getAllTagsData } from "#lib/scripts/utils/tags.ts";
+  import { Button } from "#shadcn/components/ui/button";
+  import Separator from "#shadcn/components/ui/separator/separator.svelte";
   import { MinusIcon, PlusIcon } from "@lucide/svelte";
   import TagBadge from "../assets/TagBadge.svelte";
   import type { ClassValue } from "svelte/elements";
-  import * as Dialog from "$shadcn/components/ui/dialog";
-  import { ScrollArea } from "$shadcn/components/ui/scroll-area";
-  import { m } from "$lib/paraglide/messages";
+  import * as Dialog from "#shadcn/components/ui/dialog";
+  import { ScrollArea } from "#shadcn/components/ui/scroll-area";
+  import { m } from "#lib/paraglide/messages.js";
 
   let {
     type = AssetFileFormat.Note_Bloq,
     showInternalTags = false,
     selectedTags = $bindable([] as Tags[]),
     open = $bindable(false),
-    class: className = "",
+    class: className = ""
   }: {
     type: AssetFileFormat;
     showInternalTags?: boolean;
@@ -25,7 +25,7 @@
   } = $props();
 
   // svelte-ignore state_referenced_locally
-    let allTags = getAllTagsData(type, showInternalTags);
+  let allTags = getAllTagsData(type, showInternalTags);
   let filteredTags = $derived.by(() => {
     let tags: Map<string, Tags[]> = new Map();
     allTags.forEach(({ tag, data }) => {
@@ -48,7 +48,7 @@
   });
 </script>
 
-<Dialog.Root bind:open={open}>
+<Dialog.Root bind:open>
   <Dialog.Content class={className}>
     <Dialog.Header>
       <Dialog.Title class="text-lg font-semibold">{m[`assets.tagSelector`]()}</Dialog.Title>
@@ -59,7 +59,8 @@
           <button
             onclick={() => {
               selectedTags = selectedTags.filter((t) => t !== tag);
-            }}>
+            }}
+          >
             <TagBadge {tag} class="hover:bg-gray-600">
               <MinusIcon />
             </TagBadge>
@@ -71,7 +72,7 @@
       <Separator class="my-2" />
       {#each Array.from(filteredTags.entries()) as [category, tags]}
         <div class="mb-4">
-          <div class="flex flex-row align-center items-center mb-2">
+          <div class="align-center mb-2 flex flex-row items-center">
             <p class="text-sm font-semibold">{category}</p>
             {#if category === m[`enums.tagCategories.typeSpecific`]()}
               <span class="ml-2 text-xs text-gray-500">{m[`assets.typeSpecificCount`]({ count: typeCount })}</span>
@@ -90,7 +91,8 @@
                     }
                     selectedTags = [...selectedTags, tag];
                   }
-                }}>
+                }}
+              >
                 <TagBadge class="hover:bg-gray-600" {tag}>
                   {#if !selectedTags.includes(tag)}
                     <PlusIcon />
@@ -105,7 +107,7 @@
       {/each}
     </ScrollArea>
     <Dialog.Footer>
-      <Button variant="secondary" class="w-full" onclick={() => open = false}>{m[`dialogs.close`]()}</Button>
+      <Button variant="secondary" class="w-full" onclick={() => (open = false)}>{m[`dialogs.close`]()}</Button>
     </Dialog.Footer>
   </Dialog.Content>
 </Dialog.Root>

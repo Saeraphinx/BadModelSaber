@@ -1,9 +1,9 @@
-import { error } from '@sveltejs/kit';
-import type { PageLoad } from './$types';
-import { handleTrpcError, parseTRPCError } from '$lib/scripts/utils/api';
-import { UserPermissions } from '$lib/scripts/from_backend/DBExtras';
-import { checkAllowUploadVersion, checkRoles } from '$lib/scripts/utils/checkRoles';
-import { m } from "$lib/paraglide/messages";
+import { error } from "@sveltejs/kit";
+import type { PageLoad } from "./$types";
+import { handleTrpcError, parseTRPCError } from "#lib/scripts/utils/api.ts";
+import { UserPermissions } from "#lib/scripts/from_backend/DBExtras.ts";
+import { checkAllowUploadVersion, checkRoles } from "#lib/scripts/utils/checkRoles.ts";
+import { m } from "#lib/paraglide/messages.js";
 
 export const load = (async ({ fetch, params, parent }) => {
   let id = parseInt(params.id, 10);
@@ -15,31 +15,33 @@ export const load = (async ({ fetch, params, parent }) => {
     throw error(401, `You must be logged in to view this page`);
   }
 
-  let pnv = await trpc.v3.mods.getProjectAndVersions.query({
-    projectId: id
-  }).catch(handleTrpcError());
-  let gameAndVersions = await trpc.v3.games.getGameVersions.query({
-    gameName: pnv.project.gameName ?? ``,
-    includeExtras: `true`,
-  }).catch(handleTrpcError());
+  let pnv = await trpc.v3.mods.getProjectAndVersions
+    .query({
+      projectId: id
+    })
+    .catch(handleTrpcError());
+  let gameAndVersions = await trpc.v3.games.getGameVersions
+    .query({
+      gameName: pnv.project.gameName ?? ``,
+      includeExtras: `true`
+    })
+    .catch(handleTrpcError());
 
-
-  
   if (!checkRoles(user, [UserPermissions.Mods_Create], pnv.project.gameName)) {
-    return error(403, { message: 'You do not have permission to view this page' });
+    return error(403, "You do not have permission to view this page", {  });
   }
 
   if (!checkAllowUploadVersion(user, pnv.project)) {
-    return error(403, { message: 'You do not have permission to upload a version for this project' });
+    return error(403, "You do not have permission to upload a version for this project", {  });
   }
 
   return {
     pageMetadata: {
-      title: m[`mods.uploadPageTitle`]({ name: pnv.project.name || `Error` }),
+      title: m[`mods.uploadPageTitle`]({ name: pnv.project.name || `Error` })
     },
     pageData: {
       pnv: pnv,
-      gav: gameAndVersions,
-    },
+      gav: gameAndVersions
+    }
   };
 }) satisfies PageLoad;

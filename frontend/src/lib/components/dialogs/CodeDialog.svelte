@@ -1,7 +1,7 @@
 <script lang="ts">
-  import { m } from "$lib/paraglide/messages";
-  import * as Dialog from "$shadcn/components/ui/dialog";
-  import { Button } from "$shadcn/components/ui/button";
+  import { m } from "#lib/paraglide/messages.js";
+  import * as Dialog from "#shadcn/components/ui/dialog";
+  import { Button } from "#shadcn/components/ui/button";
   import Markdown from "../generic/Markdown.svelte";
   import { trpc } from "../../scripts/utils/api";
   import { toast } from "svelte-sonner";
@@ -41,30 +41,24 @@
   }
 </script>
 
-<Dialog.Root bind:open={open}>
+<Dialog.Root bind:open>
   <Dialog.Content class="w-[90%] min-w-[90%]">
     <Dialog.Header class="min-w-0">
       <Dialog.Title>{m[`mods.codeViewer`]()}</Dialog.Title>
     </Dialog.Header>
-      <div class="max-h-[70vh] overflow-y-scroll overflow-x-scroll mt-4 bg-black/50 rounded-lg">
-        <Markdown markdown={markdown} enableCodeBg={false}/>
-      </div>
-      <div class="flex flex-row justify-end-safe gap-2">
-        {#if decompileId !== undefined}
-          <Button variant="outline" onclick={startDecompile} disabled={shouldDisable}>
-              Start Decompile
-          </Button>
+    <div class="mt-4 max-h-[70vh] overflow-x-scroll overflow-y-scroll rounded-lg bg-black/50">
+      <Markdown {markdown} enableCodeBg={false} />
+    </div>
+    <div class="flex flex-row justify-end-safe gap-2">
+      {#if decompileId !== undefined}
+        <Button variant="outline" onclick={startDecompile} disabled={shouldDisable}>Start Decompile</Button>
+      {/if}
+      {#if showCopy}
+        {#if codeUrlhref}
+          <Button variant="outline" href={codeUrlhref} target="_blank" rel="noopener noreferrer">View Original</Button>
         {/if}
-        {#if showCopy}
-            {#if codeUrlhref}
-              <Button variant="outline" href={codeUrlhref} target="_blank" rel="noopener noreferrer">
-                View Original
-              </Button>
-            {/if}
-            <Button onclick={() => navigator.clipboard.writeText(markdown)}>
-              Copy to Clipboard
-            </Button>
-        {/if}
-      </div>
+        <Button onclick={() => navigator.clipboard.writeText(markdown)}>Copy to Clipboard</Button>
+      {/if}
+    </div>
   </Dialog.Content>
 </Dialog.Root>

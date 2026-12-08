@@ -1,7 +1,7 @@
-import { Status } from "$lib/scripts/from_backend/DBExtras";
+import { Status } from "#lib/scripts/from_backend/DBExtras.ts";
 import type { PageLoad } from "./$types";
-import { createTRPC, handleTrpcError } from "$lib/scripts/utils/api.js";
-import { m } from "$lib/paraglide/messages";
+import { createTRPC, handleTrpcError } from "#lib/scripts/utils/api.js";
+import { m } from "#lib/paraglide/messages.js";
 
 //export const ssr = false;
 export const load: PageLoad = async ({ fetch, url }) => {
@@ -12,22 +12,22 @@ export const load: PageLoad = async ({ fetch, url }) => {
   let statuses = (url.searchParams.get("status") ?? ``).toLowerCase().split(",") || [];
   let searchQuery = url.searchParams.get("search") || "";
 
-  if (statuses.every(status => status === "" || Object.values(Status).includes(status as Status))) {
-    statuses = statuses.filter(status => status !== "") as Status[];
+  if (statuses.every((status) => status === "" || Object.values(Status).includes(status as Status))) {
+    statuses = statuses.filter((status) => status !== "") as Status[];
   }
 
   let games = await trpc.v3.games.getGames.query().catch(handleTrpcError());
-  let gameToQuery = game && games.some(g => g.name === game) ? game : games.find(g => g.isDefault)?.name || games[0]?.name;
+  let gameToQuery = game && games.some((g) => g.name === game) ? game : games.find((g) => g.isDefault)?.name || games[0]?.name;
   let selectedGame = await trpc.v3.games.getGameVersions.query({
     gameName: gameToQuery,
-    includeExtras: `true`,
+    includeExtras: `true`
   });
   // @ts-expect-error trust me
-  let selectedGameVersionId: string = gameVersion && selectedGame.gameVersions.some(v => v.id.toString() === gameVersion) ? gameVersion : selectedGame.gameVersions.find(v => v.isDefault)?.id.toString() || selectedGame.gameVersions[0]?.id.toString();
+  let selectedGameVersionId: string = gameVersion && selectedGame.gameVersions.some((v) => v.id.toString() === gameVersion) ? gameVersion : selectedGame.gameVersions.find((v) => v.isDefault)?.id.toString() || selectedGame.gameVersions[0]?.id.toString();
 
   return {
     pageMetadata: {
-      title: m[`common.mods`](),
+      title: m[`common.mods`]()
     },
     pageData: {
       games: games || [],
@@ -38,7 +38,7 @@ export const load: PageLoad = async ({ fetch, url }) => {
         category: category || null,
         searchQuery: searchQuery || null,
         statuses: statuses as Status[]
-      },
+      }
     }
   };
-}
+};

@@ -1,24 +1,24 @@
 <script lang="ts">
-  import { m } from "$lib/paraglide/messages";
+  import { m } from "#lib/paraglide/messages.js";
   import ChevronsUpDownIcon from "@lucide/svelte/icons/chevrons-up-down";
   import { tick } from "svelte";
-  import * as Command from "$shadcn/components/ui/command/index.js";
-  import * as Popover from "$shadcn/components/ui/popover/index.js";
-  import { buttonVariants } from "$shadcn/components/ui/button/index.js";
-  import { cn } from "$shadcn/utils.js";
+  import * as Command from "#shadcn/components/ui/command/index.js";
+  import * as Popover from "#shadcn/components/ui/popover/index.js";
+  import { buttonVariants } from "#shadcn/components/ui/button/index.js";
+  import { cn } from "#shadcn/utils.js";
   import type { ClassValue } from "svelte/elements";
-  import { trpc } from "$lib/scripts/utils/api";
+  import { trpc } from "#lib/scripts/utils/api.ts";
   import debounce from "debounce";
 
-  let { 
+  let {
     selectedProjectName = $bindable(``),
-    selectedProjectId = $bindable(-1), 
+    selectedProjectId = $bindable(-1),
     selectedProjectNameId = $bindable(),
-    open = $bindable(true), 
+    open = $bindable(true),
     id = "depProjectSelector",
     gameName = "",
-    class: className = "",
-  } : {
+    class: className = ""
+  }: {
     selectedProjectName?: string;
     selectedProjectId?: number;
     selectedProjectNameId?: string;
@@ -41,7 +41,7 @@
   }
 
   let searchQuery = $state("");
-  let searchResults: {name: string, id:number, nameId: string}[] = $state([]);
+  let searchResults: { name: string; id: number; nameId: string }[] = $state([]);
   async function searchProjects(query: string) {
     if (query.length === 0) return searchResults;
     let res = await trpc.internal.getThings.searchProjects.query({ query, gameName: gameName });
@@ -51,17 +51,20 @@
 
 <Popover.Root>
   <Popover.Trigger bind:ref={triggerRef} class={cn(buttonVariants({ variant: "outline", class: "justify-between" }), className)} {id} aria-expanded={open}>
-        {selectedProjectName || m[`mods.selectProject`]()}
-        <ChevronsUpDownIcon class="ml-2 size-4 shrink-0 opacity-50" />
+    {selectedProjectName || m[`mods.selectProject`]()}
+    <ChevronsUpDownIcon class="ml-2 size-4 shrink-0 opacity-50" />
   </Popover.Trigger>
   <Popover.Content class="p-0">
-    <Command.Root shouldFilter={false} >
-      <Command.Input bind:value={searchQuery} oninput={debounce(() => {
+    <Command.Root shouldFilter={false}>
+      <Command.Input
+        bind:value={searchQuery}
+        oninput={debounce(() => {
           searchProjects(searchQuery).then((res) => {
             searchResults = res;
           });
-        }, 500)
-      } placeholder={m[`mods.searchProjects`]()} />
+        }, 500)}
+        placeholder={m[`mods.searchProjects`]()}
+      />
       <Command.List>
         <Command.Empty>{m[`mods.noProjectFound`]()}</Command.Empty>
         {#each searchResults as project}

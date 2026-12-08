@@ -1,10 +1,10 @@
 <script lang="ts">
-  import { m } from "$lib/paraglide/messages";
-  import { AssetFileFormat, type AssetApiV3 } from "$lib/scripts/from_backend/DBExtras";
-  import { getAssetDownloadUrl } from "$lib/scripts/utils/api";
-  import Button from "$shadcn/components/ui/button/button.svelte";
-    
-  let props : {
+  import { m } from "#lib/paraglide/messages.js";
+  import { AssetFileFormat, type AssetApiV3 } from "#lib/scripts/from_backend/DBExtras.ts";
+  import { getAssetDownloadUrl } from "#lib/scripts/utils/api.ts";
+  import Button from "#shadcn/components/ui/button/button.svelte";
+
+  let props: {
     asset: AssetApiV3;
   } = $props();
 
@@ -32,8 +32,8 @@
   async function fetchPreviewData() {
     if (previewType === "json" || previewType === "hsv") {
       return await fetch(downloadUrl)
-        .then(res => res.text())
-        .then(data => {
+        .then((res) => res.text())
+        .then((data) => {
           isPreviewLoaded = true;
           return JSON.stringify(JSON.parse(data), null, 2);
         });
@@ -44,20 +44,9 @@
   }
 </script>
 
-<style>
-  li {
-    margin-left: 3em;
-    font-family: var(--font-mono);
-  }
-  li::marker {
-    color: var(--muted-foreground);
-    margin: 0 0.5em 0 0;
-  }
-</style>
-
-<div class="w-full h-full flex {isPreviewLoaded ? `flex-col` : `flex-row p-2`} gap-2 items-center justify-center">
+<div class="flex h-full w-full {isPreviewLoaded ? `flex-col` : `flex-row p-2`} items-center justify-center gap-2">
   {#if previewType === "image"}
-    <img src={getAssetDownloadUrl(props.asset)} alt="Asset Preview" class="max-w-full max-h-full object-contain" />
+    <img src={getAssetDownloadUrl(props.asset)} alt="Asset Preview" class="max-h-full max-w-full object-contain" />
   {:else if previewType === "audio"}
     <audio controls class="w-full">
       <source src={getAssetDownloadUrl(props.asset)} />
@@ -72,18 +61,18 @@
     {#if isPreviewLoaded}
       {#await fetchPreviewData()}
         {m[`assets.preview.waitingForData`]()}
-      {:then data} 
+      {:then data}
         <p class="sr-only">{@html m[`assets.preview.textOnlySr`]({ downloadUrl })}</p>
-        <ol class="text-sm max-h-96 w-full overflow-auto p-2 bg-muted rounded-2xl whitespace-pre font-mono list-decimal" aria-hidden="true">
+        <ol class="max-h-96 w-full list-decimal overflow-auto rounded-2xl bg-muted p-2 font-mono text-sm whitespace-pre" aria-hidden="true">
           {#each data?.split(`\n`) as line}
             <li>{line}</li>
-          {/each} 
+          {/each}
         </ol>
       {:catch error}
         <p class="text-red-500">{m[`assets.preview.failedToLoadError`]({ error: error.message })}</p>
       {/await}
     {:else}
-      <Button variant="outline" onclick={() => isPreviewLoaded = true}>
+      <Button variant="outline" onclick={() => (isPreviewLoaded = true)}>
         {m[`assets.preview.downloadAndLoadPreview`]()}
       </Button>
     {/if}
@@ -91,3 +80,14 @@
     <p class="text-muted-foreground">{m[`assets.preview.noPreviewAvailable`]()}</p>
   {/if}
 </div>
+
+<style>
+  li {
+    margin-left: 3em;
+    font-family: var(--font-mono);
+  }
+  li::marker {
+    color: var(--muted-foreground);
+    margin: 0 0.5em 0 0;
+  }
+</style>

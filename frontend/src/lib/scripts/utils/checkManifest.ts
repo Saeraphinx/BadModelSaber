@@ -1,7 +1,7 @@
 import { parse, Range, SemVer } from "semver";
 import type { GameVersionApiV3 } from "../from_backend/DBExtras";
 import type { Manifest } from "../from_backend/modParser";
-import { m } from "$lib/paraglide/messages";
+import { m } from "#lib/paraglide/messages.js";
 
 export function manifestGameVersionIsLowestSupportedVersion(manifest: Manifest, supportedGameVersions: GameVersionApiV3[]): boolean {
   if (supportedGameVersions.length <= 0) {
@@ -18,7 +18,7 @@ export function manifestGameVersionIsLowestSupportedVersion(manifest: Manifest, 
   return manifestGameVersion.compare(lowestSupportedGameVersion) >= 0;
 }
 
-export function manifestAllDependenciesExist(manifest: Manifest, webDependencies: {pNameId: string, sv: string}[]): string[] {
+export function manifestAllDependenciesExist(manifest: Manifest, webDependencies: { pNameId: string; sv: string }[]): string[] {
   let issues: string[] = [];
   if (!manifest.dependsOn) {
     if (webDependencies.length > 0) {
@@ -57,7 +57,7 @@ export function manifestAllDependenciesExist(manifest: Manifest, webDependencies
       continue;
     }
 
-    let wDep = webDependencies.find(d => d.pNameId === manDepName)
+    let wDep = webDependencies.find((d) => d.pNameId === manDepName);
     if (!wDep) {
       issues.push(m[`mods.manifestChecks.dependencies.manifestDependencyNotFound`]({ depName: manDepName, sv: manDepVersion }));
       continue;
@@ -72,4 +72,3 @@ export function manifestAllDependenciesExist(manifest: Manifest, webDependencies
 
   return issues;
 }
-

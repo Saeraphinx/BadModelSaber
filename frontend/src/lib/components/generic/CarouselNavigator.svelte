@@ -1,13 +1,13 @@
 <script lang="ts">
-  import Button from "$shadcn/components/ui/button/button.svelte";
-  import { type CarouselAPI } from "$shadcn/components/ui/carousel/context.js";
+  import Button from "#shadcn/components/ui/button/button.svelte";
+  import { type CarouselAPI } from "#shadcn/components/ui/carousel/context.js";
   import { ChevronLeftIcon, ChevronRightIcon } from "@lucide/svelte";
   import { onMount } from "svelte";
 
   let {
     api,
     showOnlyOne = true,
-    numberOfDots = $bindable(undefined),
+    numberOfDots = $bindable(undefined)
   }: {
     api: CarouselAPI;
     showOnlyOne?: boolean;
@@ -44,9 +44,9 @@
   });
 </script>
 
-<div class="flex justify-between items-center w-full mt-2">
+<div class="mt-2 flex w-full items-center justify-between">
   <Button variant="ghost" size="icon" onclick={() => api?.scrollPrev()}>
-    <ChevronLeftIcon class="w-5 h-5" />
+    <ChevronLeftIcon class="h-5 w-5" />
   </Button>
   {#key itemsCount}
     {#each { length: itemsCount } as idk, index}
@@ -58,6 +58,6 @@
     {/each}
   {/key}
   <Button variant="ghost" size="icon" onclick={() => api?.scrollNext()}>
-    <ChevronRightIcon class="w-5 h-5" />
+    <ChevronRightIcon class="h-5 w-5" />
   </Button>
 </div>

@@ -1,12 +1,12 @@
 <script lang="ts">
-  import { m } from "$lib/paraglide/messages";
+  import { m } from "#lib/paraglide/messages.js";
   import ChevronsUpDown from "@lucide/svelte/icons/chevrons-up-down";
-  import * as Popover from "$shadcn/components/ui/popover/index.js";
-  import { buttonVariants } from "$shadcn/components/ui/button/index.js";
+  import * as Popover from "#shadcn/components/ui/popover/index.js";
+  import { buttonVariants } from "#shadcn/components/ui/button/index.js";
   import { onMount } from "svelte";
-  import Checkbox from "$shadcn/components/ui/checkbox/checkbox.svelte";
-  import Label from "$shadcn/components/ui/label/label.svelte";
-  import Separator from "$shadcn/components/ui/separator/separator.svelte";
+  import Checkbox from "#shadcn/components/ui/checkbox/checkbox.svelte";
+  import Label from "#shadcn/components/ui/label/label.svelte";
+  import Separator from "#shadcn/components/ui/separator/separator.svelte";
 
   let { value = $bindable(""), id = "license" } = $props();
   let displayedValue = $state<string>(m[`assets.license.select`]());
@@ -19,7 +19,7 @@
     { label: "Creative Commons BY-NC 4.0", value: "cc4.0-by-nc" },
     { label: "Creative Commons BY-NC-SA 4.0", value: "cc4.0-by-nc-sa" },
     { label: "Creative Commons BY-NC-ND 4.0", value: "cc4.0-by-nc-nd" },
-    { label: m[`assets.license.custom`](), value: "custom" },
+    { label: m[`assets.license.custom`](), value: "custom" }
   ];
 
   function updateValues() {
@@ -49,7 +49,7 @@
 
     displayedValue = licenses.find((l) => l.value === value)?.label || "Unable to display license";
     console.log(`License updated to: ${value}`);
-  };
+  }
 
   onMount(() => {
     updateValues();
@@ -66,7 +66,7 @@
   <div class="flex flex-col flex-wrap gap-1">
     <p class="text-base">{m[`assets.license.heading`]()}</p>
     <p class="text-sm text-gray-500">
-      {m[`assets.license.description`]()}<br>
+      {m[`assets.license.description`]()}<br />
       {@html m[`assets.license.moreInfo`]({ link: `<a class="underline" href="https://creativecommons.org/share-your-work/cclicenses/" target="_blank">creativecommons.org</a>` })}
     </p>
     <!-- Attribution -->
@@ -83,7 +83,8 @@
             shareAlike = false;
           }
           updateValues();
-        }} />
+        }}
+      />
       <Label for="attribution" class="p-2">{m[`assets.license.attribution`]()}</Label>
     </span>
     <!-- Non-Commercial -->
@@ -97,7 +98,8 @@
             custom = false;
           }
           updateValues();
-        }} />
+        }}
+      />
       <Label for="nonCommercial" class="p-2">{m[`assets.license.nonCommercial`]()}</Label>
     </span>
     <!-- No Derivatives -->
@@ -112,7 +114,8 @@
             custom = false;
           }
           updateValues();
-        }} />
+        }}
+      />
       <Label for="noDerivatives" class="p-2">{m[`assets.license.noDerivatives`]()}</Label>
     </span>
     <!-- Share Alike -->
@@ -128,30 +131,32 @@
             custom = false;
           }
           updateValues();
-        }} />
+        }}
+      />
       <Label for="shareAlike" class="p-2">{m[`assets.license.shareAlike`]()}</Label>
     </span>
     <Separator />
     <!-- Custom -->
     <span class="flex flex-row items-center">
-    <Checkbox
-      id="custom"
-      bind:checked={custom}
-      onCheckedChange={(value) => {
-        if (value) {
-          attribution = false;
-          nonCommercial = false;
-          noDerivatives = false;
-          shareAlike = false;
-        }
-        updateValues();
-      }} />
-    <Label for="custom" class="p-2">{m[`assets.license.custom`]()}</Label>
+      <Checkbox
+        id="custom"
+        bind:checked={custom}
+        onCheckedChange={(value) => {
+          if (value) {
+            attribution = false;
+            nonCommercial = false;
+            noDerivatives = false;
+            shareAlike = false;
+          }
+          updateValues();
+        }}
+      />
+      <Label for="custom" class="p-2">{m[`assets.license.custom`]()}</Label>
     </span>
   </div>
 {/snippet}
 
-<Popover.Root >
+<Popover.Root>
   <Popover.Trigger {id} class={buttonVariants({ variant: "outline", class: "w-full justify-between" })}>
     {displayedValue}
     <ChevronsUpDown class="ml-2 h-4 w-4 shrink-0 opacity-50" />

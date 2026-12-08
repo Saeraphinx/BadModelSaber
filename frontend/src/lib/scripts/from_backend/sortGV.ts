@@ -1,6 +1,6 @@
 import { coerce } from "semver";
 
-type GameVersion = { gameName: string, version: string }
+type GameVersion = { gameName: string; version: string };
 
 export function gvCompare(a: GameVersion, b: GameVersion): number {
   if (a.gameName < b.gameName) {

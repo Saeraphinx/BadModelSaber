@@ -6,12 +6,12 @@
     variants: {
       variant: {
         default: "gap-2-list-variant-default bg-muted",
-        line: "rounded-lg p-[3px] group-data-horizontal/tabs:h-9 data-[variant=line]:rounded-none-variant-line gap-1 bg-transparent",
-      },
+        line: "rounded-lg p-[3px] group-data-horizontal/tabs:h-9 data-[variant=line]:rounded-none-variant-line gap-1 bg-transparent"
+      }
     },
     defaultVariants: {
-      variant: "default",
-    },
+      variant: "default"
+    }
   });
 
   export type TabsListVariant = VariantProps<typeof tabsListVariants>["variant"];
@@ -19,7 +19,7 @@
 
 <script lang="ts">
   import { Tabs as TabsPrimitive } from "bits-ui";
-  import { cn } from "$shadcn/utils.js";
+  import { cn } from "#shadcn/utils.js";
 
   let {
     ref = $bindable(null),
@@ -31,10 +31,4 @@
   } = $props();
 </script>
 
-<TabsPrimitive.List
-  bind:ref
-  data-slot="tabs-list"
-  data-variant={variant}
-  class={cn(tabsListVariants({ variant }), className)}
-  {...restProps}
-/>
+<TabsPrimitive.List bind:ref data-slot="tabs-list" data-variant={variant} class={cn(tabsListVariants({ variant }), className)} {...restProps} />

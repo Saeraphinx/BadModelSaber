@@ -1,16 +1,16 @@
 <script lang="ts">
-  import { m } from "$lib/paraglide/messages";
+  import { m } from "#lib/paraglide/messages.js";
   import type { GameVersionApiV3_full } from "../../scripts/from_backend/DBExtras";
-  import * as Accordion from "$shadcn/components/ui/accordion/index.js";
+  import * as Accordion from "#shadcn/components/ui/accordion/index.js";
   import Button from "../../shadcn/components/ui/button/button.svelte";
   import { SemVer } from "semver";
 
   let {
     gameVersions,
-    selectedGameVersionIds = $bindable([]),
-  } : {
-    gameVersions: GameVersionApiV3_full[],
-    selectedGameVersionIds: number[],
+    selectedGameVersionIds = $bindable([])
+  }: {
+    gameVersions: GameVersionApiV3_full[];
+    selectedGameVersionIds: number[];
   } = $props();
 
   // all versions sorted into arrays for each group name, then  in that array its sorted by version number
@@ -26,7 +26,7 @@
     for (let groupName in groups) {
       groups[groupName].sort((b, a) => new SemVer(a.version, { loose: true }).compare(new SemVer(b.version, { loose: true })));
     }
-    
+
     // sort the groups by group name, with "Ungrouped" at the end
     let sortedGroupNames = Object.keys(groups).sort((a, b) => {
       if (a === "Ungrouped") return 1;
@@ -39,24 +39,28 @@
     }
 
     return sortedGroups;
-  }) ;
-
+  });
 </script>
 
-<div class="flex flex-col gap-2 max-h-72 overflow-y-auto">
+<div class="flex max-h-72 flex-col gap-2 overflow-y-auto">
   <Accordion.Root type="multiple" class="w-full">
     {#each Object.entries(sortedVersions) as [groupName, versions]}
-      <Accordion.Item value={groupName} class="border rounded-md">
-        <Accordion.Trigger class="flex flex-row align-center w-full px-4 py-2 font-semibold">
+      <Accordion.Item value={groupName} class="rounded-md border">
+        <Accordion.Trigger class="align-center flex w-full flex-row px-4 py-2 font-semibold">
           <span>{groupName === "Ungrouped" ? m[`common.ungrouped`]() : groupName}</span>
-          <Button variant={versions.every(gv => selectedGameVersionIds?.includes(gv.id)) ? "default" : "outline"} size="sm" class="ml-auto p-2 py-0 h-6" onclick={(e) => {
-            e.stopPropagation();
-            if (versions.every(gv => selectedGameVersionIds?.includes(gv.id))) {
-              selectedGameVersionIds = selectedGameVersionIds.filter(sgv => !versions.some(v => v.id === sgv)) ?? null;
-            } else {
-              selectedGameVersionIds = [...(selectedGameVersionIds ?? []), ...versions.map(v => v.id)];
-            }
-          }}>
+          <Button
+            variant={versions.every((gv) => selectedGameVersionIds?.includes(gv.id)) ? "default" : "outline"}
+            size="sm"
+            class="ml-auto h-6 p-2 py-0"
+            onclick={(e) => {
+              e.stopPropagation();
+              if (versions.every((gv) => selectedGameVersionIds?.includes(gv.id))) {
+                selectedGameVersionIds = selectedGameVersionIds.filter((sgv) => !versions.some((v) => v.id === sgv)) ?? null;
+              } else {
+                selectedGameVersionIds = [...(selectedGameVersionIds ?? []), ...versions.map((v) => v.id)];
+              }
+            }}
+          >
             {m[`common.selectAll`]()}
           </Button>
         </Accordion.Trigger>
@@ -65,13 +69,13 @@
             {#each versions as version}
               <Button
                 size="sm"
-                variant={selectedGameVersionIds?.find(sgv => sgv == version.id) ? "default" : "outline"}
+                variant={selectedGameVersionIds?.find((sgv) => sgv == version.id) ? "default" : "outline"}
                 onclick={() => {
-                  if (selectedGameVersionIds?.find(sgv => sgv == version.id)) {
-                    selectedGameVersionIds = selectedGameVersionIds.filter(sgv => sgv != version.id) ?? null;
+                  if (selectedGameVersionIds?.find((sgv) => sgv == version.id)) {
+                    selectedGameVersionIds = selectedGameVersionIds.filter((sgv) => sgv != version.id) ?? null;
                   } else {
                     selectedGameVersionIds = [...(selectedGameVersionIds ?? []), version.id];
-                  };
+                  }
                 }}
               >
                 {version.version}

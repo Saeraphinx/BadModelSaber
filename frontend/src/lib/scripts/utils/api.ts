@@ -1,6 +1,6 @@
-import { env } from "$env/dynamic/public";
+import { PUBLIC_FILE_URL, PUBLIC_API_URL, PUBLIC_BASE_URL } from "$app/env/public";
 import type { AssetApiV3, ProjectApiV3, VersionApiV3 } from "../from_backend/DBExtras";
-import { toast } from 'svelte-sonner';
+import { toast } from "svelte-sonner";
 
 export function getAssetDownloadUrl(asset: AssetApiV3): string {
   return asset.downloadUrl;
@@ -23,7 +23,7 @@ export function getOneClickUrl(asset: AssetApiV3): string {
     case `note_bloq`:
       modelType = "bloq";
     default:
-      modelType = asset.type
+      modelType = asset.type;
       break;
   }
 
@@ -40,20 +40,20 @@ export function getVersionDownloadUrl(version: VersionApiV3): string {
 }
 
 export function getVersionManifestUrl(version: VersionApiV3): string {
-  return `${env.PUBLIC_FILE_URL}/${version.projectId}/${version.id}/${version.baseFileName}_manifest.json`;
+  return `${PUBLIC_FILE_URL}/${version.projectId}/${version.id}/${version.baseFileName}_manifest.json`;
 }
 
 export function getVersionDecompUrl(version: VersionApiV3): string {
-  return `${env.PUBLIC_FILE_URL}/${version.projectId}/${version.id}/decompiled/${version.baseFileName}.dll.decompiled.cs`;
+  return `${PUBLIC_FILE_URL}/${version.projectId}/${version.id}/decompiled/${version.baseFileName}.dll.decompiled.cs`;
 }
 
-import { createTRPCClient, httpBatchLink, httpLink, httpSubscriptionLink, isNonJsonSerializable, isTRPCClientError, splitLink, TRPCClientError } from '@trpc/client';
-import type { AppRouter } from '../../../../../backend/src/api/routers';
+import { createTRPCClient, httpBatchLink, httpLink, httpSubscriptionLink, isNonJsonSerializable, isTRPCClientError, splitLink, TRPCClientError } from "@trpc/client";
+import type { AppRouter } from "../../../../../backend/src/api/routers";
 import SuperJSON from "superjson";
 import { error } from "@sveltejs/kit";
 import z from "zod";
 import { m, type LocalizedString } from "../../paraglide/messages";
-import { invalidateAll } from "$app/navigation";
+import { refreshAll } from "$app/navigation";
 
 export const trpc = createTRPC();
 
@@ -61,13 +61,13 @@ export function createTRPC(svelteFetch: typeof fetch = fetch) {
   //let svelteFetch = svelteFetcht;
 
   // this is to both make sure that the cookies are included in the request if required and that readablestream doesn't get locked
-  let shouldSendCreds = !(env.PUBLIC_API_URL || "").startsWith(env.PUBLIC_BASE_URL);
+  let shouldSendCreds = !(PUBLIC_API_URL || "").startsWith(PUBLIC_BASE_URL || "");
   const safeFetch = async (input: RequestInfo | URL, init?: RequestInit) => {
     if (shouldSendCreds) {
       init = {
         ...init,
-        credentials: 'include'
-      }
+        credentials: "include"
+      };
     }
     const response = await svelteFetch(input, init);
     return response.clone();
@@ -76,31 +76,32 @@ export function createTRPC(svelteFetch: typeof fetch = fetch) {
   return createTRPCClient<AppRouter>({
     links: [
       splitLink({
-        condition: (op) => op.type === 'subscription',
+        condition: (op) => op.type === "subscription",
         true: httpSubscriptionLink({
-          url: `${env.PUBLIC_API_URL}/trpc`,
+          url: `${PUBLIC_API_URL}/trpc`,
           transformer: SuperJSON,
           eventSourceOptions: {
-            withCredentials: shouldSendCreds,
-          },
+            withCredentials: shouldSendCreds
+          }
         }),
         false: splitLink({
           condition: (op) => isNonJsonSerializable(op.input),
-          true: httpLink({ // this section is needed for file uploads
-            url: `${env.PUBLIC_API_URL}/trpc`,
+          true: httpLink({
+            // this section is needed for file uploads
+            url: `${PUBLIC_API_URL}/trpc`,
             fetch: safeFetch,
             transformer: {
               serialize: (data) => data,
-              deserialize: SuperJSON.deserialize,
-            },
+              deserialize: SuperJSON.deserialize
+            }
           }),
           false: httpBatchLink({
-            url: `${env.PUBLIC_API_URL}/trpc`,
+            url: `${PUBLIC_API_URL}/trpc`,
             fetch: safeFetch,
-            transformer: SuperJSON,
-          }),
-        }),
-      }),
+            transformer: SuperJSON
+          })
+        })
+      })
     ]
   });
 }
@@ -115,11 +116,11 @@ export function parseTRPCError(err: unknown): {
   if (isTRPCClientError<AppRouter>(err)) {
     //debugger;
     return {
-      err: err,
+      err,
       formattedMessage: err.data?.formattedMessage ?? err.message ?? `Unable to parse error message.`,
       zodError: err.data?.zodError,
       message: err.message,
-      httpCode: err.data?.httpStatus ?? 500,
+      httpCode: err.data?.httpStatus ?? 500
     };
   } else {
     throw err;
@@ -148,8 +149,8 @@ export function parseErrorMessage(err: unknown): string {
   }
 }
 
-export function handleTrpcError(shouldSvelteThrow: false, shouldLog?: `full` | `minimal` | `none`): (err: unknown) => ReturnType<typeof parseTRPCError>
-export function handleTrpcError(shouldSvelteThrow?: true, shouldLog?: `full` | `minimal` | `none`): (err: unknown) => never
+export function handleTrpcError(shouldSvelteThrow: false, shouldLog?: `full` | `minimal` | `none`): (err: unknown) => ReturnType<typeof parseTRPCError>;
+export function handleTrpcError(shouldSvelteThrow?: true, shouldLog?: `full` | `minimal` | `none`): (err: unknown) => never;
 export function handleTrpcError(shouldSvelteThrow = true, shouldLog = `minimal`): (err: unknown) => ReturnType<typeof parseTRPCError> | never {
   return (err) => {
     if (shouldLog === `full`) {
@@ -161,7 +162,7 @@ export function handleTrpcError(shouldSvelteThrow = true, shouldLog = `minimal`)
     } catch (err2) {
       throw error(500, {
         message: parseErrorMessage(err),
-        title: "Unknown Error",
+        title: "Unknown Error"
       });
     }
 
@@ -185,18 +186,18 @@ export function handleTrpcError(shouldSvelteThrow = true, shouldLog = `minimal`)
         additionalInfo: parsedError.zodError ? z.prettifyError(parsedError.zodError) : undefined,
         title: isZodError ? m[`toasts.error.validation.title`]() : undefined,
         subtitle: parsedError.formattedMessage,
-        parsedErrorObj: JSON.stringify(parsedError),
+        parsedErrorObj: JSON.stringify(parsedError)
       });
     } else {
       return parsedError;
     }
-  }
+  };
 }
 
 export function handleTrpcErrorWithToast(overrideTitle?: LocalizedString | string, afterAction: () => void = () => {}, shouldLog: `full` | `minimal` | `none` = `minimal`) {
   return (err: unknown) => {
-    let parsedError = handleTrpcError(false, shouldLog)(err);  
-    
+    let parsedError = handleTrpcError(false, shouldLog)(err);
+
     let title = `Unknown Error`;
     if (overrideTitle) {
       title = overrideTitle;
@@ -205,13 +206,12 @@ export function handleTrpcErrorWithToast(overrideTitle?: LocalizedString | strin
     } else {
       title = m[`toasts.error.generic`]();
     }
+
     let description = parsedError.zodError ? z.prettifyError(parsedError.zodError) : parsedError.formattedMessage;
-    toast.error(title, {
-      description: description,
-      closeButton: true,
-    });
+
+    toast.error(title, { description, closeButton: true });
     afterAction();
-  }
+  };
 }
 
 export function handleTrpcSuccessWithToast<T>(successMessage: LocalizedString | string, shouldInvalidate: boolean = false, additionalCode: (val: T) => void = () => {}) {
@@ -219,12 +219,11 @@ export function handleTrpcSuccessWithToast<T>(successMessage: LocalizedString | 
     toast.success(successMessage, {
       dismissible: true,
       duration: shouldInvalidate ? 10000 : 5000,
-      closeButton: true,
+      closeButton: true
     });
     additionalCode(returnValue);
     if (shouldInvalidate) {
-      invalidateAll();
+      refreshAll();
     }
   };
 }
-

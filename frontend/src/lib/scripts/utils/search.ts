@@ -4,7 +4,7 @@ import { Index } from "flexsearch";
 export function generateAssetSearchEngine(assets: AssetApiV3[]) {
   const searchEngine = new Index({
     tokenize: "reverse"
-  })
+  });
 
   let returnMap = new Map<number, AssetApiV3>();
 
@@ -17,17 +17,20 @@ export function generateAssetSearchEngine(assets: AssetApiV3[]) {
     assets: returnMap,
     searchEngine: searchEngine,
     search: (query: string) => {
-      return searchEngine.search(query).map((result) => {
-        return returnMap.get(parseInt(result.toString()));
-      }).filter((asset) => asset !== undefined);
+      return searchEngine
+        .search(query)
+        .map((result) => {
+          return returnMap.get(parseInt(result.toString()));
+        })
+        .filter((asset) => asset !== undefined);
     }
-  }
+  };
 }
 
-export function generateProjectSearchEngine(mods: {project: ProjectApiV3, version: VersionApiV3}[]) {
+export function generateProjectSearchEngine(mods: { project: ProjectApiV3; version: VersionApiV3 }[]) {
   const searchEngine = new Index({
     tokenize: "bidirectional"
-  })
+  });
 
   let returnMap = new Map<number, ElementType<typeof mods>>();
 
@@ -40,9 +43,12 @@ export function generateProjectSearchEngine(mods: {project: ProjectApiV3, versio
     mods: returnMap,
     searchEngine: searchEngine,
     search: (query: string) => {
-      return searchEngine.search(query).map((result) => {
-        return returnMap.get(parseInt(result.toString()));
-      }).filter((asset) => asset !== undefined);
+      return searchEngine
+        .search(query)
+        .map((result) => {
+          return returnMap.get(parseInt(result.toString()));
+        })
+        .filter((asset) => asset !== undefined);
     }
-  }
+  };
 }
