@@ -1,25 +1,25 @@
 <script lang="ts">
-  import { AlertType, UserPermissions, WebhookLogType, type GameVersionApiV3_full, type UserApiV3 } from "$lib/scripts/from_backend/DBExtras.js";
-  import * as Tabs from "$shadcn/components/ui/tabs/index.js";
-  import * as Select from "$shadcn/components/ui/select";
-  import * as Accordion from "$shadcn/components/ui/accordion/index.js";
-  import Label from "$shadcn/components/ui/label/label.svelte";
-  import Input from "$shadcn/components/ui/input/input.svelte";
-  import { Textarea } from "$shadcn/components/ui/textarea";
-  import { Button } from "$shadcn/components/ui/button";
-  import { Checkbox } from "$shadcn/components/ui/checkbox";
+  import { AlertType, UserPermissions, WebhookLogType, type GameVersionApiV3_full, type UserApiV3 } from "#lib/scripts/from_backend/DBExtras.js";
+  import * as Tabs from "#shadcn/components/ui/tabs/index.js";
+  import * as Select from "#shadcn/components/ui/select";
+  import * as Accordion from "#shadcn/components/ui/accordion/index.js";
+  import Label from "#shadcn/components/ui/label/label.svelte";
+  import Input from "#shadcn/components/ui/input/input.svelte";
+  import { Textarea } from "#shadcn/components/ui/textarea";
+  import { Button } from "#shadcn/components/ui/button";
+  import { Checkbox } from "#shadcn/components/ui/checkbox";
   import { toast } from "svelte-sonner";
   import { RefreshCwIcon, PlusIcon, PencilLine, TrashIcon } from "@lucide/svelte";
-  import { Dialog, DialogContent, DialogHeader } from "$shadcn/components/ui/dialog/index.js";
-  import { checkRoles } from "$lib/scripts/utils/checkRoles.js";
+  import { Dialog, DialogContent, DialogHeader } from "#shadcn/components/ui/dialog/index.js";
+  import { checkRoles } from "#lib/scripts/utils/checkRoles.js";
   import { onMount, tick, untrack } from "svelte";
-  import { getVersionDecompUrl, getVersionManifestUrl, parseErrorMessage } from "$lib/scripts/utils/api.js";
-  import ModCard from "$lib/components/mods/ModCard.svelte";
-  import ModCompactCard from "$lib/components/mods/ModCompactCard.svelte";
-  import ApprovalDialog from "$lib/components/dialogs/ApprovalDialog.svelte";
-  import CodeDialog from "$lib/components/dialogs/CodeDialog.svelte";
+  import { getVersionDecompUrl, getVersionManifestUrl, parseErrorMessage } from "#lib/scripts/utils/api.js";
+  import ModCard from "#lib/components/mods/ModCard.svelte";
+  import ModCompactCard from "#lib/components/mods/ModCompactCard.svelte";
+  import ApprovalDialog from "#lib/components/dialogs/ApprovalDialog.svelte";
+  import CodeDialog from "#lib/components/dialogs/CodeDialog.svelte";
   import debounce from "debounce";
-  import { invalidateAll, replaceState } from "$app/navigation";
+  import { refreshAll, goto } from "$app/navigation";
   import { page } from "$app/state";
   import { SemVer } from "semver";
   import RolesEditorDialog from "../../lib/components/dialogs/RolesEditorDialog.svelte";
@@ -45,7 +45,7 @@
     let searchParams = new URLSearchParams();
     searchParams.set("tab", currentTab);
     //console.log(`Updating URL to reflect current tab: ${currentTab}`);
-    untrack(() => tick().then(() => replaceState(`${location.pathname}${searchParams.size > 0 ? `?${searchParams.toString()}` : ""}`, page.state)));
+    untrack(() => tick().then(() => goto(`${location.pathname}${searchParams.size > 0 ? `?${searchParams.toString()}` : ""}`, { shallow: true, replace: true, state: page.state })));
   });
 
   // #region Admin Logs
@@ -176,10 +176,8 @@
   let confirmBulkChangeDialogOpen = $state(false);
   let confirmBulkChangeChanges = $state([]);
   let confirmBulkChangeConfirmAction = $state(() => {});
+
   // #endregion
-
-  
-
   // #region Bulk Mod Actions (depends on Game Management)
   let modsEligibleForBulkAction: Awaited<ReturnType<typeof fetchModsEligibleForBulkAction>> = $state([]);
   let baSelectedGameName = $state("");
@@ -215,10 +213,12 @@
       toast.error("Please select at least one mod to apply the bulk change.");
       return;
     }
-    let confirmString = `Are you sure you want to apply this bulk change to ${baSelectedVersionIds.length} mods?\n\n${baSelectedVersionIds.map(modId => {
-      let mod = modsEligibleForBulkAction.find((mod) => mod.version.id === modId);
-      return `${mod?.project?.name} ${mod?.version?.semver} | Add ${baSelectedGameVersionTo?.version} to array of ${mod?.version?.supportedGameVersions.length} other GVs.`;
-    }).join("\n")}`;
+    let confirmString = `Are you sure you want to apply this bulk change to ${baSelectedVersionIds.length} mods?\n\n${baSelectedVersionIds
+      .map((modId) => {
+        let mod = modsEligibleForBulkAction.find((mod) => mod.version.id === modId);
+        return `${mod?.project?.name} ${mod?.version?.semver} | Add ${baSelectedGameVersionTo?.version} to array of ${mod?.version?.supportedGameVersions.length} other GVs.`;
+      })
+      .join("\n")}`;
     if (!confirm(confirmString)) {
       return;
     }
@@ -309,7 +309,7 @@
       }
 
       trpc.internal.admin.dev.deleteThing
-        .mutate({ id: parsedUserId, thingType: thingType })
+        .mutate({ id: parsedUserId, thingType })
         .then(() => {
           toast.success("Successfully deleted.");
         })
@@ -752,8 +752,10 @@
               </tbody>
             </table>
           </Tabs.Content>
+
           <Tabs.Content value="webhooks" class="flex flex-col items-center">
             <Button variant="default" class="mb-4" onclick={() => (createWebhookDialogOpen = true)}><PlusIcon />Create New Webhook</Button>
+
             <table class="m-auto w-full table-auto">
               <thead>
                 <tr>
@@ -769,12 +771,16 @@
                     <td>{webhook.types.join(", ")}</td>
                     <td>{webhook.url}</td>
                     <td>
-                      <Button variant="outline" size="icon" onclick={() => {
-                        editWebhookId = webhook.id;
-                        editWebhookTypes = webhook.types;
-                        editWebhookIsAsset = webhook.isAssetWebhook;
-                        editWebhookDialogOpen = true;
-                      }}>
+                      <Button
+                        variant="outline"
+                        size="icon"
+                        onclick={() => {
+                          editWebhookId = webhook.id;
+                          editWebhookTypes = webhook.types;
+                          editWebhookIsAsset = webhook.isAssetWebhook;
+                          editWebhookDialogOpen = true;
+                        }}
+                      >
                         <PencilLine />
                       </Button>
                       <Button
@@ -845,10 +851,13 @@
               </Select.Content>
             </Select.Root>
           </div>
+
           <Button variant="default" onclick={fetchModsEligibleForBulkAction}>Fetch Eligible Mods</Button>
-          <Button disabled={!(baSelectedGameName && baSelectedGameVersionFromId && baSelectedGameVersionToId)} variant="destructive" onclick={baEditSelectedMods}
-            >Mark as Supporting {baSelectedGameVersionTo?.version}</Button
-          >
+
+          <Button disabled={!(baSelectedGameName && baSelectedGameVersionFromId && baSelectedGameVersionToId)} variant="destructive" onclick={baEditSelectedMods}>
+            Mark as Supporting {baSelectedGameVersionTo?.version}
+          </Button>
+
           <div class="grid grid-cols-2 gap-2">
             <Button
               disabled={baSelectedVersionIds.length === modsEligibleForBulkAction.length || modsEligibleForBulkAction.length === 0}
@@ -916,7 +925,7 @@
         </Select.Root>
       </div>
       <div class="mt-4 flex flex-row flex-wrap items-center-safe justify-center-safe gap-4">
-        {#each aqSelectedGameVersionString === "All Versions" ? aqModsInApprovalQueue : aqModsInApprovalQueue.filter( (mod) => mod.version.supportedGameVersions.some((v) => v.version === aqSelectedGameVersionString) ) as mod}
+        {#each aqSelectedGameVersionString === "All Versions" ? aqModsInApprovalQueue : aqModsInApprovalQueue.filter((mod) => mod.version.supportedGameVersions.some((v) => v.version === aqSelectedGameVersionString)) as mod}
           <ModCompactCard
             project={mod.project}
             version={mod.version}
@@ -1031,7 +1040,7 @@
       <Input placeholder="Webhook URL" class="mb-2 w-full" bind:value={newWebhookUrl} />
       <Select.Root type="multiple" bind:value={newWebhookTypes}>
         <Label class="mb-2">Log Types</Label>
-        <Select.Trigger class="w-full whitespace-normal wrap-anywhere text-wrap h-fit!">{newWebhookTypes.length > 0 ? newWebhookTypes.join(", ") : "Select log types..."}</Select.Trigger>
+        <Select.Trigger class="h-fit! w-full text-wrap wrap-anywhere whitespace-normal">{newWebhookTypes.length > 0 ? newWebhookTypes.join(", ") : "Select log types..."}</Select.Trigger>
         <Select.Content>
           {#each Object.values(WebhookLogType) as item}
             <Select.Item value={item}>{item}</Select.Item>
@@ -1073,13 +1082,12 @@
   </DialogContent>
 </Dialog>
 
-
 <Dialog bind:open={editWebhookDialogOpen}>
   <DialogContent>
     <div class="flex flex-col items-center justify-center rounded-lg">
       <p class="p-2 text-2xl">Edit Webhook ID {editWebhookId} for {selectedGame?.displayName}</p>
       <Select.Root type="multiple" bind:value={editWebhookTypes}>
-        <Select.Trigger class="w-full whitespace-normal wrap-anywhere text-wrap h-fit!">{editWebhookTypes.length > 0 ? editWebhookTypes.join(", ") : "Select log types..."}</Select.Trigger>
+        <Select.Trigger class="h-fit! w-full text-wrap wrap-anywhere whitespace-normal">{editWebhookTypes.length > 0 ? editWebhookTypes.join(", ") : "Select log types..."}</Select.Trigger>
         <Select.Content>
           {#each Object.values(WebhookLogType) as type}
             <Select.Item value={type}>{type}</Select.Item>

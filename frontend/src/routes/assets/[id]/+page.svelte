@@ -1,47 +1,37 @@
 <script lang="ts">
-  import { LinkedAssetLinkType, Status, Tags, UserPermissions, type AssetApiV3 } from "$lib/scripts/from_backend/DBExtras.js";
-  import AssetCard from "$lib/components/assets/AssetCard.svelte";
-  import Badge from "$shadcn/components/ui/badge/badge.svelte";
-  import Button from "$shadcn/components/ui/button/button.svelte";
-  import * as Carousel from "$shadcn/components/ui/carousel/index.js";
-  import Separator from "$shadcn/components/ui/separator/separator.svelte";
-  import { type CarouselAPI } from "$shadcn/components/ui/carousel/context.js";
-  import {
-    BadgeAlert,
-    ClipboardCopyIcon,
-    CloudDownloadIcon,
-    DownloadIcon,
-    Edit,
-    MegaphoneIcon,
-    PlusIcon,
-    SquarePenIcon,
-    TrashIcon,
-  } from "@lucide/svelte";
+  import { LinkedAssetLinkType, Status, Tags, UserPermissions, type AssetApiV3 } from "#lib/scripts/from_backend/DBExtras.js";
+  import AssetCard from "#lib/components/assets/AssetCard.svelte";
+  import Badge from "#shadcn/components/ui/badge/badge.svelte";
+  import Button from "#shadcn/components/ui/button/button.svelte";
+  import * as Carousel from "#shadcn/components/ui/carousel/index.js";
+  import Separator from "#shadcn/components/ui/separator/separator.svelte";
+  import { type CarouselAPI } from "#shadcn/components/ui/carousel/context.js";
+  import { BadgeAlert, ClipboardCopyIcon, CloudDownloadIcon, DownloadIcon, Edit, MegaphoneIcon, PlusIcon, SquarePenIcon, TrashIcon } from "@lucide/svelte";
   import { MediaQuery } from "svelte/reactivity";
   import { navigating } from "$app/state";
-  import Skeleton from "$shadcn/components/ui/skeleton/skeleton.svelte";
-  import CarouselNavigator from "$lib/components/generic/CarouselNavigator.svelte";
-  import { getOneClickUrl, getAssetDownloadUrl, parseErrorMessage, handleTrpcErrorWithToast, handleTrpcSuccessWithToast } from "$lib/scripts/utils/api.js";
-  import ApprovalPopup from "$lib/components/dialogs/ApprovalDialog.svelte";
+  import Skeleton from "#shadcn/components/ui/skeleton/skeleton.svelte";
+  import CarouselNavigator from "#lib/components/generic/CarouselNavigator.svelte";
+  import { getOneClickUrl, getAssetDownloadUrl, parseErrorMessage, handleTrpcErrorWithToast, handleTrpcSuccessWithToast } from "#lib/scripts/utils/api.js";
+  import ApprovalPopup from "#lib/components/dialogs/ApprovalDialog.svelte";
   import { onMount } from "svelte";
   import { toast } from "svelte-sonner";
-  import { getAssetTypeData, getLinkTypeDetails, getRenderingMethodString, getRenderingMethodSupportedGV, getStatusString } from "$lib/scripts/utils/stylizer";
-  import TagBadge from "$lib/components/assets/TagBadge.svelte";
-  import Input from "$shadcn/components/ui/input/input.svelte";
-  import Textarea from "$shadcn/components/ui/textarea/textarea.svelte";
-  import TagPickerDialog from "$lib/components/dialogs/TagPickerDialog.svelte";
-  import { zAsset } from "$lib/scripts/from_backend/validators.js";
-  import { cn } from "$shadcn/utils";
-  import LinkAssetDialog from "$lib/components/dialogs/LinkAssetDialog.svelte";
-  import { invalidateAll } from "$app/navigation";
-  import AssetPreview from "$lib/components/assets/AssetPreview.svelte";
-  import StatusHoverCard from "$lib/components/generic/StatusHoverCard.svelte";
-  import DownloadButton from "$lib/components/generic/DownloadButton.svelte";
-  import ReportDialog from "$lib/components/dialogs/ReportDialog.svelte";
-  import { m } from "$lib/paraglide/messages";
-  import { checkRoles } from "$lib/scripts/utils/checkRoles.js";
-  import Markdown from "$lib/components/generic/Markdown.svelte";
-  import * as Tabs from "$shadcn/components/ui/tabs/index.js";
+  import { getAssetTypeData, getLinkTypeDetails, getRenderingMethodString, getRenderingMethodSupportedGV, getStatusString } from "#lib/scripts/utils/stylizer.ts";
+  import TagBadge from "#lib/components/assets/TagBadge.svelte";
+  import Input from "#shadcn/components/ui/input/input.svelte";
+  import Textarea from "#shadcn/components/ui/textarea/textarea.svelte";
+  import TagPickerDialog from "#lib/components/dialogs/TagPickerDialog.svelte";
+  import { zAsset } from "#lib/scripts/from_backend/validators.js";
+  import { cn } from "#shadcn/utils";
+  import LinkAssetDialog from "#lib/components/dialogs/LinkAssetDialog.svelte";
+  import { refreshAll } from "$app/navigation";
+  import AssetPreview from "#lib/components/assets/AssetPreview.svelte";
+  import StatusHoverCard from "#lib/components/generic/StatusHoverCard.svelte";
+  import DownloadButton from "#lib/components/generic/DownloadButton.svelte";
+  import ReportDialog from "#lib/components/dialogs/ReportDialog.svelte";
+  import { m } from "#lib/paraglide/messages.js";
+  import { checkRoles } from "#lib/scripts/utils/checkRoles.js";
+  import Markdown from "#lib/components/generic/Markdown.svelte";
+  import * as Tabs from "#shadcn/components/ui/tabs/index.js";
 
   const { data: _internal } = $props();
   const { trpc, user, pageData } = $derived(_internal);
@@ -102,51 +92,57 @@
         data: {
           name: editName,
           description: editDescription,
-          tags: editTags,
-        },
+          tags: editTags
+        }
       })
-      .then(handleTrpcSuccessWithToast(m[`toasts.save.success`](), false, () => {
-        invalidateAll().then(() => {
-          isEditing = false;
-        });
-      }))
+      .then(
+        handleTrpcSuccessWithToast(m[`toasts.save.success`](), false, () => {
+          refreshAll().then(() => {
+            isEditing = false;
+          });
+        })
+      )
       .catch(handleTrpcErrorWithToast(m[`toasts.save.error`]()));
   }
   // #endregion
 
   // #region Loading
   let isRelatedLoading = $state<boolean>(true);
-  let relatedAssets = $state<(AssetApiV3 & { linkType?: LinkedAssetLinkType})[]>([]);
+  let relatedAssets = $state<(AssetApiV3 & { linkType?: LinkedAssetLinkType })[]>([]);
   let isAuthorLoading = $state<boolean>(true);
   let authorAssets = $state<AssetApiV3[]>([]);
 
   async function fetchRelated() {
     isRelatedLoading = true;
     isAuthorLoading = true;
-    let pa = Promise.resolve()
+    let pa = Promise.resolve();
     if (pageData.linkedIds.length > 0) {
       pa = trpc.v3.assets.getMultipleAssetsById
         .query({ id: pageData.linkedIds.map((li) => li.id).splice(0, 15) })
         .then((res) => {
           let asserArr = Object.values(res);
-          relatedAssets = asserArr.map(a => ({ ...a, linkType: pageData.linkedIds.find(li => li.id === a.id)?.linkType }));
+          relatedAssets = asserArr.map((a) => ({ ...a, linkType: pageData.linkedIds.find((li) => li.id === a.id)?.linkType }));
           isRelatedLoading = false;
         })
-        .catch(handleTrpcErrorWithToast(m[`toasts.failedTo.loadAssets`](), () => {
-          isRelatedLoading = false;
-        }));
+        .catch(
+          handleTrpcErrorWithToast(m[`toasts.failedTo.loadAssets`](), () => {
+            isRelatedLoading = false;
+          })
+        );
     } else {
       isRelatedLoading = false;
     }
-    let pb=trpc.v3.user.getAssetsByUserId
+    let pb = trpc.v3.user.getAssetsByUserId
       .query({ id: pageData.uploaderId, limit: 15 })
       .then((res) => {
         authorAssets = res.assets.filter((i) => i.id !== pageData.id) || [];
         isAuthorLoading = false;
       })
-      .catch(handleTrpcErrorWithToast(m[`toasts.failedTo.loadAssets`](), () => {
-        isAuthorLoading = false;
-      }));
+      .catch(
+        handleTrpcErrorWithToast(m[`toasts.failedTo.loadAssets`](), () => {
+          isAuthorLoading = false;
+        })
+      );
     await Promise.all([pa, pb]);
   }
 
@@ -170,27 +166,27 @@
 <!-- #region Datatable -->
 {#snippet dT_Regular(title = "Title", value = "", includeDiv = true)}
   {#if includeDiv}
-    <div class="flex justify-between items-center">
-      <span class="text-muted-foreground pr-1">{title}</span>
+    <div class="flex items-center justify-between">
+      <span class="pr-1 text-muted-foreground">{title}</span>
       <span class="font-medium text-primary">{value}</span>
     </div>
   {:else}
-    <span class="text-muted-foreground pr-1">{title}</span>
+    <span class="pr-1 text-muted-foreground">{title}</span>
     <span class="font-medium text-primary">{value}</span>
   {/if}
 {/snippet}
 
 {#snippet dataTable()}
   <!-- Shows upload date, license, etc in a table format -->
-  <div class="mt-4 w-full bg-card rounded-lg border border-border p-4">
+  <div class="mt-4 w-full rounded-lg border border-border bg-card p-4">
     <div class="flex flex-col gap-3 overflow-hidden">
-      <div class="flex justify-between items-center">
+      <div class="flex items-center justify-between">
         <span class="text-muted-foreground">{m[`common.dataTable.uploadedBy`]()}</span>
         <a href="/users/{pageData.uploaderId}" class="font-medium text-primary hover:underline">{pageData.uploader?.displayName}</a>
       </div>
-      <div class="flex justify-between items-center">
+      <div class="flex items-center justify-between">
         <span class="text-muted-foreground">{m[`common.dataTable.tags`]()}</span>
-        <div class="flex flex-wrap gap-1 max-w-[70%] justify-end">
+        <div class="flex max-w-[70%] flex-wrap justify-end gap-1">
           {#if !isEditing}
             {#each pageData.tags as tag}
               <TagBadge tag={tag as Tags} />
@@ -203,10 +199,11 @@
             {/each}
             <Badge
               variant="default"
-              class="hover:bg-gray-600 cursor-pointer"
+              class="cursor-pointer hover:bg-gray-600"
               onclick={() => {
                 openTagPicker = true;
-              }}>
+              }}
+            >
               <SquarePenIcon />
             </Badge>
           {/if}
@@ -219,20 +216,20 @@
         {@render dT_Regular(m[`common.dataTable.fileSize`](), `${(pageData.fileSize / 1024).toFixed(2)} KB`)}
       {/if}
       {#if pageData.renderingMethod}
-        <div class="flex justify-between items-center">
-          <span class="text-muted-foreground pr-1">{m[`common.dataTable.renderingMethod`]()}</span>
-          <span class="font-medium text-right text-primary">
+        <div class="flex items-center justify-between">
+          <span class="pr-1 text-muted-foreground">{m[`common.dataTable.renderingMethod`]()}</span>
+          <span class="text-right font-medium text-primary">
             {getRenderingMethodString(pageData.renderingMethod)}
             <p class="text-xs text-muted-foreground">{getRenderingMethodSupportedGV(pageData.renderingMethod)}</p>
           </span>
         </div>
       {/if}
-      <div class="flex justify-between items-center">
-        <span class="text-muted-foreground pr-2">{m[`common.dataTable.status`]()}</span>
+      <div class="flex items-center justify-between">
+        <span class="pr-2 text-muted-foreground">{m[`common.dataTable.status`]()}</span>
         <StatusHoverCard status={pageData.status} type="asset" />
       </div>
       {#if pageData.license}
-        <div class="flex justify-between items-center">
+        <div class="flex items-center justify-between">
           <span class="text-muted-foreground">{m[`common.dataTable.license`]()}</span>
           {#if pageData.licenseUrl}
             <a href={pageData.licenseUrl} target="_blank" rel="noopener noreferrer" class="font-medium text-primary hover:underline">{m[`common.dataTable.customLicense`]()}</a>
@@ -242,18 +239,18 @@
         </div>
       {/if}
       {#if pageData.sourceUrl}
-        <div class="flex justify-between items-center">
+        <div class="flex items-center justify-between">
           <span class="text-muted-foreground">{m[`common.dataTable.source`]()}</span>
           <a href={pageData.sourceUrl} target="_blank" rel="noopener noreferrer" class="font-medium text-primary hover:underline">{m[`common.dataTable.viewSource`]()}</a>
         </div>
       {/if}
       {@render dT_Regular(m[`common.dataTable.uploadAt`](), new Date(pageData.createdAt).toLocaleString())}
       {@render dT_Regular(m[`common.dataTable.lastUpdated`](), new Date(pageData.updatedAt).toLocaleString())}
-      <div class="flex justify-between items-center overflow-ellipsis">
+      <div class="flex items-center justify-between overflow-ellipsis">
         <span class="text-muted-foreground">{m[`common.dataTable.fileHash`]()}</span>
-        <div class="flex flex-row items-center gap-2 justify-end max-w-[70%]">
-          <div class="block overflow-ellipsis overflow-hidden whitespace-nowrap max-w-full">
-            <span class="font-mono w-full" title={pageData.fileHash}>{pageData.fileHash}</span>
+        <div class="flex max-w-[70%] flex-row items-center justify-end gap-2">
+          <div class="block max-w-full overflow-hidden overflow-ellipsis whitespace-nowrap">
+            <span class="w-full font-mono" title={pageData.fileHash}>{pageData.fileHash}</span>
           </div>
           <Button
             variant="ghost"
@@ -262,7 +259,8 @@
             onclick={() => {
               navigator.clipboard.writeText(pageData.fileHash);
               toast.success(m[`assets.fileHashCopied`]());
-            }}>
+            }}
+          >
             <ClipboardCopyIcon />
           </Button>
         </div>
@@ -278,14 +276,15 @@
     setApi={(api) => {
       iconApi = api;
     }}
-    opts={{ loop: true }}>
+    opts={{ loop: true }}
+  >
     <Carousel.Content>
       {#each pageData.iconUrls as icon}
         <Carousel.Item>
-          <div class="overflow-hidden rounded-2xl mx-8 relative">
-            <img src={icon} alt="Icon for {pageData.name}" class="w-full h-full rounded-2xl transition-all duration-300 {isBlurred ? `blur-2xl` : ``}" />
+          <div class="relative mx-8 overflow-hidden rounded-2xl">
+            <img src={icon} alt="Icon for {pageData.name}" class="h-full w-full rounded-2xl transition-all duration-300 {isBlurred ? `blur-2xl` : ``}" />
             {#if isBlurred}
-              <div class="flex flex-col absolute top-0 left-0 w-full h-full justify-center items-center">
+              <div class="absolute top-0 left-0 flex h-full w-full flex-col items-center justify-center">
                 <p class="text-green">{m[`assets.nsfwWarning`]()}</p>
                 <Button onclick={() => (isBlurred = false)}>{m[`common.buttons.unhide`]()}</Button>
               </div>
@@ -302,7 +301,7 @@
 
 {#snippet assetCarousel(assets: (AssetApiV3 & { linkType?: LinkedAssetLinkType })[], isLoading: boolean, apiType: `author` | `related`, title = "Related Assets", ifNoFound = "No related assets found.", guessNumber = 5)}
   <div class="w-full px-2">
-    <div class="flex justify-between items-center">
+    <div class="flex items-center justify-between">
       <span class="text-lg font-semibold">{title}</span>
       {#if apiType === "related" && isEditing}
         <Button onclick={() => addRelatedDialog?.showDialog(pageData.id)}>
@@ -312,8 +311,8 @@
       {/if}
     </div>
     {#if assets.length === 0 && !isLoading}
-      <div class="flex w-full justify-center items-center">
-        <span class="text-gray-500 dark:text-gray-400 w-2xl py-8 text-center">{ifNoFound}</span>
+      <div class="flex w-full items-center justify-center">
+        <span class="w-2xl py-8 text-center text-gray-500 dark:text-gray-400">{ifNoFound}</span>
       </div>
     {:else}
       <Carousel.Root
@@ -325,21 +324,22 @@
             authorApi = api;
           }
         }}
-        opts={{ loop: true }}>
+        opts={{ loop: true }}
+      >
         <Carousel.Content class="-ml-4">
           {#if isLoading}
             {#each { length: guessNumber }}
-              <Carousel.Item class="pl-4 basis-auto">
-                <Skeleton class="bg-gray-400/20 w-48 h-48 rounded-2xl" />
+              <Carousel.Item class="basis-auto pl-4">
+                <Skeleton class="h-48 w-48 rounded-2xl bg-gray-400/20" />
               </Carousel.Item>
             {/each}
           {:else}
             {#each assets as asset}
-              <Carousel.Item class="pl-4 basis-auto">
+              <Carousel.Item class="basis-auto pl-4">
                 <AssetCard {asset} size="normal" />
                 {#if asset.linkType}
                   {let linkTypeDetails = getLinkTypeDetails(asset.linkType)}
-                  <div class="bg-neutral-900 rounded-b-md -mt-6 pt-7 pb-0.5 text-center">
+                  <div class="-mt-6 rounded-b-md bg-neutral-900 pt-7 pb-0.5 text-center">
                     <Badge variant="outline" class={linkTypeDetails.badgeClass}>{linkTypeDetails.label}</Badge>
                   </div>
                 {/if}
@@ -360,7 +360,7 @@
 
 <!-- #region Buttons -->
 {#snippet buttons(center = mobileView.current)}
-  <div class={cn("flex flex-row gap-2 flex-wrap items-center", center ? "justify-center" : "justify-start")}>
+  <div class={cn("flex flex-row flex-wrap items-center gap-2", center ? "justify-center" : "justify-start")}>
     {#if !isEditing}
       <DownloadButton downloadType="asset" status={pageData.status} variant="default" href={getAssetDownloadUrl(pageData)}>
         <DownloadIcon />
@@ -371,9 +371,12 @@
         {m[`common.buttons.oneClickInstall`]()}
       </DownloadButton>
       {#if allowedToReport}
-        <Button variant="destructive" onclick={() => {
-          reportDialog?.showDialog(pageData.id, pageData.name, `asset`);
-        }}>
+        <Button
+          variant="destructive"
+          onclick={() => {
+            reportDialog?.showDialog(pageData.id, pageData.name, `asset`);
+          }}
+        >
           <MegaphoneIcon />
           {m[`common.buttons.report`]()}
         </Button>
@@ -383,40 +386,36 @@
           <Button
             variant="secondary"
             onclick={() => {
-              trpc.internal.updateThings.asset.submitAssetForApproval
-                .mutate({ id: pageData.id })
-                .then(handleTrpcSuccessWithToast(m[`toasts.submit.success`](), true))
-                .catch(handleTrpcErrorWithToast(m[`toasts.submit.error`]()));
-            }}>
+              trpc.internal.updateThings.asset.submitAssetForApproval.mutate({ id: pageData.id }).then(handleTrpcSuccessWithToast(m[`toasts.submit.success`](), true)).catch(handleTrpcErrorWithToast(m[`toasts.submit.error`]()));
+            }}
+          >
             <BadgeAlert />
             {m[`common.buttons.submitForApproval`]()}
           </Button>
         </div>
-        
       {/if}
       {#if user && checkRoles(user, [UserPermissions.Asset_Approval], pageData.gameName)}
         <Button
           variant="secondary"
           onclick={() => {
             approvalDialog?.showDialog(pageData.id, pageData.name, `asset`, pageData.status);
-          }}>
+          }}
+        >
           <BadgeAlert />
           {m[`common.buttons.approvalDialog`]()}
         </Button>
       {/if}
       {#if user && user.id === pageData.uploaderId && (pageData.status === Status.Public || pageData.status === Status.Unverified || pageData.status === Status.Queue)}
-          <Button
-            variant="destructive"
-            onclick={() => {
-              trpc.internal.updateThings.asset.removeAssetByAuthor
-                .mutate({ id: pageData.id })
-                .then(handleTrpcSuccessWithToast(m[`toasts.save.success`](), true))
-                .catch(handleTrpcErrorWithToast(m[`toasts.save.error`]()));
-            }}>
-            <TrashIcon />
-            {m[`assets.privateAsset`]()}
-          </Button>
-        {/if}
+        <Button
+          variant="destructive"
+          onclick={() => {
+            trpc.internal.updateThings.asset.removeAssetByAuthor.mutate({ id: pageData.id }).then(handleTrpcSuccessWithToast(m[`toasts.save.success`](), true)).catch(handleTrpcErrorWithToast(m[`toasts.save.error`]()));
+          }}
+        >
+          <TrashIcon />
+          {m[`assets.privateAsset`]()}
+        </Button>
+      {/if}
     {/if}
     {#if allowedToEdit}
       {#if isEditing}
@@ -425,7 +424,8 @@
           disabled={!isPendingSave || !zAssetName.success || !zAssetDescription.success}
           onclick={() => {
             saveChanges();
-          }}>
+          }}
+        >
           {m[`dialogs.saveChanges`]()}
         </Button>
         <Button
@@ -435,7 +435,8 @@
             editName = pageData.name;
             editDescription = pageData.description || "";
             editTags = (pageData.tags as Tags[]) || [];
-          }}>
+          }}
+        >
           {m[`dialogs.discardChanges`]()}
         </Button>
       {:else}
@@ -443,7 +444,8 @@
           variant="secondary"
           onclick={() => {
             isEditing = !isEditing;
-          }}>
+          }}
+        >
           <Edit />
           {m[`dialogs.edit`]()}
         </Button>
@@ -457,10 +459,10 @@
 {#snippet title(center = mobileView.current)}
   <div class={cn("mb-2 w-full text-center", center ? "text-center" : "text-left")}>
     {#if isEditing}
-      <div class="flex flex-col w-full">
-        <Input aria-invalid={!zAssetName.success} type="text" bind:value={editName} placeholder={m[`assets.namePlaceholder`]()} class="w-full mb-2" />
+      <div class="flex w-full flex-col">
+        <Input aria-invalid={!zAssetName.success} type="text" bind:value={editName} placeholder={m[`assets.namePlaceholder`]()} class="mb-2 w-full" />
         {#if !zAssetName.success}
-          <span class="text-sm text-red-500 mt-1">{parseErrorMessage(zAssetName.error)}</span>
+          <span class="mt-1 text-sm text-red-500">{parseErrorMessage(zAssetName.error)}</span>
         {/if}
       </div>
     {:else}
@@ -472,7 +474,7 @@
 {#snippet description()}
   {#if isEditing}
     <Tabs.Root value="edit" class="w-full">
-      <Tabs.List class="bg-transparent border-b border-border mb-2">
+      <Tabs.List class="mb-2 border-b border-border bg-transparent">
         <Tabs.Trigger value="edit">
           {m[`dialogs.edit`]()}
         </Tabs.Trigger>
@@ -481,28 +483,28 @@
         </Tabs.Trigger>
       </Tabs.List>
       <Tabs.Content value="edit">
-         <Textarea aria-invalid={!zAssetDescription.success} bind:value={editDescription} placeholder={m[`assets.descriptionPlaceholder`]()} class="w-full mb-2 min-h-64" />
+        <Textarea aria-invalid={!zAssetDescription.success} bind:value={editDescription} placeholder={m[`assets.descriptionPlaceholder`]()} class="mb-2 min-h-64 w-full" />
         {#if !zAssetDescription.success}
-          <span class="text-sm text-red-500 mt-1">{parseErrorMessage(zAssetDescription.error)}</span>
+          <span class="mt-1 text-sm text-red-500">{parseErrorMessage(zAssetDescription.error)}</span>
         {/if}
       </Tabs.Content>
       <Tabs.Content value="preview">
-        <Markdown markdown={editDescription || m[`common.noDescription`]()} class="text-lg text-gray-500 dark:text-gray-400 text-wrap wrap-anywhere" />
+        <Markdown markdown={editDescription || m[`common.noDescription`]()} class="text-lg text-wrap wrap-anywhere text-gray-500 dark:text-gray-400" />
       </Tabs.Content>
     </Tabs.Root>
   {:else}
     {#if pageData.status === Status.Verified}
-      <Markdown markdown={pageData.description || m[`common.noDescription`]()} class="text-lg text-gray-500 dark:text-gray-400 text-wrap wrap-anywhere" />
+      <Markdown markdown={pageData.description || m[`common.noDescription`]()} class="text-lg text-wrap wrap-anywhere text-gray-500 dark:text-gray-400" />
     {:else}
-      <span class="text-lg text-gray-500 dark:text-gray-400 text-wrap wrap-anywhere">{pageData.description || m[`common.noDescription`]()}</span>
+      <span class="text-lg text-wrap wrap-anywhere text-gray-500 dark:text-gray-400">{pageData.description || m[`common.noDescription`]()}</span>
     {/if}
   {/if}
 {/snippet}
 <!-- #endregion -->
 
-<div class="flex flex-col items-center m-auto max-w-6xl nod-md:p-4 bg-background rounded-2xl">
-  <div class="flex flex-col md:flex-row w-full">
-    <div class="flex flex-col items-center w-auto min-w-[40%] md:max-w-[50%]">
+<div class="nod-md:p-4 m-auto flex max-w-6xl flex-col items-center rounded-2xl bg-background">
+  <div class="flex w-full flex-col md:flex-row">
+    <div class="flex w-auto min-w-[40%] flex-col items-center md:max-w-[50%]">
       {#if mobileView.current}
         {@render title()}
       {/if}
@@ -511,7 +513,7 @@
         {@render dataTable()}
       {/if}
     </div>
-    <div class="flex flex-col mx-6 mt-2 md:max-w-[58%]">
+    <div class="mx-6 mt-2 flex flex-col md:max-w-[58%]">
       <div class="flex flex-col">
         {#if !mobileView.current}
           {@render title()}
@@ -520,7 +522,7 @@
         <Separator class="my-4 w-full" />
         {@render description()}
         <Separator class="my-4 w-full" />
-        <span class="text-lg font-semibold">{ m[`assets.preview.header`]()}</span>
+        <span class="text-lg font-semibold">{m[`assets.preview.header`]()}</span>
         <AssetPreview asset={pageData} />
         <Separator class="my-4 w-full" />
         {#key relatedAssets}
@@ -528,7 +530,7 @@
         {/key}
         <Separator class="my-4 w-full" />
         {#key authorAssets}
-          {@render assetCarousel(authorAssets, isAuthorLoading, `author`, m[`assets.carousels.authorAssets`]({ name: pageData.uploader?.displayName ?? ``}), m[`assets.carousels.authorAssetsNoneFound`]({ name: pageData.uploader?.displayName ?? ``}))}
+          {@render assetCarousel(authorAssets, isAuthorLoading, `author`, m[`assets.carousels.authorAssets`]({ name: pageData.uploader?.displayName ?? `` }), m[`assets.carousels.authorAssetsNoneFound`]({ name: pageData.uploader?.displayName ?? `` }))}
         {/key}
         {#if mobileView.current}
           {@render dataTable()}

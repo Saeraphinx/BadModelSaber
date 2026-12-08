@@ -9,7 +9,7 @@ export const dbId = z.int().positive();
 export enum PlatformType {
   GitHub = "GitHub_Sponsor",
   KoFi = "Ko-fi",
-  Patreon = "Patreon",
+  Patreon = "Patreon"
 }
 
 /**
@@ -28,69 +28,69 @@ export const availableLocales: {
     name: "English",
     secret: false,
     backend: false, // English is the default language and is used as a fallback for missing translations, so it should not be marked as a backend translation
-    frontend: true,
+    frontend: true
   },
   {
     code: "ja",
     name: "日本語", // Japanese
     secret: false,
     backend: false,
-    frontend: false,
+    frontend: false
   },
   {
     code: "zh-CN",
     name: "简体中文", // Chinese (Written)
     secret: false,
     frontend: true,
-    backend: true,
+    backend: true
   },
   {
     code: "owo",
     name: "OwO",
     secret: true,
     frontend: true,
-    backend: false,
+    backend: false
   },
   {
     code: "keys",
     name: "Translation Keys",
     secret: true,
     frontend: true,
-    backend: false,
+    backend: false
   }
-]
+];
 
-export const availableFrontendLocaleCodes = availableLocales.filter(l => l.frontend).map(l => l.code);
-export const availableBackendLocaleCodes = availableLocales.filter(l => l.backend).map(l => l.code);
+export const availableFrontendLocaleCodes = availableLocales.filter((l) => l.frontend).map((l) => l.code);
+export const availableBackendLocaleCodes = availableLocales.filter((l) => l.backend).map((l) => l.code);
 
 // #region Asset Enums
 // Changes to this enum should be made note of and checked for in translation documents if needed
 export enum AssetFileFormat {
   // sabers
-  Saber_Whacker = 'saber_whacker',
-  Saber_Saber = 'saber_saber',
+  Saber_Whacker = "saber_whacker",
+  Saber_Saber = "saber_saber",
 
-  Avatar_Avatar = 'avatar_avatar',
+  Avatar_Avatar = "avatar_avatar",
 
-  Platform_Plat = 'platform_plat',
+  Platform_Plat = "platform_plat",
 
-  Note_Bloq = 'note_bloq',
-  Note_Cyoob = 'note_cyoob',
+  Note_Bloq = "note_bloq",
+  Note_Cyoob = "note_cyoob",
 
-  Wall_Pixie = 'wall_pixie',
-  Wall_Box = 'wall_box',
+  Wall_Pixie = "wall_pixie",
+  Wall_Box = "wall_box",
 
-  HealthBar_Energy = 'health-bar_energy',
+  HealthBar_Energy = "health-bar_energy",
 
-  Sound_Ogg = 'sound_ogg',
-  Sound_Mp3 = 'sound_mp3',
+  Sound_Ogg = "sound_ogg",
+  Sound_Mp3 = "sound_mp3",
 
-  Banner_Png = 'banner_png',
+  Banner_Png = "banner_png",
 
-  ChromaEnv_DAT = 'chroma-environment_dat',
-  Camera2Config_JSON = 'camera2-config_json',
-  CountersPlusConfig_JSON = 'counters-plus-config_json',
-  HSVConfig_JSON = 'hitscorevisualizer-config_json',
+  ChromaEnv_DAT = "chroma-environment_dat",
+  Camera2Config_JSON = "camera2-config_json",
+  CountersPlusConfig_JSON = "counters-plus-config_json",
+  HSVConfig_JSON = "hitscorevisualizer-config_json"
 }
 
 /*
@@ -101,14 +101,14 @@ export enum AssetFileFormat {
 */
 // Changes to this enum should be mirrored in translation documents
 export enum Status {
-  Removed = 'removed', // rejected by moderators
-  Private = 'private', // only uploader & collaborators can see
-  Queue = 'queue', // pending review by moderators (default for asset bundles)
-  NonDefault_Testing = 'non_default_testing', // a version that is in testing status but for a non-default configuration
-  Testing = 'testing', // approved but needs to be tested by testers before being verified
-  Unverified = 'unverified', // approved but not yet verified by mods (default for everything else)
-  Verified = 'verified', // approved & verified by mods
-  Public = 'public', // visible to everyone
+  Removed = "removed", // rejected by moderators
+  Private = "private", // only uploader & collaborators can see
+  Queue = "queue", // pending review by moderators (default for asset bundles)
+  NonDefault_Testing = "non_default_testing", // a version that is in testing status but for a non-default configuration
+  Testing = "testing", // approved but needs to be tested by testers before being verified
+  Unverified = "unverified", // approved but not yet verified by mods (default for everything else)
+  Verified = "verified", // approved & verified by mods
+  Public = "public" // visible to everyone
 }
 
 export enum License {
@@ -123,10 +123,10 @@ export enum License {
 }
 
 export enum LinkedAssetLinkType {
-  Older = 'older', // e.g. a newer version of the asset
-  Newer = 'newer', // e.g. an older version of the asset
-  AltFormat = 'altFormat', // e.g. a different format of the same asset (e.g. .saber and .whacker)
-  Alternate = 'alternate', // e.g. an alternate version of the asset (e.g. a different color scheme)
+  Older = "older", // e.g. a newer version of the asset
+  Newer = "newer", // e.g. an older version of the asset
+  AltFormat = "altFormat", // e.g. a different format of the same asset (e.g. .saber and .whacker)
+  Alternate = "alternate" // e.g. an alternate version of the asset (e.g. a different color scheme)
 }
 
 export const AssetTypesWithRenderingMethod = [
@@ -137,13 +137,13 @@ export const AssetTypesWithRenderingMethod = [
   AssetFileFormat.Note_Cyoob,
   AssetFileFormat.Wall_Pixie,
   AssetFileFormat.Wall_Box,
-  AssetFileFormat.Avatar_Avatar,
-]
+  AssetFileFormat.Avatar_Avatar
+];
 export enum RenderingModes {
   BIRP_SinglePass = "birp_sp",
   BIRP_SinglePassInstanced = "birp_spi",
   URP_Unity6 = "urp_u6",
-  Unknown = "unknown",
+  Unknown = "unknown"
 }
 // #endregion Asset Enums
 
@@ -158,57 +158,57 @@ HOW TO ADD TAGS:
 */
 export enum Tags {
   // features
-  CustomColors = 'CustomColors', // all really
-  CustomTrails = 'CustomTrails', //sabers
-  CustomBombs = 'CustomBombs', // notes
-  CustomArrows = 'CustomArrows', // notes
+  CustomColors = "CustomColors", // all really
+  CustomTrails = "CustomTrails", //sabers
+  CustomBombs = "CustomBombs", // notes
+  CustomArrows = "CustomArrows", // notes
 
-  AudioLink = 'AudioLink', // sabers
-  Reactive = 'Reactive', // sabers/platforms
-  Animations = 'Animations', // sabers/platforms
-  Sounds = 'Sounds', // sabers/platforms w/ audio
+  AudioLink = "AudioLink", // sabers
+  Reactive = "Reactive", // sabers/platforms
+  Animations = "Animations", // sabers/platforms
+  Sounds = "Sounds", // sabers/platforms w/ audio
 
-  FBT = 'FBT', // asset
-  Cloth = 'Cloth',
-  DynamicBones = 'DynamicBones',
-  Shaders = 'ShaderReplacement',
-  NSFW = 'NSFW',
+  FBT = "FBT", // asset
+  Cloth = "Cloth",
+  DynamicBones = "DynamicBones",
+  Shaders = "ShaderReplacement",
+  NSFW = "NSFW",
 
   // types/genres
-  Meme = 'Meme',
-  Thin = 'Thin', // sabers
-  Large = 'Large', // sabers
-  Acc = 'Acc',
-  Particles = 'Particles', // sabers
-  Sword = 'Sword', // sabers
-  Simple = 'Simple', // sabers
-  VideoGame = 'VideoGame',
-  Anime = 'Anime',
-  Pride = 'Pride',
-  Pro = 'Pro',
-  Halloween = 'Halloween',
-  Holiday = 'Holiday',
-  Christmas = 'Christmas',
+  Meme = "Meme",
+  Thin = "Thin", // sabers
+  Large = "Large", // sabers
+  Acc = "Acc",
+  Particles = "Particles", // sabers
+  Sword = "Sword", // sabers
+  Simple = "Simple", // sabers
+  VideoGame = "VideoGame",
+  Anime = "Anime",
+  Pride = "Pride",
+  Pro = "Pro",
+  Halloween = "Halloween",
+  Holiday = "Holiday",
+  Christmas = "Christmas",
 
-  Underswing = 'Underswing', // hsv
-  TimeDependence = 'TimeDependence', // hsv
-  Hitsound = 'Hitsound', // sounds
-  BadHitsound = 'BadCutHitsound', // sounds
-  MenuClick = 'MenuClick', // sounds
-  FirstPerson = 'FirstPerson', // camera2
-  ThirdPerson = 'ThirdPerson', // camera2
+  Underswing = "Underswing", // hsv
+  TimeDependence = "TimeDependence", // hsv
+  Hitsound = "Hitsound", // sounds
+  BadHitsound = "BadCutHitsound", // sounds
+  MenuClick = "MenuClick", // sounds
+  FirstPerson = "FirstPerson", // camera2
+  ThirdPerson = "ThirdPerson", // camera2
 
   // protected tags
-  Contest = 'Contest',
+  Contest = "Contest",
 
   // internal tags
-  Featured = 'Featured',
+  Featured = "Featured"
 }
 
 // #region Alert & Reqeust & User Enums
 export enum UserPermissions {
   Mods_Create = "mods_create", // User can create new mods (e.g. sabers, platforms, etc.)
-  Mods_ViewAll = "mods_view_all", // User can view all mods, including private ones 
+  Mods_ViewAll = "mods_view_all", // User can view all mods, including private ones
   Mods_Edit = "mods_edit", // User can edit their own mods
   Mods_EditAll = "mods_edit_all", // User can edit all mods, including those created by other users
   Mods_TranslateAll = "mods_translate_all", // User can translate all mods, including those created by other users
@@ -221,7 +221,7 @@ export enum UserPermissions {
   Asset_ViewAll = "asset_view_all", // User can view all assets, including private ones
   Asset_Edit = "asset_edit", // User can edit their own assets
   Asset_EditAll = "asset_edit_all", // User can edit all assets, including private ones
-  Asset_Approval = "asset_approval", // User can approve/reject pending assets 
+  Asset_Approval = "asset_approval", // User can approve/reject pending assets
   Asset_InternalTags = "asset_internal_tags", // User can add/remove internal tags (e.g. featured)
 
   Requests_ViewAssets = "requests_view_assets", // User can view asset requests & reports
@@ -256,17 +256,17 @@ export enum UserPermissions {
   C_BSMG_Staff = "cos_bsmg_staff", // User is a member of the BSMG staff
   C_Modeler = "cos_modeler", // User is a recognized modeler on ModelSaber
   C_Modder = "cos_modder", // User is a recognized modder on ModelSaber
-  C_System = "cos_system", // User is a system account
+  C_System = "cos_system" // User is a system account
 }
 
 export enum AlertType {
   Generic = "generic", // Generic alert type, used for non-specific alerts
   ThingGood = "thing_good", //
   ThingInfo = "thing_info", //
-  ThingWarn = "thing_warn", // 
+  ThingWarn = "thing_warn", //
   ThingBad = "thing_bad", //
   RequestAccepted = "request_accepted", // Alert when a request is accepted
-  RequestDeclined = "request_declined", // Alert when a request is declined
+  RequestDeclined = "request_declined" // Alert when a request is declined
 }
 
 export enum RequestType {
@@ -275,17 +275,17 @@ export enum RequestType {
   Asset_Report = "asset_report", // Request to report an asset for a specific reason
   Project_Report = "project_report", // Request to report a project for a specific reason
   Version_Report = "version_report", // Request to report a version for a specific reason
-  User_Report = "user_report", // Request to report a user for a specific reason
+  User_Report = "user_report" // Request to report a user for a specific reason
 }
 // #endregion Alert Enums
 
 // #region Zod Schemas
-export const platformTypeSchema = z.enum(PlatformType)
+export const platformTypeSchema = z.enum(PlatformType);
 export type UserPlatform = z.infer<typeof userPlatformSchema>;
 export const userPlatformSchema = z.object({
   platform: platformTypeSchema,
   username: z.string()
-})
+});
 
 export type AssetPublicAPIv2 = z.infer<typeof assetPublicAPIv2Schema>;
 export const assetPublicAPIv2Schema = z.object({
@@ -305,57 +305,58 @@ export const assetPublicAPIv2Schema = z.object({
   download: z.string(),
   install_link: z.string(),
   date: z.string()
-})
+});
 
 export type AssetPublicAPIv1 = z.infer<typeof assetPublicAPIv1Schema>;
-export const assetPublicAPIv1Schema = assetPublicAPIv2Schema.pick({
-  tags: true,
-  type: true,
-  name: true,
-  author: true,
-  hash: true,
-  bsaber: true,
-  download: true,
-  install_link: true,
-  date: true
-}).extend({
-  image: z.string()
-});
+export const assetPublicAPIv1Schema = assetPublicAPIv2Schema
+  .pick({
+    tags: true,
+    type: true,
+    name: true,
+    author: true,
+    hash: true,
+    bsaber: true,
+    download: true,
+    install_link: true,
+    date: true
+  })
+  .extend({
+    image: z.string()
+  });
 // #endregion
 // #region Asset Enums
-export const assetFileFormatSchema = z.enum(AssetFileFormat)
-export const statusSchema = z.enum(Status)
-export const licenseSchema = z.enum(License)
+export const assetFileFormatSchema = z.enum(AssetFileFormat);
+export const statusSchema = z.enum(Status);
+export const licenseSchema = z.enum(License);
 export type StatusHistory = z.infer<typeof statusHistorySchema>;
 export const statusHistorySchema = z.object({
   status: z.string(),
   reason: z.string(),
   timestamp: z.iso.datetime(),
   userId: dbId
-})
-export const linkedAssetLinkTypeSchema = z.enum(LinkedAssetLinkType)
-export const tagsSchema = z.enum(Tags)
+});
+export const linkedAssetLinkTypeSchema = z.enum(LinkedAssetLinkType);
+export const tagsSchema = z.enum(Tags);
 
 // #endregion Asset Enums
 // #region Alert & Request & User Enums
-export const userPermissionsSchema = z.enum(UserPermissions)
-export const alertTypeSchema = z.enum(AlertType)
-export const requestTypeSchema = z.enum(RequestType)
+export const userPermissionsSchema = z.enum(UserPermissions);
+export const alertTypeSchema = z.enum(AlertType);
+export const requestTypeSchema = z.enum(RequestType);
 
 export type RequestMessage = z.infer<typeof requestMessageSchema>;
 export const requestMessageSchema = z.object({
   userId: dbId,
   message: z.string(),
-  timestamp: z.iso.datetime(),
-})
-
+  timestamp: z.iso.datetime()
+});
 
 // #endregion
 export type LinkedAsset = z.infer<typeof linkedAssetSchema>;
 export const linkedAssetSchema = z.object({
   id: dbId,
   linkType: linkedAssetLinkTypeSchema
-})
+});
 
 // # region Enums
 export enum WebhookLogType {
@@ -378,13 +379,13 @@ export enum WebhookLogType {
   Text_StatusUpdate = "text_status_update",
   Text_Edited = "text_edited",
   Text_Linked = "text_linked",
-  Text_NewReportMessage = "new_report_message", // new message in an existing report
+  Text_NewReportMessage = "new_report_message" // new message in an existing report
 }
 
 // #endregion
 export const ContentHashSchema = z.object({
   path: z.string(),
-  hash: z.string(),
+  hash: z.string()
 });
 export type ContentHash = z.infer<typeof ContentHashSchema>;
 
@@ -397,69 +398,77 @@ export const DependencySchema = z.object({
     } else {
       return false;
     }
-  }), // semver range e.g. "^1.0.0"
+  }) // semver range e.g. "^1.0.0"
 });
 export type Dependency = z.infer<typeof DependencySchema>;
 
 // #region API v1 Schemas
 // seperate type to avoid circular reference issues with zod
 export type ModApiV1 = {
-  name: string,
-  version: string,
-  gameVersion: string,
-  authorId: string,
+  name: string;
+  version: string;
+  gameVersion: string;
+  authorId: string;
   author?: {
-    _id: string,
-    username: string,
-    lastLogin: string,
-  },
-  uploadDate: string,
-  updatedDate: string,
-  status: `pending` | `approved` | `declined` | `inactive`,
-  description: string,
-  link: string,
-  category: string,
-  required: boolean,
+    _id: string;
+    username: string;
+    lastLogin: string;
+  };
+  uploadDate: string;
+  updatedDate: string;
+  status: `pending` | `approved` | `declined` | `inactive`;
+  description: string;
+  link: string;
+  category: string;
+  required: boolean;
   downloads: {
-    type: string,
-    url: string,
+    type: string;
+    url: string;
     hashMd5: {
-      hash: string,
-      file: string,
-    }[],
-  }[],
-  dependencies: ModApiV1[] | string[],
-  _id: string,
-}
+      hash: string;
+      file: string;
+    }[];
+  }[];
+  dependencies: ModApiV1[] | string[];
+  _id: string;
+};
 
-export const ModApiV1Schema: z.ZodType<ModApiV1> = z.lazy(() => z.object({
-  name: z.string(),
-  version: z.string(),
-  gameVersion: z.string(),
-  authorId: z.string(),
-  author: z.object({
-    _id: z.string(),
-    username: z.string(),
-    lastLogin: z.string()
-  }).optional(),
-  uploadDate: z.string(),
-  updatedDate: z.string(),
-  status: z.enum([`pending`, `approved`, `declined`, `inactive`]),
-  description: z.string(),
-  link: z.string(),
-  category: z.string(),
-  required: z.boolean(),
-  downloads: z.array(z.object({
-    type: z.string(),
-    url: z.string(),
-    hashMd5: z.array(z.object({
-      hash: z.string(),
-      file: z.string()
-    }))
-  })),
-  dependencies: z.array(ModApiV1Schema).or(z.array(z.string())),
-  _id: z.string(),
-}));
+export const ModApiV1Schema: z.ZodType<ModApiV1> = z.lazy(() =>
+  z.object({
+    name: z.string(),
+    version: z.string(),
+    gameVersion: z.string(),
+    authorId: z.string(),
+    author: z
+      .object({
+        _id: z.string(),
+        username: z.string(),
+        lastLogin: z.string()
+      })
+      .optional(),
+    uploadDate: z.string(),
+    updatedDate: z.string(),
+    status: z.enum([`pending`, `approved`, `declined`, `inactive`]),
+    description: z.string(),
+    link: z.string(),
+    category: z.string(),
+    required: z.boolean(),
+    downloads: z.array(
+      z.object({
+        type: z.string(),
+        url: z.string(),
+        hashMd5: z.array(
+          z.object({
+            hash: z.string(),
+            file: z.string()
+          })
+        )
+      })
+    ),
+    dependencies: z.array(ModApiV1Schema).or(z.array(z.string())),
+    _id: z.string()
+  })
+);
 // #endregion
 // #region API v2 Schemas
 export const UserApiV2Schema = z.object({
@@ -468,13 +477,14 @@ export const UserApiV2Schema = z.object({
   githubId: z.string().nullable(),
   sponsorUrl: z.string().nullable(),
   displayName: z.string(),
-  roles: z.object({ // do not allow roles to be sent when using v2 of the API
+  roles: z.object({
+    // do not allow roles to be sent when using v2 of the API
     sitewide: z.array(z.enum([])),
-    perGame: z.record(z.string(), z.array(z.enum([]))),
+    perGame: z.record(z.string(), z.array(z.enum([])))
   }),
   bio: z.string(),
   createdAt: z.date(),
-  updatedAt: z.date(),
+  updatedAt: z.date()
 });
 export type UserPublicApiV2 = z.infer<typeof UserApiV2Schema>;
 
@@ -482,7 +492,7 @@ export const GameVersionApiv2Schema = z.object({
   id: z.number().int().positive(),
   gameName: z.string(),
   version: z.string(),
-  defaultVersion: z.boolean(),
+  defaultVersion: z.boolean()
 });
 export type GameVersionApiV2 = z.infer<typeof GameVersionApiv2Schema>;
 
@@ -492,22 +502,24 @@ export const ModApiv2Schema = z.object({
   summary: z.string(),
   description: z.string(),
   gameName: z.string(),
-  category: z.enum(["core","essential","library","cosmetic","practice","gameplay","streamtools","ui","lighting","tweaks","multiplayer","text","editor","other"]),
+  category: z.enum(["core", "essential", "library", "cosmetic", "practice", "gameplay", "streamtools", "ui", "lighting", "tweaks", "multiplayer", "text", "editor", "other"]),
   authors: z.array(UserApiV2Schema),
   status: z.enum([`private`, `removed`, `pending`, `unverified`, `verified`]),
   iconFileName: z.string(),
   gitUrl: z.string(),
   lastApprovedById: z.number().nullable(),
   lastUpdatedById: z.number(),
-  statusHistory: z.array(z.object({
-    status: z.string(),
-    reason: z.string(),
-    userId: z.number(),
-    setAt: z.iso.datetime()
-  })),
+  statusHistory: z.array(
+    z.object({
+      status: z.string(),
+      reason: z.string(),
+      userId: z.number(),
+      setAt: z.iso.datetime()
+    })
+  ),
   createdAt: z.date(),
   updatedAt: z.date()
-})
+});
 export type ModApiv2 = z.infer<typeof ModApiv2Schema>;
 
 export const ModVersionsApiv2Schema = z.object({
@@ -517,26 +529,30 @@ export const ModVersionsApiv2Schema = z.object({
   author: UserApiV2Schema,
   platform: z.string(),
   zipHash: z.string(),
-  contentHashes: z.array(z.object({
-    path: z.string(),
-    hash: z.string()
-  })),
+  contentHashes: z.array(
+    z.object({
+      path: z.string(),
+      hash: z.string()
+    })
+  ),
   status: z.enum([`private`, `removed`, `pending`, `unverified`, `verified`]),
   dependencies: z.array(z.number()),
   supportedGameVersions: z.array(GameVersionApiv2Schema),
   downloadCount: z.number(),
-  statusHistory: z.array(z.object({
-    status: z.string(),
-    reason: z.string(),
-    userId: z.number(),
-    setAt: z.date()
-  })),
+  statusHistory: z.array(
+    z.object({
+      status: z.string(),
+      reason: z.string(),
+      userId: z.number(),
+      setAt: z.date()
+    })
+  ),
   lastUpdatedById: z.number(),
   lastApprovedById: z.number().nullable(),
   fileSize: z.number(),
   createdAt: z.date(),
   updatedAt: z.date()
-})
+});
 export type ModVersionsApiv2 = z.infer<typeof ModVersionsApiv2Schema>;
 // #endregion
 // #region API v3 Schemas
@@ -545,7 +561,7 @@ export type GameVersionApiV3_full = z.infer<typeof GameVersionApiV3_fullSchema>;
 export const GameVersionApiV3Schema = z.object({
   id: z.number().int().positive(),
   gameName: z.string(),
-  version: z.string(),
+  version: z.string()
 });
 export const GameVersionApiV3_fullSchema = GameVersionApiV3Schema.extend({
   isDefault: z.boolean(),
@@ -554,7 +570,6 @@ export const GameVersionApiV3_fullSchema = GameVersionApiV3Schema.extend({
   createdAt: z.date(),
   updatedAt: z.date()
 });
-
 
 export type UserApiV3 = z.infer<typeof userApiV3Schema>;
 export const userApiV3Schema = z.object({
@@ -569,8 +584,8 @@ export const userApiV3Schema = z.object({
   permissions: z.object({
     perGame: z.record(z.string(), z.array(z.enum(UserPermissions))),
     sitewide: z.array(z.enum(UserPermissions))
-  }),
-})
+  })
+});
 
 export type AlertApiV3 = z.infer<typeof alertApiV3Schema>;
 export const alertApiV3Schema = z.object({
@@ -585,7 +600,7 @@ export const alertApiV3Schema = z.object({
   read: z.boolean(),
   createdAt: z.date(),
   updatedAt: z.date()
-})
+});
 
 export const projectApiV3Schema = z.object({
   id: dbId,
@@ -602,13 +617,15 @@ export const projectApiV3Schema = z.object({
   gitUrl: z.url(),
   encoreRepoUrl: z.url().nullable(),
   statusHistory: z.array(statusHistorySchema),
-  translation: z.object({
-    name: z.string().nullable(),
-    summary: z.string().nullable(),
-    description: z.string().nullable(),
-  }).nullable(),
+  translation: z
+    .object({
+      name: z.string().nullable(),
+      summary: z.string().nullable(),
+      description: z.string().nullable()
+    })
+    .nullable(),
   createdAt: z.date(),
-  updatedAt: z.date(),
+  updatedAt: z.date()
 });
 export type ProjectApiV3 = z.infer<typeof projectApiV3Schema>;
 
@@ -629,7 +646,7 @@ export const versionApiV3Schema = z.object({
   nextStatusChangeTime: z.iso.datetime().nullable(),
   fileSize: z.number(),
   createdAt: z.date(),
-  updatedAt: z.date(),
+  updatedAt: z.date()
 });
 export type VersionApiV3 = z.infer<typeof versionApiV3Schema>;
 
@@ -658,7 +675,7 @@ export const assetApiV3Schema = z.object({
   tags: z.array(z.string()),
   createdAt: z.date(),
   updatedAt: z.date()
-})
+});
 
 export type ThingRequestApiV3 = z.infer<typeof thingRequestApiV3Schema>;
 export const thingRequestApiV3Schema = z.object({
@@ -676,7 +693,7 @@ export const thingRequestApiV3Schema = z.object({
   resolvedBy: dbId.nullable(),
   createdAt: z.date(),
   updatedAt: z.date()
-})
+});
 
 export const GameWebhookConfigSchema = z.object({
   id: z.string(),

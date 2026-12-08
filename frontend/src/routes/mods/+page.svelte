@@ -1,28 +1,32 @@
 <script lang="ts">
-  import MiniPagination from "$lib/components/generic/MiniPagination.svelte";
-  import ModCard from "$lib/components/mods/ModCard.svelte";
-  import { m } from "$lib/paraglide/messages";
-  import { Status, UserPermissions, type GameVersionApiV3, type GameVersionApiV3_full } from "$lib/scripts/from_backend/DBExtras";
-  import { generateProjectSearchEngine } from "$lib/scripts/utils/search.js";
-  import { getStatusString, sortCategoriesPublic } from "$lib/scripts/utils/stylizer";
-  import Checkbox from "$shadcn/components/ui/checkbox/checkbox.svelte";
-  import * as Collapsible from "$shadcn/components/ui/collapsible";
-  import Input from "$shadcn/components/ui/input/input.svelte";
-  import Label from "$shadcn/components/ui/label/label.svelte";
-  import * as Select from "$shadcn/components/ui/select";
-  import Skeleton from "$shadcn/components/ui/skeleton/skeleton.svelte";
+  import MiniPagination from "#lib/components/generic/MiniPagination.svelte";
+  import ModCard from "#lib/components/mods/ModCard.svelte";
+  import { m } from "#lib/paraglide/messages.js";
+  import { Status, UserPermissions, type GameVersionApiV3, type GameVersionApiV3_full } from "#lib/scripts/from_backend/DBExtras.ts";
+  import { generateProjectSearchEngine } from "#lib/scripts/utils/search.js";
+  import { getStatusString, sortCategoriesPublic } from "#lib/scripts/utils/stylizer.ts";
+  import Checkbox from "#shadcn/components/ui/checkbox/checkbox.svelte";
+  import * as Collapsible from "#shadcn/components/ui/collapsible";
+  import Input from "#shadcn/components/ui/input/input.svelte";
+  import Label from "#shadcn/components/ui/label/label.svelte";
+  import * as Select from "#shadcn/components/ui/select";
+  import Skeleton from "#shadcn/components/ui/skeleton/skeleton.svelte";
   import { ChevronRightIcon, FunnelIcon, TriangleAlertIcon } from "@lucide/svelte";
   import { onMount, tick, untrack } from "svelte";
   import { MediaQuery } from "svelte/reactivity";
-  import { Button } from "$lib/shadcn/components/ui/button";
-  import { getAllowedVersionStatuses } from "$lib/scripts/utils/checkRoles";
+  import { Button } from "#lib/shadcn/components/ui/button/index.ts";
+  import { getAllowedVersionStatuses } from "#lib/scripts/utils/checkRoles.ts";
   import * as Drawer from "../../lib/shadcn/components/ui/drawer";
-  import { replaceState } from "$app/navigation";
+  import { goto } from "$app/navigation";
   import { page } from "$app/state";
   import { Separator } from "../../lib/shadcn/components/ui/separator";
 
   const { data: _internal } = $props();
-  const { pageData: {games, query, startingGame}, trpc, user } = $derived(_internal);
+  const {
+    pageData: { games, query, startingGame },
+    trpc,
+    user
+  } = $derived(_internal);
   let tooSmall = new MediaQuery("max-width: 768px");
   let isLoading = $state(true);
 
@@ -58,7 +62,7 @@
       if (selectedCategories && selectedCategories.length !== 0 && !selectedCategories.some((category) => category == result.project.category)) return false;
       return true;
     });
-    return searchResults.sort((a,b) => sortCategoriesPublic(a.project,b.project));
+    return searchResults.sort((a, b) => sortCategoriesPublic(a.project, b.project));
   });
   let totalSize = $derived(filteredMods.length);
   let currentPage = $state(1);
@@ -112,9 +116,9 @@
     if (selectedCategories.length > 0) searchParams.set("category", selectedCategories.join(","));
     if (searchQuery.trim() !== "") searchParams.set("search", searchQuery);
     if (selectedStatuses.length > 0 && !(selectedStatuses.length === 1 && selectedStatuses[0] === Status.Verified)) {
-        searchParams.set("status", selectedStatuses.join(","));
+      searchParams.set("status", selectedStatuses.join(","));
     }
-    untrack(() => tick().then(() =>replaceState(`${location.pathname}${searchParams.size > 0 ? `?${searchParams.toString()}` : ""}`, page.state)));
+    untrack(() => tick().then(() => goto(`${location.pathname}${searchParams.size > 0 ? `?${searchParams.toString()}` : ""}`, { shallow: true, replace: true, state: page.state })));
 
     if (currentPage !== 1 && totalSize < pageSize) {
       currentPage = 1;
@@ -123,8 +127,8 @@
 </script>
 
 {#snippet searchFilter()}
-  <div class="flex flex-col bg-card gap-2 p-4 rounded-md">
-    <div class="flex flex-row w-full gap-2">
+  <div class="flex flex-col gap-2 rounded-md bg-card p-4">
+    <div class="flex w-full flex-row gap-2">
       <Input bind:value={searchQuery} placeholder={m[`search.placeholder`]()} />
       {#if tooSmall.current}
         <Button variant="outline" onclick={() => (filterMobileDrawerVisible = true)}>
@@ -133,16 +137,16 @@
         </Button>
       {/if}
     </div>
-    <div class="flex flex-col justify-center items-center">
-      <MiniPagination bind:totalCount={totalSize} bind:selectedPageSize={pageSize} bind:currentPage={currentPage} />
+    <div class="flex flex-col items-center justify-center">
+      <MiniPagination bind:totalCount={totalSize} bind:selectedPageSize={pageSize} bind:currentPage />
     </div>
   </div>
 {/snippet}
 
 {#snippet gameFilter()}
-  <div class="flex flex-col bg-card gap-4 p-4 rounded-md">
+  <div class="flex flex-col gap-4 rounded-md bg-card p-4">
     <span>
-      <Label class="pb-2 px-1">{m[`common.game`]()}</Label>
+      <Label class="px-1 pb-2">{m[`common.game`]()}</Label>
       <Select.Root type="single" bind:value={selectedGameName} onValueChange={fetchMods}>
         <Select.Trigger class="w-full">{selectedGame?.displayName}</Select.Trigger>
         <Select.Content>
@@ -154,7 +158,7 @@
     </span>
     {#if selectedGame}
       <span>
-        <Label class="pb-2 px-1">{m[`common.gameVersion`]()}</Label>
+        <Label class="px-1 pb-2">{m[`common.gameVersion`]()}</Label>
         <Select.Root type="single" bind:value={selectedGameVersionId} onValueChange={fetchMods}>
           <Select.Trigger class="w-full">{selectedGameVersion?.version || m[`common.all`]()}</Select.Trigger>
           <Select.Content>
@@ -167,9 +171,9 @@
       </span>
     {/if}
     {#if selectedGameVersion?.isDeprecated}
-      <div class="flex flex-col gap-2 bg-orange-800/20 px-4 py-2 rounded-md">
+      <div class="flex flex-col gap-2 rounded-md bg-orange-800/20 px-4 py-2">
         <div class="flex flex-row items-center gap-2">
-          <TriangleAlertIcon class="h-16 w-16 text-amber-500 mx-1" />
+          <TriangleAlertIcon class="mx-1 h-16 w-16 text-amber-500" />
           <span class="text-base/tight text-amber-500">{m[`mods.deprecatedVersionWarning`]()}</span>
         </div>
         <span class="text-xs text-orange-300">{m[`mods.deprecatedVersionWarningDescription`]()}</span>
@@ -180,13 +184,13 @@
 
 {#snippet statusFilter()}
   <Collapsible.Root bind:open={isFilterStatusVisible}>
-    <div class="flex flex-col bg-card rounded-md min-w-62 w-full py-2 px-4">
-      <Collapsible.Trigger class="flex items-center justify-between w-full">
+    <div class="flex w-full min-w-62 flex-col rounded-md bg-card px-4 py-2">
+      <Collapsible.Trigger class="flex w-full items-center justify-between">
         <span class="text-lg font-semibold">{m[`common.dataTable.status`]()}</span>
         <ChevronRightIcon class="h-4 w-4 transition-transform {isFilterStatusVisible ? `rotate-90` : ``}" />
       </Collapsible.Trigger>
       <Collapsible.Content class="my-2">
-        {#each availableStatuses.sort((a,b) => b.localeCompare(a)) as status}
+        {#each availableStatuses.sort((a, b) => b.localeCompare(a)) as status}
           <div class="flex items-center space-x-2 py-1">
             <Checkbox
               onCheckedChange={(e) => {
@@ -199,7 +203,8 @@
               }}
               checked={selectedStatuses.includes(status)}
               value={status}
-              id={status} />
+              id={status}
+            />
             <Label for={status}>{getStatusString(status)}</Label>
           </div>
         {/each}
@@ -210,8 +215,8 @@
 
 {#snippet categoryFilter()}
   <Collapsible.Root bind:open={isFilterCategoryVisible}>
-    <div class="flex flex-col bg-card rounded-md min-w-62 w-full py-2 px-4">
-      <Collapsible.Trigger class="flex items-center justify-between w-full">
+    <div class="flex w-full min-w-62 flex-col rounded-md bg-card px-4 py-2">
+      <Collapsible.Trigger class="flex w-full items-center justify-between">
         <span class="text-lg font-semibold">{m[`common.dataTable.category`]()}</span>
         <ChevronRightIcon class="h-4 w-4 transition-transform {isFilterCategoryVisible ? `rotate-90` : ``}" />
       </Collapsible.Trigger>
@@ -229,7 +234,8 @@
               }}
               checked={selectedCategories.includes(category)}
               value={category}
-              id={category} />
+              id={category}
+            />
             <Label for={category}>{category}</Label>
           </div>
         {/each}
@@ -238,44 +244,45 @@
   </Collapsible.Root>
 {/snippet}
 
-<div class="flex flex-row not-md:flex-col gap-4 m-auto max-w-[95%] mb-4">
+<div class="m-auto mb-4 flex max-w-[95%] flex-row gap-4 not-md:flex-col">
   <!-- left filter/search bar -->
   {#if !tooSmall.current}
-    <div class="flex flex-col w-64 gap-2">
+    <div class="flex w-64 flex-col gap-2">
       {@render gameFilter()}
       {@render searchFilter()}
       {@render categoryFilter()}
       {@render statusFilter()}
     </div>
   {:else}
-    <div class="flex flex-col w-full max-w-84 m-auto gap-2">
+    <div class="m-auto flex w-full max-w-84 flex-col gap-2">
       {@render gameFilter()}
       {@render searchFilter()}
     </div>
   {/if}
   <!-- right content area -->
-  <div class="flex-1 gap-4 flex flex-row flex-wrap items-start justify-center-safe">
+  <div class="flex flex-1 flex-row flex-wrap items-start justify-center-safe gap-4">
     {#if !isLoading}
       {#each filterModsPageView as mod}
         <ModCard project={mod.project} version={mod.version} gameDisplayName={selectedGame?.displayName} />
       {/each}
     {:else}
       {#each { length: pageSize }}
-        <Skeleton class="w-84 h-64 rounded-md" />
+        <Skeleton class="h-64 w-84 rounded-md" />
       {/each}
     {/if}
   </div>
   {#if tooSmall.current}
-    <div class="flex flex-col justify-center items-center w-full gap-2">
+    <div class="flex w-full flex-col items-center justify-center gap-2">
       <Separator />
-      <MiniPagination bind:totalCount={totalSize} bind:selectedPageSize={pageSize} bind:currentPage={currentPage} />
+
+      <MiniPagination bind:totalCount={totalSize} bind:selectedPageSize={pageSize} bind:currentPage />
     </div>
   {/if}
 </div>
 
 <Drawer.Root bind:open={filterMobileDrawerVisible}>
   <Drawer.Content>
-    <div class="overflow-y-auto h-full pr-4">
+    <div class="h-full overflow-y-auto pr-4">
       {@render categoryFilter()}
       {@render statusFilter()}
     </div>

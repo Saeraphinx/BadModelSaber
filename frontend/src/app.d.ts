@@ -1,9 +1,9 @@
 // See https://svelte.dev/docs/kit/types#app.d.ts
 // for information about these interfaces
-import type { AlertPublicAPIv3, AssetRequestPublicAPIv3, UserPublicAPI } from '$lib/scripts/from_backend/DBExtras';
-import 'unplugin-icons/types/svelte'
-import type { AppRouter } from '../../../../../backend/src/api/routers';
-import type { createTRPC } from '$lib/scripts/utils/api';
+import type { AlertPublicAPIv3, AssetRequestPublicAPIv3, UserPublicAPI } from "#lib/scripts/from_backend/DBExtras.ts";
+import "unplugin-icons/types/svelte";
+import type { AppRouter } from "../../../../../backend/src/api/routers";
+import type { createTRPC } from "#lib/scripts/utils/api.ts";
 
 declare global {
   namespace App {
@@ -24,7 +24,7 @@ declare global {
         outgoing: number;
       };
       pendingToasts?: {
-        type: 'info' | 'success' | 'error';
+        type: "info" | "success" | "error";
         title: string;
         description?: string;
       }[];

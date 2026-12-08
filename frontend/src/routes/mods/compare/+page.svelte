@@ -1,8 +1,8 @@
 <script lang="ts">
-  import { m } from "$lib/paraglide/messages";
-  import type { GameVersionApiV3, ProjectApiV3, VersionApiV3 } from "$lib/scripts/from_backend/DBExtras";
-  import { Label } from "$lib/shadcn/components/ui/label";
-  import * as Select from "$lib/shadcn/components/ui/select";
+  import { m } from "#lib/paraglide/messages.js";
+  import type { GameVersionApiV3, ProjectApiV3, VersionApiV3 } from "#lib/scripts/from_backend/DBExtras.ts";
+  import { Label } from "#lib/shadcn/components/ui/label/index.ts";
+  import * as Select from "#lib/shadcn/components/ui/select/index.ts";
   import { onMount } from "svelte";
   import Button from "../../../lib/shadcn/components/ui/button/button.svelte";
   import { toast } from "svelte-sonner";
@@ -32,19 +32,22 @@
   function fetchGameVersions() {
     if (!selectedGame) return;
     let previousSelectedGame = selectedGame;
-    trpc.v3.games.getGameVersions.query({ gameName: selectedGame.name }).then((res) => {
-      gameVersions = res.gameVersions;
-      if (!gameVersions.find((v) => v.id.toString() === selectedGameVersionId1)) {
-        selectedGameVersionId1 = gameVersions[0]?.id.toString() || ``;
-      }
-      if (!gameVersions.find((v) => v.id.toString() === selectedGameVersionId2)) {
-        selectedGameVersionId2 = gameVersions[0]?.id.toString() || ``;
-      }
-      fetchCompatibleMods();
-    }).catch((err) => {
-      selectedGame = previousSelectedGame;
-      toast.error(m[`mods.compare.fetchError`]({ error: parseErrorMessage(err) }));
-    });
+    trpc.v3.games.getGameVersions
+      .query({ gameName: selectedGame.name })
+      .then((res) => {
+        gameVersions = res.gameVersions;
+        if (!gameVersions.find((v) => v.id.toString() === selectedGameVersionId1)) {
+          selectedGameVersionId1 = gameVersions[0]?.id.toString() || ``;
+        }
+        if (!gameVersions.find((v) => v.id.toString() === selectedGameVersionId2)) {
+          selectedGameVersionId2 = gameVersions[0]?.id.toString() || ``;
+        }
+        fetchCompatibleMods();
+      })
+      .catch((err) => {
+        selectedGame = previousSelectedGame;
+        toast.error(m[`mods.compare.fetchError`]({ error: parseErrorMessage(err) }));
+      });
   }
 
   function fetchCompatibleMods() {
@@ -77,11 +80,11 @@
         v2Verified: modList2.find((m) => m.project.id === projectId)?.version.status === `verified` || version2 === null,
         isPresentIn1ButNot2: version1 !== null && version2 === null,
         isPresentIn2ButNot1: version2 !== null && version1 === null,
-        isUpdatedIn2: version1 !== null && version2 !== null && version1 !== version2,
+        isUpdatedIn2: version1 !== null && version2 !== null && version1 !== version2
       };
-    })
+    });
 
-    let output: typeof processedData[] = [];
+    let output: (typeof processedData)[] = [];
     processedData.forEach((data) => {
       let category = data.category || `Unknown`;
       let categoryIndex = output.findIndex((d) => d[0]?.category === category);
@@ -90,7 +93,7 @@
       } else {
         output[categoryIndex].push(data);
       }
-    })
+    });
     output.sort((a, b) => {
       // put core, essential, library, leaderboard in that order, then the rest alphabetically
       const order = [`Mod Loader`, `Core`, `Essential`, `Library`, `Leaderboard`];
@@ -114,8 +117,8 @@
 </script>
 
 <div class="flex flex-col items-center gap-4">
-  <div class="flex flex-row gap-2 bg-card rounded-lg p-4">
-    <div class="grid grid-cols-3 not-sm:grid-rows-3 not-sm:grid-cols-1 not-sm:w-64 w-sm gap-2">
+  <div class="flex flex-row gap-2 rounded-lg bg-card p-4">
+    <div class="grid w-sm grid-cols-3 gap-2 not-sm:w-64 not-sm:grid-cols-1 not-sm:grid-rows-3">
       <div class="flex flex-col gap-2">
         <Label class="ml-1">{m[`common.game`]()}</Label>
         <Select.Root type="single" bind:value={selectedGameName} onValueChange={fetchGameVersions}>
@@ -128,7 +131,7 @@
         </Select.Root>
       </div>
       <div class="flex flex-col gap-2">
-        <Label for="gameVersion1"  class="ml-1">{m[`mods.compare.gameVersion1`]()}</Label>
+        <Label for="gameVersion1" class="ml-1">{m[`mods.compare.gameVersion1`]()}</Label>
         <Select.Root bind:value={selectedGameVersionId1} type="single" onValueChange={fetchCompatibleMods}>
           <Select.Trigger id="gameVersion1" class="w-full sm:w-auto">
             {selectedGameVersion1?.version}
@@ -154,24 +157,22 @@
         </Select.Root>
       </div>
     </div>
-    
   </div>
   {#if modList1.length !== 0 && modList2.length !== 0}
     <div>
-      <table class="table-auto max-w-4xl w-[80%] md:table-fixed m-auto not-md:w-full">
+      <table class="m-auto w-[80%] max-w-4xl table-auto not-md:w-full md:table-fixed">
         <thead>
           <tr>
             <th class="">{m[`mods.compare.modName`]()}</th>
             <th class="">{m[`mods.compare.availableFor`]({ version: selectedGameVersion1?.version ?? `` })}</th>
             <th class="">{m[`mods.compare.availableFor`]({ version: selectedGameVersion2?.version ?? `` })}</th>
           </tr>
-
         </thead>
         <tbody>
           {#each compareArray as categoryArray}
-              <tr>
-                <td colspan="3" class="text-left font-bold text-lg bg-gray-700/50">{categoryArray[0].category}</td>
-              </tr>
+            <tr>
+              <td colspan="3" class="bg-gray-700/50 text-left text-lg font-bold">{categoryArray[0].category}</td>
+            </tr>
             {#each categoryArray as { projectId, projectName, version1, version2, v1Verified, v2Verified, isPresentIn1ButNot2, isPresentIn2ButNot1, isUpdatedIn2 }}
               <tr>
                 <td class="wrap-anywhere hover:underline"><a href="/mods/{projectId}">{projectName}</a></td>
@@ -194,7 +195,8 @@
     text-align: center;
   }
 
-  thead, th {
+  thead,
+  th {
     font-weight: bold;
     padding: 0.5rem;
   }

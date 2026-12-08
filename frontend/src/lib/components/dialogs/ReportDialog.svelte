@@ -1,9 +1,9 @@
 <script lang="ts">
-  import { m } from "$lib/paraglide/messages";
-  import { parseErrorMessage, trpc, handleTrpcSuccessWithToast, handleTrpcErrorWithToast } from "$lib/scripts/utils/api";
-  import { Button } from "$shadcn/components/ui/button";
-  import * as Dialog from "$shadcn/components/ui/dialog";
-  import { Textarea } from "$shadcn/components/ui/textarea";
+  import { m } from "#lib/paraglide/messages.js";
+  import { parseErrorMessage, trpc, handleTrpcSuccessWithToast, handleTrpcErrorWithToast } from "#lib/scripts/utils/api.ts";
+  import { Button } from "#shadcn/components/ui/button";
+  import * as Dialog from "#shadcn/components/ui/dialog";
+  import { Textarea } from "#shadcn/components/ui/textarea";
   import { toast } from "svelte-sonner";
 
   let reason = $state<string>("");
@@ -22,13 +22,18 @@
 
   function handleSubmit() {
     console.log(`Reporting thing ${id} with reason: ${reason}`);
-    let res = trpc.internal.requests.reportThing.mutate({
-      thingId: id,
-      thingType: type,
-      reason: reason,
-    }).then(handleTrpcSuccessWithToast(m[`toasts.success.reportSubmitted`](), false, () => {
-      visible = false;
-    })).catch(handleTrpcErrorWithToast(m[`toasts.save.error`]()));
+    let res = trpc.internal.requests.reportThing
+      .mutate({
+        thingId: id,
+        thingType: type,
+        reason: reason
+      })
+      .then(
+        handleTrpcSuccessWithToast(m[`toasts.success.reportSubmitted`](), false, () => {
+          visible = false;
+        })
+      )
+      .catch(handleTrpcErrorWithToast(m[`toasts.save.error`]()));
   }
 </script>
 

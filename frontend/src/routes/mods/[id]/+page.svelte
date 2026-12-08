@@ -1,32 +1,32 @@
 <script lang="ts">
   import { navigating } from "$app/state";
-  import ApprovalDialog from "$lib/components/dialogs/ApprovalDialog.svelte";
-  import CodeDialog from "$lib/components/dialogs/CodeDialog.svelte";
-  import Markdown from "$lib/components/generic/Markdown.svelte";
-  import VersionCard from "$lib/components/mods/VersionCard.svelte";
-  import { availableLocales, Status, type UserApiV3, UserPermissions } from "$lib/scripts/from_backend/DBExtras.js";
-  import { checkRoles, getAllowedVersionStatuses, checkAllowApproval, checkAllowStatusHistory, checkAllowEdit, checkAllowTranslate, checkAllowUploadVersion } from "$lib/scripts/utils/checkRoles";
-  import { getRelativeTimeString, getStatusString } from "$lib/scripts/utils/stylizer.js";
-  import { Separator } from "$shadcn/components/ui/separator";
-  import * as Tooltip from "$shadcn/components/ui/tooltip/index.js";
-  import Input from "$shadcn/components/ui/input/input.svelte";
-  import { Button } from "$shadcn/components/ui/button/index.js";
-  import { Label } from "$shadcn/components/ui/label";
-  import * as Tabs from "$shadcn/components/ui/tabs/index.js";
-  import Textarea from "$shadcn/components/ui/textarea/textarea.svelte";
-  import * as Select from "$shadcn/components/ui/select";
-  import * as HoverCard from "$shadcn/components/ui/hover-card";
+  import ApprovalDialog from "#lib/components/dialogs/ApprovalDialog.svelte";
+  import CodeDialog from "#lib/components/dialogs/CodeDialog.svelte";
+  import Markdown from "#lib/components/generic/Markdown.svelte";
+  import VersionCard from "#lib/components/mods/VersionCard.svelte";
+  import { availableLocales, Status, type UserApiV3, UserPermissions } from "#lib/scripts/from_backend/DBExtras.js";
+  import { checkRoles, getAllowedVersionStatuses, checkAllowApproval, checkAllowStatusHistory, checkAllowEdit, checkAllowTranslate, checkAllowUploadVersion } from "#lib/scripts/utils/checkRoles.ts";
+  import { getRelativeTimeString, getStatusString } from "#lib/scripts/utils/stylizer.js";
+  import { Separator } from "#shadcn/components/ui/separator";
+  import * as Tooltip from "#shadcn/components/ui/tooltip/index.js";
+  import Input from "#shadcn/components/ui/input/input.svelte";
+  import { Button } from "#shadcn/components/ui/button/index.js";
+  import { Label } from "#shadcn/components/ui/label";
+  import * as Tabs from "#shadcn/components/ui/tabs/index.js";
+  import Textarea from "#shadcn/components/ui/textarea/textarea.svelte";
+  import * as Select from "#shadcn/components/ui/select";
+  import * as HoverCard from "#shadcn/components/ui/hover-card";
   import { SquarePenIcon, LanguagesIcon, PlusIcon, UploadIcon, BadgeInfoIcon, InfoIcon } from "@lucide/svelte";
-  import UserBadge from "$lib/components/users/UserBadge.svelte";
-  import UserSelectionDialog from "$lib/components/dialogs/UserSelectionDialog.svelte";
-  import { zProject } from "$lib/scripts/from_backend/validators.js";
+  import UserBadge from "#lib/components/users/UserBadge.svelte";
+  import UserSelectionDialog from "#lib/components/dialogs/UserSelectionDialog.svelte";
+  import { zProject } from "#lib/scripts/from_backend/validators.js";
   import { toast } from "svelte-sonner";
-  import { getProjectThumbnailUrl, handleTrpcErrorWithToast, handleTrpcSuccessWithToast, parseErrorMessage } from "$lib/scripts/utils/api.js";
-  import { invalidateAll } from "$app/navigation";
-  import ReportDialog from "$lib/components/dialogs/ReportDialog.svelte";
-  import StatusHoverCard from "$lib/components/generic/StatusHoverCard.svelte";
-  import { m } from "$lib/paraglide/messages";
-  import { getLocale } from "$lib/paraglide/runtime";
+  import { getProjectThumbnailUrl, handleTrpcErrorWithToast, handleTrpcSuccessWithToast, parseErrorMessage } from "#lib/scripts/utils/api.js";
+  import { refreshAll } from "$app/navigation";
+  import ReportDialog from "#lib/components/dialogs/ReportDialog.svelte";
+  import StatusHoverCard from "#lib/components/generic/StatusHoverCard.svelte";
+  import { m } from "#lib/paraglide/messages.js";
+  import { getLocale } from "#lib/paraglide/runtime.js";
   import Spinner from "../../../lib/shadcn/components/ui/spinner/spinner.svelte";
   import Checkbox from "../../../lib/shadcn/components/ui/checkbox/checkbox.svelte";
 
@@ -34,7 +34,7 @@
   const {
     pageData: {
       pnv: { project, versions },
-      games: { game, gameVersions },
+      games: { game, gameVersions }
     },
     user,
     trpc
@@ -117,7 +117,7 @@
         gitUrl: true,
         encoreRepoUrl: true,
         authorIds: true,
-        collaboratorIds: true,
+        collaboratorIds: true
       })
       .safeParse({
         name: editedName,
@@ -127,7 +127,7 @@
         gitUrl: editedGitUrl,
         encoreRepoUrl: editedEncoreUrl,
         authorIds: userIds,
-        collaboratorIds: collaboratorIds,
+        collaboratorIds: collaboratorIds
       });
 
     if (!parsed.success) {
@@ -139,14 +139,16 @@
     trpc.internal.updateThings.project.updateProject
       .mutate({
         id: project.id,
-        data: parsed.data,
+        data: parsed.data
       })
-      .then(handleTrpcSuccessWithToast(m[`toasts.save.success`](), false, () => {
-        invalidateAll().then(() => {
-          isEditing = false;
-          isSaving = false;
-        });
-      }))
+      .then(
+        handleTrpcSuccessWithToast(m[`toasts.save.success`](), false, () => {
+          refreshAll().then(() => {
+            isEditing = false;
+            isSaving = false;
+          });
+        })
+      )
       .catch(handleTrpcErrorWithToast(m[`toasts.save.error`]()));
   }
 
@@ -167,12 +169,14 @@
         id: project.id,
         contentType: type,
         language: translatingLanguage,
-        translatedString: stringToUse,
+        translatedString: stringToUse
       })
-      .then(handleTrpcSuccessWithToast(m[`toasts.save.success`](), false, () => {
-        isSaving = false;
-      }))
-      .catch(handleTrpcErrorWithToast(m[`toasts.save.error`](), () => isSaving = false));
+      .then(
+        handleTrpcSuccessWithToast(m[`toasts.save.success`](), false, () => {
+          isSaving = false;
+        })
+      )
+      .catch(handleTrpcErrorWithToast(m[`toasts.save.error`](), () => (isSaving = false)));
   }
 
   let allTranslations: Awaited<ReturnType<typeof trpc.internal.translation.getTranslationsForProject.query>> = [];
@@ -180,7 +184,7 @@
     if (forceRefresh || allTranslations.length === 0) {
       await trpc.internal.translation.getTranslationsForProject
         .query({
-          id: project.id,
+          id: project.id
         })
         .then((translations) => {
           allTranslations = translations;
@@ -226,41 +230,48 @@
       })
       .catch((e) => {
         toast.error(m[`toasts.error.generic`](), {
-          description: parseErrorMessage(e),
+          description: parseErrorMessage(e)
         });
       });
   }
   // #endregion
 </script>
 
-<div class="flex flex-col gap-4 m-auto w-[90%] max-w-[95%]">
+<div class="m-auto flex w-[90%] max-w-[95%] flex-col gap-4">
   <!-- Top Bar -->
-  <div class="flex flex-row grow not-md:flex-col items-center">
-    <img src={getProjectThumbnailUrl(project)} alt="Project Thumbnail" class="w-32 h-32 object-cover rounded-lg" />
+  <div class="flex grow flex-row items-center not-md:flex-col">
+    <img src={getProjectThumbnailUrl(project)} alt="Project Thumbnail" class="h-32 w-32 rounded-lg object-cover" />
     <!-- <Skeleton class="w-32 h-32 rounded-lg" /> -->
-    <div class="flex flex-col ml-4">
+    <div class="ml-4 flex flex-col">
       <div class="flex items-center">
-        <h1 class="text-3xl font-bold mb-1">{project.translation && project.translation.name ? `${project.translation.name} | ` : ``}{project.name}</h1>
+        <h1 class="mb-1 text-3xl font-bold">{project.translation && project.translation.name ? `${project.translation.name} | ` : ``}{project.name}</h1>
         {#if project.name !== project.nameId}
-          <span class="text-gray-500 font-mono ml-2">({project.nameId})</span>
+          <span class="ml-2 font-mono text-gray-500">({project.nameId})</span>
         {/if}
       </div>
-      <p class="text-gray-600 mb-2">{project.translation && project.translation.summary ? project.translation.summary : project.summary}</p>
-      <div class="flex items-center not-md:justify-center gap-2 mb-2">
+      <p class="mb-2 text-gray-600">{project.translation && project.translation.summary ? project.translation.summary : project.summary}</p>
+      <div class="mb-2 flex items-center gap-2 not-md:justify-center">
         {#each project.authors as author (author.id)}
           <UserBadge user={author} />
         {/each}
       </div>
     </div>
-    <div class="grid grid-cols-1 not-md:grid-cols-2 not-md:w-full gap-2 ml-auto">
+    <div class="ml-auto grid grid-cols-1 gap-2 not-md:w-full not-md:grid-cols-2">
       {#if project.status === Status.Private && !isEditing && !isTranslating && shouldAllowEdit}
-        <Button variant="outline" onclick={() => { trpc.internal.updateThings.project.makePublic.mutate({ id: project.id }).then(() => { 
-            toast.success(m[`toasts.save.success`]()); 
-            invalidateAll();
-          }).catch((e) => { 
-            toast.error(m[`toasts.error.generic`](), { description: parseErrorMessage(e) }); 
-          }); 
-        }}>{m[`mods.makePublic`]()}</Button>
+        <Button
+          variant="outline"
+          onclick={() => {
+            trpc.internal.updateThings.project.makePublic
+              .mutate({ id: project.id })
+              .then(() => {
+                toast.success(m[`toasts.save.success`]());
+                refreshAll();
+              })
+              .catch((e) => {
+                toast.error(m[`toasts.error.generic`](), { description: parseErrorMessage(e) });
+              });
+          }}>{m[`mods.makePublic`]()}</Button
+        >
       {/if}
       {#if shouldAllowEdit}
         {#if !isEditing && !isTranslating}
@@ -287,20 +298,20 @@
     </div>
   </div>
   <Separator />
-  <div class="flex flex-row not-md:flex-col-reverse gap-4">
+  <div class="flex flex-row gap-4 not-md:flex-col-reverse">
     <!-- Version List -->
-    <div class="w-md md:max-w-sm not-md:max-w-full not-md:w-full">
+    <div class="w-md not-md:w-full not-md:max-w-full md:max-w-sm">
       {#if shouldAllowUploadVersion}
-        <div class="flex flex-row items-center justify-between mx-1">
+        <div class="mx-1 flex flex-row items-center justify-between">
           <h2 class="text-xl font-bold">{m[`mods.uploadNewVersion`]()}</h2>
           <Button variant="outline" href="/create/project/{project.id}"><UploadIcon />{m[`mods.uploadNewVersionButton`]()}</Button>
         </div>
         <Separator class="my-4" />
       {/if}
       {#if allowedStatuses.length !== 1}
-        <div class="flex flex-row items-center justify-between mx-1">
+        <div class="mx-1 flex flex-row items-center justify-between">
           <p class="text-base font-bold">{m[`common.dataTable.status`]()}</p>
-          <div class="flex flex-row flex-wrap gap-x-2 justify-end">
+          <div class="flex flex-row flex-wrap justify-end gap-x-2">
             {#each allowedStatuses as status}
               <Button
                 variant="ghost"
@@ -312,7 +323,8 @@
                   } else {
                     enabledStatuses = [...enabledStatuses, status];
                   }
-                }}>
+                }}
+              >
                 <StatusHoverCard {status} type="mod" enableHover={false} isMuted={!enabledStatuses.includes(status)} />
               </Button>
             {/each}
@@ -330,7 +342,8 @@
             isEditable={shouldAllowEdit}
             {gameVersions}
             showUserQueueOptions={isAuthor || version.uploaderId == user?.id}
-            reportDialog={shouldAllowEdit || !user ? undefined : reportDialog} />
+            reportDialog={shouldAllowEdit || !user ? undefined : reportDialog}
+          />
         {:else}
           <p class="text-center text-gray-500">{m[`mods.noVersionsFound`]()}</p>
         {/each}
@@ -338,32 +351,33 @@
     </div>
     <div class="w-full overflow-hidden">
       <!-- Databar -->
-      <div class="flex justify-evenly items-center bg-card rounded-md p-4 mb-4">
-        <div class="flex flex-col items-center text-center justify-center">
+      <div class="mb-4 flex items-center justify-evenly rounded-md bg-card p-4">
+        <div class="flex flex-col items-center justify-center text-center">
           <p class="text-sm text-gray-500">{m[`common.dataTable.status`]()}</p>
           <StatusHoverCard status={project.status} type="mod" enableHover={false} textSize="base-bold" />
           <!-- <p class="text-base font-bold">{getStatusString(project.status)}</p> -->
         </div>
-        <div class="flex flex-col items-center text-center justify-center">
+        <div class="flex flex-col items-center justify-center text-center">
           <p class="text-sm text-gray-500">{m[`common.dataTable.game`]()}</p>
           <p class="text-base font-bold">{game.displayName}</p>
         </div>
-        <div class="flex flex-col items-center text-center justify-center">
+        <div class="flex flex-col items-center justify-center text-center">
           <p class="text-sm text-gray-500">{m[`common.dataTable.category`]()}</p>
           <p class="text-base font-bold">{project.category}</p>
         </div>
-        <div class="flex flex-col items-center text-center justify-center">
+        <div class="flex flex-col items-center justify-center text-center">
           <p class="text-sm text-gray-500">{m[`common.dataTable.moreInfo`]()}</p>
-          <a class="text-base font-bold hover:text-blue-400 transition-colors" href={project.gitUrl} target="_blank" rel="noopener noreferrer"
-            >{[`github.com`, `gitlab.com`, `git.gay`, `codeberg.org`].some(domain => project.gitUrl.includes(domain)) ? m[`common.dataTable.sourceUrl`]() : m[`common.dataTable.websiteUrl`]()}</a>
+          <a class="text-base font-bold transition-colors hover:text-blue-400" href={project.gitUrl} target="_blank" rel="noopener noreferrer"
+            >{[`github.com`, `gitlab.com`, `git.gay`, `codeberg.org`].some((domain) => project.gitUrl.includes(domain)) ? m[`common.dataTable.sourceUrl`]() : m[`common.dataTable.websiteUrl`]()}</a
+          >
         </div>
-        <div class="flex flex-col items-center text-center justify-center">
+        <div class="flex flex-col items-center justify-center text-center">
           <p class="text-sm text-gray-500">{m[`common.dataTable.created`]()}</p>
           <Tooltip.Root>
             <Tooltip.Trigger class="text-base font-bold">
               {getRelativeTimeString(new Date(project.createdAt))}
             </Tooltip.Trigger>
-            <Tooltip.Content class="bg-card text-card-foreground rounded-md p-2 text-sm">
+            <Tooltip.Content class="rounded-md bg-card p-2 text-sm text-card-foreground">
               {new Date(project.createdAt).toLocaleString()}
             </Tooltip.Content>
           </Tooltip.Root>
@@ -371,7 +385,7 @@
       </div>
       <!-- Description/edit window -->
       {#if isEditing}
-        <div class="flex flex-col gap-4 mx-2">
+        <div class="mx-2 flex flex-col gap-4">
           <div class="grid grid-cols-[1fr_6fr] gap-2">
             <Label for="icon">{m[`common.dataTable.icon`]()}</Label>
             <div class="flex flex-row items-center gap-2">
@@ -387,18 +401,16 @@
                   let formData = new FormData();
                   formData.append("id", project.id.toString());
                   formData.append("icon", editedIconFile[0]);
-                  trpc.internal.updateThings.project.updateProjectIcon
-                    .mutate(formData)
-                    .then(handleTrpcSuccessWithToast(m[`toasts.save.success`](), true))
-                    .catch(handleTrpcErrorWithToast(m[`toasts.save.error`]()));
-                }}>
+                  trpc.internal.updateThings.project.updateProjectIcon.mutate(formData).then(handleTrpcSuccessWithToast(m[`toasts.save.success`](), true)).catch(handleTrpcErrorWithToast(m[`toasts.save.error`]()));
+                }}
+              >
                 {m[`mods.uploadAndSaveIcon`]()}
               </Button>
             </div>
             <Label for="name">{m[`common.dataTable.name`]()}</Label>
             <Input id="name" bind:value={editedName} />
-            {#if checkRoles(user, { hasAllOf:[UserPermissions.Mods_Approval, UserPermissions.Mods_EditAll]}, project.gameName)}
-              {let editedNameId = $state(project.nameId);}
+            {#if checkRoles(user, { hasAllOf: [UserPermissions.Mods_Approval, UserPermissions.Mods_EditAll] }, project.gameName)}
+              {let editedNameId = $state(project.nameId)}
               <Label for="nameId">{m[`common.dataTable.nameId`]()}</Label>
               <div class="flex flex-row items-center gap-2">
                 <Input id="nameId" bind:value={editedNameId} />
@@ -410,11 +422,9 @@
                       toast.error(m[`toasts.error.validation.title`](), { description: m[`toasts.error.validation.invalidFile`]() });
                       return;
                     }
-                    trpc.internal.admin.project.setNameId
-                      .mutate({ id: project.id, nameId: editedNameId })
-                      .then(handleTrpcSuccessWithToast(m[`toasts.save.success`](), true))
-                      .catch(handleTrpcErrorWithToast(m[`toasts.save.error`]()));
-                  }}>
+                    trpc.internal.admin.project.setNameId.mutate({ id: project.id, nameId: editedNameId }).then(handleTrpcSuccessWithToast(m[`toasts.save.success`](), true)).catch(handleTrpcErrorWithToast(m[`toasts.save.error`]()));
+                  }}
+                >
                   {m[`dialogs.save`]()}
                 </Button>
               </div>
@@ -457,7 +467,7 @@
               </Select.Content>
             </Select.Root>
             <Label for="authors">{m[`common.dataTable.authors`]()}</Label>
-            <div class="flex flex-row justify-start items-center gap-2" id="authors">
+            <div class="flex flex-row items-center justify-start gap-2" id="authors">
               {#each editedAuthors as author, index (author.id)}
                 <UserBadge user={author} onClick={() => (editedAuthors = editedAuthors.filter((_, i) => i !== index))} />
               {/each}
@@ -468,16 +478,17 @@
                 onclick={() =>
                   userSelectionDialog?.showDialog((selectedUser) => {
                     editedAuthors = [...editedAuthors, selectedUser];
-                  })}>
-                <PlusIcon class="w-2 h-2" />
+                  })}
+              >
+                <PlusIcon class="h-2 w-2" />
               </Button>
             </div>
             <Label for="authors">{m[`common.dataTable.collaborators`]()}</Label>
-            <div class="flex flex-row justify-start items-center gap-2" id="collaborators">
+            <div class="flex flex-row items-center justify-start gap-2" id="collaborators">
               {#await (async () => {
-                editedCollaborators = await Promise.all(project.collaboratorIds.map((id) => trpc.v3.user.getUserById.query({ id })))
+                editedCollaborators = await Promise.all(project.collaboratorIds.map((id) => trpc.v3.user.getUserById.query({ id })));
               })()}
-                <Spinner class="w-4 h-4" />
+                <Spinner class="h-4 w-4" />
               {:then _}
                 {#each editedCollaborators as collaborator, index (collaborator.id)}
                   <UserBadge user={collaborator} onClick={() => (editedCollaborators = editedCollaborators.filter((_, i) => i !== index))} />
@@ -489,8 +500,9 @@
                   onclick={() =>
                     userSelectionDialog?.showDialog((selectedUser) => {
                       editedCollaborators = [...editedCollaborators, selectedUser];
-                    })}>
-                  <PlusIcon class="w-2 h-2" />
+                    })}
+                >
+                  <PlusIcon class="h-2 w-2" />
                 </Button>
               {/await}
             </div>
@@ -498,7 +510,7 @@
               <Label for="internalTags">Is Featured</Label>
               <div class="flex flex-row items-center gap-2">
                 {#await trpc.internal.admin.project.getFeaturedStatus.query({ id: project.id })}
-                  <Spinner class="w-4 h-4" />
+                  <Spinner class="h-4 w-4" />
                 {:then _isFeatured}
                   {let isFeatured = $state(_isFeatured)}
                   <Checkbox id="internalTags" bind:checked={isFeatured} />
@@ -506,30 +518,28 @@
                     variant="outline"
                     size="sm"
                     onclick={() => {
-                      trpc.internal.admin.project.setFeaturedStatus
-                        .mutate({ id: project.id, isFeatured: isFeatured })
-                        .then(handleTrpcSuccessWithToast(m[`toasts.save.success`](), false))
-                        .catch(handleTrpcErrorWithToast(m[`toasts.save.error`]()));
-                    }}>
+                      trpc.internal.admin.project.setFeaturedStatus.mutate({ id: project.id, isFeatured: isFeatured }).then(handleTrpcSuccessWithToast(m[`toasts.save.success`](), false)).catch(handleTrpcErrorWithToast(m[`toasts.save.error`]()));
+                    }}
+                  >
                     {m[`dialogs.save`]()}
-                  </Button>                  
+                  </Button>
                 {/await}
               </div>
             {/if}
           </div>
           <div>
             <Tabs.Root value="edit" class="w-full">
-              <Tabs.List class="border-b w-full">
+              <Tabs.List class="w-full border-b">
                 <Tabs.Trigger value="edit">{m[`dialogs.edit`]()}</Tabs.Trigger>
                 <Tabs.Trigger value="preview">{m[`dialogs.preview`]()}</Tabs.Trigger>
                 <Button variant="outline" size="sm" class="ml-auto" onclick={fetchGithubReadme}>{m[`mods.createProject.fetchReadme`]()}</Button>
               </Tabs.List>
               <Tabs.Content value="edit">
-                <Textarea class="w-full h-64 mt-2" bind:value={editedDescription} />
-                <p class="text-base text-right text-muted-foreground py-2">{editedDescription.length} / 8192</p>
+                <Textarea class="mt-2 h-64 w-full" bind:value={editedDescription} />
+                <p class="py-2 text-right text-base text-muted-foreground">{editedDescription.length} / 8192</p>
               </Tabs.Content>
               <Tabs.Content value="preview">
-                <Markdown class="p-4 rounded-md bg-card mt-2" bind:markdown={editedDescription} />
+                <Markdown class="mt-2 rounded-md bg-card p-4" bind:markdown={editedDescription} />
               </Tabs.Content>
             </Tabs.Root>
           </div>
@@ -543,18 +553,19 @@
                 summary: true,
                 description: true,
                 category: true,
-                gitUrl: true,
+                gitUrl: true
               })
               .safeParse({
                 name: editedName,
                 summary: editedSummary,
                 description: editedDescription,
                 category: editedCategory,
-                gitUrl: editedGitUrl,
+                gitUrl: editedGitUrl
               }).success ||
               editedAuthors.length === 0 ||
               isSaving}
-            onclick={onSaveChangesEditing}>
+            onclick={onSaveChangesEditing}
+          >
             {#if isSaving}
               {m[`dialogs.saving`]()}
             {:else}
@@ -563,7 +574,7 @@
           </Button>
         </div>
       {:else if isTranslating}
-        <div class="flex flex-col gap-4 mx-2">
+        <div class="mx-2 flex flex-col gap-4">
           <div class="grid grid-cols-[1fr_6fr] gap-2">
             <Label for="language">{m[`mods.translation.language`]()}</Label>
             <div class="flex flex-row items-center gap-2">
@@ -604,33 +615,37 @@
           </div>
           <div class="flex flex-col gap-2">
             <Tabs.Root value="edit" class="w-full">
-              <Tabs.List class="border-b w-full">
+              <Tabs.List class="w-full border-b">
                 <Tabs.Trigger value="edit">{m[`dialogs.edit`]()}</Tabs.Trigger>
                 <Tabs.Trigger value="preview">{m[`dialogs.preview`]()}</Tabs.Trigger>
                 <Tabs.Trigger value="viewOriginal">{m[`mods.translation.viewOriginal`]()}</Tabs.Trigger>
                 <Tabs.Trigger value="viewOriginalPreview">{m[`mods.translation.viewOriginalMarkdown`]()}</Tabs.Trigger>
               </Tabs.List>
               <Tabs.Content value="edit">
-                <Textarea class="w-full h-64 mt-2" bind:value={translationDescription} />
-                <p class="text-sm text-muted-foreground mt-2 text-right">{translationDescription.length} / 8192</p>
+                <Textarea class="mt-2 h-64 w-full" bind:value={translationDescription} />
+                <p class="mt-2 text-right text-sm text-muted-foreground">{translationDescription.length} / 8192</p>
               </Tabs.Content>
               <Tabs.Content value="preview">
-                <Markdown class="p-4 rounded-md bg-card mt-2" bind:markdown={translationDescription} />
+                <Markdown class="mt-2 rounded-md bg-card p-4" bind:markdown={translationDescription} />
               </Tabs.Content>
               <Tabs.Content value="viewOriginal">
-                <Textarea class="w-full h-64 mt-2" readonly bind:value={project.description} />
+                <Textarea class="mt-2 h-64 w-full" readonly bind:value={project.description} />
               </Tabs.Content>
               <Tabs.Content value="viewOriginalPreview">
-                <Markdown class="p-4 rounded-md bg-card mt-2" markdown={project.description} />
+                <Markdown class="mt-2 rounded-md bg-card p-4" markdown={project.description} />
               </Tabs.Content>
             </Tabs.Root>
             <div class="flex flex-row justify-end gap-2">
-              <Button variant="outline" onclick={() => {
-                invalidateAll().then(() => {
-                  isTranslating = false;
-                  isSaving = false;
-                });
-              }} disabled={isSaving}>{m[`dialogs.cancel`]()}</Button>
+              <Button
+                variant="outline"
+                onclick={() => {
+                  refreshAll().then(() => {
+                    isTranslating = false;
+                    isSaving = false;
+                  });
+                }}
+                disabled={isSaving}>{m[`dialogs.cancel`]()}</Button
+              >
               <Button disabled={!translatingLanguage || translatingLanguage.trim() === "" || isSaving} onclick={() => onSaveChangesTranslating(`description`)}>
                 {#if isSaving}
                   {m[`dialogs.saving`]()}
@@ -650,10 +665,10 @@
             </Tabs.List>
           {/if}
           <Tabs.Content value="translation">
-            <Markdown class="p-4 rounded-md bg-card" markdown={project.translation?.description || ""} />
+            <Markdown class="rounded-md bg-card p-4" markdown={project.translation?.description || ""} />
           </Tabs.Content>
           <Tabs.Content value="original">
-            <Markdown class="p-4 rounded-md bg-card" markdown={project.description} />
+            <Markdown class="rounded-md bg-card p-4" markdown={project.description} />
           </Tabs.Content>
         </Tabs.Root>
       {/if}

@@ -6,7 +6,7 @@ interface ILog {
   log: (message: string) => void;
   warn: (message: string) => void;
   error: (message: string) => void;
-};
+}
 
 export function getManifestFromString(str: string, doLogs: ILog | null = console): Manifest | null {
   //console.log(str);
@@ -72,47 +72,27 @@ export async function getManifestFromZip(file: File | ArrayBuffer | Buffer<Array
       }
     }
     return manifestJson as Manifest | null;
-  })
+  });
 }
 
 export type Manifest = z.infer<typeof zManfiest>;
 const zManfiest = z.looseObject({
   $schema: z.string(),
   name: z.string().regex(new RegExp("^(.*)$")).describe("plugin name"),
-  id: z
-    .union([
-      z.string().regex(new RegExp("^([^\\s]*)$")).describe("modsaber id"),
-      z.null().describe("modsaber id"),
-    ])
-    .describe("modsaber id"),
+  id: z.union([z.string().regex(new RegExp("^([^\\s]*)$")).describe("modsaber id"), z.null().describe("modsaber id")]).describe("modsaber id"),
   version: z.any().describe("plugin version"),
   gameVersion: z.any().describe("compatible game version"),
-  description: z
-    .union([
-      z.string().describe("plugin description"),
-      z.array(z.string()).describe("plugin description"),
-    ])
-    .describe("plugin description"),
+  description: z.union([z.string().describe("plugin description"), z.array(z.string()).describe("plugin description")]).describe("plugin description"),
   author: z.string().describe("plugin author"),
   dependsOn: z.object({}).catchall(z.any()).describe("dependencies").optional(),
-  conflictsWith: z
-    .object({})
-    .catchall(z.any())
-    .describe("incompatibilities")
-    .optional(),
-  loadAfter: z
-    .array(z.string().describe("the plugin id to load first"))
-    .describe("plugins to load before this one")
-    .optional(),
-  loadBefore: z
-    .array(z.string().describe("the plugin id to load after"))
-    .describe("plugins to load after this one")
-    .optional(),
+  conflictsWith: z.object({}).catchall(z.any()).describe("incompatibilities").optional(),
+  loadAfter: z.array(z.string().describe("the plugin id to load first")).describe("plugins to load before this one").optional(),
+  loadBefore: z.array(z.string().describe("the plugin id to load after")).describe("plugins to load after this one").optional(),
   features: z.any().optional(),
   icon: z.any().optional(),
   files: z.any().optional(),
   links: z.any().optional(),
-  misc: z.any().optional(),
+  misc: z.any().optional()
 });
 
 function extractJsonString(input: string): string {
@@ -124,7 +104,7 @@ function extractJsonString(input: string): string {
   let start = indexOfKey;
   for (let i = 0; i < 10; i++) {
     let indexLookAt = indexOfKey - i;
-    if (input[indexLookAt] === '{') {
+    if (input[indexLookAt] === "{") {
       start = indexLookAt;
       break;
     }
@@ -132,14 +112,13 @@ function extractJsonString(input: string): string {
 
   let depth = 0;
   for (let i = start; i < input.length; i++) {
-    if (input[i] === '{') depth++;
-    if (input[i] === '}') depth--;
+    if (input[i] === "{") depth++;
+    if (input[i] === "}") depth--;
     //debugger;
     if (depth === 0) {
       //debugger;
-      return input.slice(start, i + 1)
-    };
-
+      return input.slice(start, i + 1);
+    }
   }
 
   return "";

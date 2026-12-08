@@ -1,15 +1,15 @@
 <script lang="ts">
-  import { m } from "$lib/paraglide/messages";
-  import RequestCard from "$lib/components/requests/RequestCard.svelte";
-  import { RequestType, type ThingRequestApiV3 } from "$lib/scripts/from_backend/DBExtras.js";
-  import Badge from "$shadcn/components/ui/badge/badge.svelte";
-  import * as Tabs from "$shadcn/components/ui/tabs/index.js";
+  import { m } from "#lib/paraglide/messages.js";
+  import RequestCard from "#lib/components/requests/RequestCard.svelte";
+  import { RequestType, type ThingRequestApiV3 } from "#lib/scripts/from_backend/DBExtras.js";
+  import Badge from "#shadcn/components/ui/badge/badge.svelte";
+  import * as Tabs from "#shadcn/components/ui/tabs/index.js";
   import { onMount } from "svelte";
-  import { UserPermissions } from "$lib/scripts/from_backend/DBExtras.js";
-  import Button from "$shadcn/components/ui/button/button.svelte";
+  import { UserPermissions } from "#lib/scripts/from_backend/DBExtras.js";
+  import Button from "#shadcn/components/ui/button/button.svelte";
   import { RefreshCwIcon } from "@lucide/svelte";
-  import { checkRoles } from "$lib/scripts/utils/checkRoles.js";
-  import * as Select from "$shadcn/components/ui/select/index.js";
+  import { checkRoles } from "#lib/scripts/utils/checkRoles.js";
+  import * as Select from "#shadcn/components/ui/select/index.js";
   import { Label } from "../../lib/shadcn/components/ui/label";
   import { toast } from "svelte-sonner";
   import { handleTrpcErrorWithToast, parseErrorMessage } from "../../lib/scripts/utils/api";
@@ -35,7 +35,7 @@
         outgoingRequests = res.outgoing || [];
         isLoading = false;
       })
-      .catch(handleTrpcErrorWithToast(undefined, () => isLoading = false));
+      .catch(handleTrpcErrorWithToast(undefined, () => (isLoading = false)));
   }
 
   let reportsGameName: string | undefined = $state(undefined);
@@ -49,13 +49,13 @@
         gameName: reportsGameName,
         requestType: reportsRequestType,
         includeActioned: includeActioned,
-        includeSpecificResponseBy: includeNonReports,
+        includeSpecificResponseBy: includeNonReports
       })
       .then((reps) => {
         reports = reps;
         isLoading = false;
       })
-      .catch(handleTrpcErrorWithToast(undefined, () => isLoading = false));
+      .catch(handleTrpcErrorWithToast(undefined, () => (isLoading = false)));
   }
 </script>
 
@@ -103,7 +103,8 @@
           getRequests().then(() => {
             document.getElementById("refreshIcon")?.classList.remove("animate-spin");
           });
-        }}><RefreshCwIcon id="refreshIcon" class="transition-all duration-300" /></Button>
+        }}><RefreshCwIcon id="refreshIcon" class="transition-all duration-300" /></Button
+      >
     </Tabs.List>
     <Tabs.Content value="outgoing">
       {@render requestCards(outgoingRequests)}
@@ -112,8 +113,8 @@
       {@render requestCards(incomingRequests)}
     </Tabs.Content>
     <Tabs.Content value="admin">
-      <div class="flex flex-col items-center justify-center bg-accent p-4 gap-2 rounded-lg">
-        <div class="grid grid-cols-[1fr_1.5fr] gap-2 gap-x-8 justify-center items-center w-full">
+      <div class="flex flex-col items-center justify-center gap-2 rounded-lg bg-accent p-4">
+        <div class="grid w-full grid-cols-[1fr_1.5fr] items-center justify-center gap-2 gap-x-8">
           <p class="text-base">Request Type</p>
           <Select.Root type="single" bind:value={reportsRequestType}>
             <Select.Trigger class="w-full">{reportsRequestType}</Select.Trigger>
@@ -134,18 +135,18 @@
               {/await}
             </Select.Content>
           </Select.Root>
-          <div class="flex justify-center items-center space-x-2">
+          <div class="flex items-center justify-center space-x-2">
             <input type="checkbox" bind:checked={includeActioned} />
             <Label class="text-base">Include Actioned</Label>
           </div>
-          <div class="flex justify-center items-center space-x-2">
+          <div class="flex items-center justify-center space-x-2">
             <input type="checkbox" bind:checked={includeNonReports} />
             <Label class="text-base">Include Non-Reports</Label>
           </div>
         </div>
         <Button variant="default" class="w-full" onclick={getReports}>Get Reports</Button>
       </div>
-      <div class="flex flex-col gap-4 mt-4 justify-center items-center">
+      <div class="mt-4 flex flex-col items-center justify-center gap-4">
         {@render requestCards(reports)}
       </div>
     </Tabs.Content>

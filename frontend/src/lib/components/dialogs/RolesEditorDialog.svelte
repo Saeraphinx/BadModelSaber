@@ -14,19 +14,13 @@
   let roleAddGameDialogOpen = $state(false);
   let user: UserApiV3 | null = $state(null);
   let availableGameNames: { name: string; displayName: string }[] = $state([]);
-  let perGameRoles = Object.values(UserPermissions).filter((i) => 
-    !i.startsWith(`cos_`) && 
-    !i.startsWith(`secret`) && 
-    i !== `game_create` && 
-    !i.includes(`user`) && 
-    !i.includes(`admin`)
-  );
+  let perGameRoles = Object.values(UserPermissions).filter((i) => !i.startsWith(`cos_`) && !i.startsWith(`secret`) && i !== `game_create` && !i.includes(`user`) && !i.includes(`admin`));
   let permObj: {
     sitewide: UserPermissions[];
     perGame: Record<string, UserPermissions[]>;
   } = $state({
     sitewide: [],
-    perGame: {},
+    perGame: {}
   });
 
   export async function showDialog(p_user: UserApiV3, p_availableGameNames?: { name: string; displayName: string }[]) {
@@ -34,9 +28,12 @@
     if (p_availableGameNames) {
       availableGameNames = p_availableGameNames;
     } else {
-      await trpc.v3.games.getGames.query().then((games) => {
-        availableGameNames = games.map((g) => ({ name: g.name, displayName: g.displayName }));
-      }).catch(handleTrpcErrorWithToast(m[`toasts.failedTo.loadGameData`]()));
+      await trpc.v3.games.getGames
+        .query()
+        .then((games) => {
+          availableGameNames = games.map((g) => ({ name: g.name, displayName: g.displayName }));
+        })
+        .catch(handleTrpcErrorWithToast(m[`toasts.failedTo.loadGameData`]()));
     }
     permObj = user.permissions;
     isOpen = true;
@@ -46,22 +43,24 @@
     trpc.internal.admin.user.setRoles
       .mutate({
         userId: user?.id as number,
-        permissions: permObj,
+        permissions: permObj
       })
-      .then(handleTrpcSuccessWithToast(`Successfully updated roles for ${user?.displayName}`, false, () => {
-        isOpen = false;
-      }))
+      .then(
+        handleTrpcSuccessWithToast(`Successfully updated roles for ${user?.displayName}`, false, () => {
+          isOpen = false;
+        })
+      )
       .catch(handleTrpcErrorWithToast(`Failed to update roles`));
   }
 </script>
 
 {#snippet checkboxes(rolesCategories: Map<string, UserPermissions[]>, isSitewide = true, gameName = "", idPrefix = "sw")}
-  <Accordion.Item value={idPrefix} class="border rounded-md">
-    <Accordion.Trigger class="bg-secondary p-2 rounded-t-md w-full text-left">{isSitewide ? `Sitewide` : availableGameNames.find((agv) => agv.name == gameName)?.displayName ?? gameName} Permissions</Accordion.Trigger>
+  <Accordion.Item value={idPrefix} class="rounded-md border">
+    <Accordion.Trigger class="w-full rounded-t-md bg-secondary p-2 text-left">{isSitewide ? `Sitewide` : (availableGameNames.find((agv) => agv.name == gameName)?.displayName ?? gameName)} Permissions</Accordion.Trigger>
     <Accordion.Content class="p-2">
-      <div class="flex flex-row flex-wrap gap-2 m-2">
+      <div class="m-2 flex flex-row flex-wrap gap-2">
         {#each rolesCategories as items}
-          <div class="flex flex-col w-full gap-1">
+          <div class="flex w-full flex-col gap-1">
             <p class="text-sm text-muted-foreground capitalize">{items[0]}{!isSitewide && items[0] == `asset` ? ` (May not be effective)` : ``}</p>
             <div class="flex flex-row flex-wrap gap-2">
               {#each items[1] as item}
@@ -86,18 +85,19 @@
                           if (val) {
                             permObj.perGame = {
                               ...permObj.perGame,
-                              [gameName]: [...(permObj.perGame[gameName] ?? []), item],
+                              [gameName]: [...(permObj.perGame[gameName] ?? []), item]
                             };
                           } else {
                             permObj.perGame = {
                               ...permObj.perGame,
-                              [gameName]: permObj.perGame[gameName]?.filter((perm) => perm !== item) ?? [],
+                              [gameName]: permObj.perGame[gameName]?.filter((perm) => perm !== item) ?? []
                             };
                           }
                         }
                       }
                     }
-                    id={`${idPrefix}_${item}`} />
+                    id={`${idPrefix}_${item}`}
+                  />
                   <Label for={`${idPrefix}_${item}`}>{item}</Label>
                 </div>
               {/each}
@@ -114,12 +114,12 @@
     <DialogHeader>
       <DialogTitle>Edit Roles for {user?.displayName}</DialogTitle>
     </DialogHeader>
-    <div class="flex flex-col w-full">
-      <div class="flex flex-row justify-end items-center mb-2 gap-2">
-        <p class="text-xs text-muted-foreground mr-auto">Editing {user?.username} ID: {user?.id}</p>
+    <div class="flex w-full flex-col">
+      <div class="mb-2 flex flex-row items-center justify-end gap-2">
+        <p class="mr-auto text-xs text-muted-foreground">Editing {user?.username} ID: {user?.id}</p>
         <Button size="sm" variant="ghost" onclick={() => (roleAddGameDialogOpen = true)}>Add Game</Button>
       </div>
-      <Accordion.Root type="single" class="w-full max-h-96 scrollbar-thin overflow-y-scroll mb-2" value="sw">
+      <Accordion.Root type="single" class="mb-2 max-h-96 w-full scrollbar-thin overflow-y-scroll" value="sw">
         {@render checkboxes(getRolesCategories(), true, "", "sw")}
         {#each Object.keys(permObj.perGame) as game}
           {@render checkboxes(getRolesCategories(perGameRoles), false, game, `pg_${game}`)}
@@ -136,7 +136,7 @@
 {#if roleAddGameDialogOpen}
   <Dialog bind:open={roleAddGameDialogOpen}>
     <DialogContent>
-      <div class="flex flex-col items-center rounded-lg justify-center flex-wrap">
+      <div class="flex flex-col flex-wrap items-center justify-center rounded-lg">
         <p class="p-2 text-2xl">Add Game to pergame</p>
         {#each availableGameNames as g}
           {#if !Object.keys(permObj.perGame).includes(g.name)}
@@ -145,10 +145,11 @@
               onclick={() => {
                 permObj.perGame = {
                   ...permObj.perGame,
-                  [g.name]: [],
+                  [g.name]: []
                 };
                 roleAddGameDialogOpen = false;
-              }}>{g.displayName}</Button>
+              }}>{g.displayName}</Button
+            >
           {/if}
         {/each}
       </div>

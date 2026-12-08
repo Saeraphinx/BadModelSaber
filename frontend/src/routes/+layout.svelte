@@ -1,35 +1,34 @@
 <script lang="ts">
   import "../app.css";
-  import * as NavigationMenu from "$shadcn/components/ui/navigation-menu/index.js";
-  import * as DropdownMenu from "$shadcn/components/ui/dropdown-menu/index.js";
+  import * as NavigationMenu from "#shadcn/components/ui/navigation-menu/index.js";
+  import * as DropdownMenu from "#shadcn/components/ui/dropdown-menu/index.js";
   import { onMount, setContext } from "svelte";
-  import { buttonVariants } from "$shadcn/components/ui/button";
-  import * as Avatar from "$shadcn/components/ui/avatar";
+  import { buttonVariants } from "#shadcn/components/ui/button";
+  import * as Avatar from "#shadcn/components/ui/avatar";
   import { BellIcon, LogInIcon, LogOutIcon, Menu, MessageCircleQuestionIcon, PlusIcon, Settings, TrafficConeIcon, UserIcon, SettingsIcon, LanguagesIcon, FolderGit2Icon, FileAxis3DIcon, Server } from "@lucide/svelte";
   import { MediaQuery } from "svelte/reactivity";
-  import * as Popover from "$shadcn/components/ui/popover";
+  import * as Popover from "#shadcn/components/ui/popover";
   import { page } from "$app/state";
-  import { Toaster } from "$shadcn/components/ui/sonner";
+  import { Toaster } from "#shadcn/components/ui/sonner";
   import { toast, type ExternalToast } from "svelte-sonner";
-  import { env } from "$env/dynamic/public";
-  import { UserPermissions, type AlertApiV3, availableLocales } from "$lib/scripts/from_backend/DBExtras";
-  import { Badge } from "$shadcn/components/ui/badge";
-  import * as Sheet from "$shadcn/components/ui/sheet";
-  import Alert from "$lib/components/generic/Alert.svelte";
-  import { Switch } from "$shadcn/components/ui/switch";
-  import { Label } from "$shadcn/components/ui/label";
-  import ScrollArea from "$shadcn/components/ui/scroll-area/scroll-area.svelte";
-  import { invalidateAll, beforeNavigate, afterNavigate } from "$app/navigation";
-  import { Spinner } from "$shadcn/components/ui/spinner";
-  import { checkRoles } from "$lib/scripts/utils/checkRoles";
-  import { handleTrpcErrorWithToast, parseErrorMessage } from "$lib/scripts/utils/api";
-  import { m } from "$lib/paraglide/messages";
-  import { getLocale, setLocale } from "$lib/paraglide/runtime";
-
+  import { PUBLIC_BASE_URL, PUBLIC_API_URL } from "$app/env/public";
+  import { UserPermissions, type AlertApiV3, availableLocales } from "#lib/scripts/from_backend/DBExtras.ts";
+  import { Badge } from "#shadcn/components/ui/badge";
+  import * as Sheet from "#shadcn/components/ui/sheet";
+  import Alert from "#lib/components/generic/Alert.svelte";
+  import { Switch } from "#shadcn/components/ui/switch";
+  import { Label } from "#shadcn/components/ui/label";
+  import ScrollArea from "#shadcn/components/ui/scroll-area/scroll-area.svelte";
+  import { refreshAll, beforeNavigate, afterNavigate } from "$app/navigation";
+  import { Spinner } from "#shadcn/components/ui/spinner";
+  import { checkRoles } from "#lib/scripts/utils/checkRoles.ts";
+  import { handleTrpcErrorWithToast, parseErrorMessage } from "#lib/scripts/utils/api.ts";
+  import { m } from "#lib/paraglide/messages.js";
+  import { getLocale, setLocale } from "#lib/paraglide/runtime.js";
 
   const { data: _internal, children } = $props();
   const { user, alertCount, pendingToasts, trpc } = $derived(_internal);
-  
+
   let showFullBar = new MediaQuery("min-width: 850px");
   let showDevbar = new MediaQuery(`min-height: 550px`);
   let isLoggedIn = $derived(!!(user && user.id));
@@ -60,7 +59,7 @@
           toast.error(m[`toasts.secretFeatures.mustBeLoggedIn`](), {
             duration: 5000,
             closeButton: true,
-            dismissable: true,
+            dismissable: true
           });
           return;
         }
@@ -69,7 +68,7 @@
             description: m[`toasts.secretFeatures.alreadyEnabledDescription`](),
             duration: 5000,
             closeButton: true,
-            dismissable: true,
+            dismissable: true
           });
           return;
         }
@@ -86,14 +85,14 @@
                 .then(() => {
                   toast.success(m[`toasts.secretFeatures.enabled`](), {
                     description: m[`toasts.secretFeatures.enabledDescription`](),
-                    closeButton: true,
+                    closeButton: true
                   });
                   window.location.reload(); // do a full-on reload due to the role changes potentially breaking stuff
                 })
                 .catch(handleTrpcErrorWithToast(m[`toasts.error.generic`]()));
               console.log("Secret features enabled!");
-            },
-          },
+            }
+          }
         });
         //console.log("Konami Code activated!");
       }
@@ -111,9 +110,9 @@
       .mutate({ enabled: false })
       .then(() => {
         toast.info(m[`toasts.secretFeatures.disabled`](), {
-          description: m[`toasts.secretFeatures.disabledDescription`](),
+          description: m[`toasts.secretFeatures.disabledDescription`]()
         });
-        invalidateAll(); // Refresh user data
+        refreshAll(); // Refresh user data
       })
       .catch(handleTrpcErrorWithToast(m[`toasts.error.generic`]()));
   }
@@ -160,8 +159,8 @@
         dismissable: true,
         action: {
           label: m[`dialogs.view`](),
-          onClick: openAlertsSidebar,
-        },
+          onClick: openAlertsSidebar
+        }
       });
     }
   });
@@ -172,7 +171,7 @@
       let options: ExternalToast = {
         description: pendingToast.description,
         closeButton: true,
-        dismissable: true,
+        dismissable: true
       };
       if (pendingToast.type === "info") {
         toast.info(pendingToast.title, options);
@@ -215,7 +214,7 @@
         onStopped() {
           isLoggerConnected = false;
           toast.info("Unsubscribed from admin logs.", { description: "", position: "bottom-right", duration: 30000 });
-        },
+        }
       });
     } else {
       if (loggerSubscription) {
@@ -231,7 +230,12 @@
   });
 
   const links = [
-    { href: "/", label: m[`layout.navbar.home`](), target: undefined },
+    {
+      href: "/",
+      label: m[`layout.navbar.home`](),
+      target: undefined
+    },
+
     {
       href: "",
       label: m[`layout.navbar.mods.title`](),
@@ -241,47 +245,54 @@
         { href: "https://bsmg.wiki/beginners-guide.html", label: m[`layout.navbar.mods.beatsaberBeginnersGuide`](), target: "_blank" },
         { href: "https://bsmg.wiki/modding", label: m[`layout.navbar.mods.moddersGuide`](), target: "_blank" },
         { href: "https://github.com/Saeraphinx/BadModelSaber/blob/main/mod-approval-guidelines.md", label: m[`layout.navbar.mods.pcApprovalGuide`](), target: "_blank" },
-        { href: "/mods/compare", label: m[`layout.navbar.mods.compareVersions`]() },
-      ],
+        { href: "/mods/compare", label: m[`layout.navbar.mods.compareVersions`]() }
+      ]
     },
     {
       href: "",
       label: m[`layout.navbar.assets.title`](),
       target: undefined,
       children: [
-        { href: "/assets", label: m[`layout.navbar.assets.browseAssets`]() },
+        {
+          href: "/assets",
+          label: m[`layout.navbar.assets.browseAssets`]()
+        },
         {
           label: m[`layout.navbar.assets.creationGuide`](),
           href: "https://bsmg.wiki/beginners-guide.html#making-3d-models",
-          target: "_blank",
+          target: "_blank"
         },
         {
           label: m[`layout.navbar.assets.installationGuide`](),
           href: "https://bsmg.wiki/models/custom-sabers.html",
-          target: "_blank",
-        },
-      ],
+          target: "_blank"
+        }
+      ]
     },
     { href: "https://bsmg.wiki", label: m[`layout.navbar.wiki`](), target: "_blank" },
-    { href: "https://discord.gg/beatsabermods", label: m[`layout.navbar.discord`](), target: "_blank" },
+    { href: "https://discord.gg/beatsabermods", label: m[`layout.navbar.discord`](), target: "_blank" }
   ];
 
   let isNavigating = $state(false);
-  beforeNavigate(() => {
+
+  beforeNavigate(({ shallow, type }) => {
+    if (shallow && type === "goto") return;
     isNavigating = true;
   });
-  afterNavigate(() => {
+
+  afterNavigate(({ shallow, type }) => {
+    if (shallow && type === "goto") return;
     isNavigating = false;
   });
 </script>
 
 {#snippet navbar_main(orientation = "vertical")}
   <NavigationMenu.Root viewport={orientation === "horizontal"}>
-    <NavigationMenu.List class="flex justify-center-safe items-center-safe {orientation === 'vertical' ? 'flex-col min-w-60' : 'flex-row'}">
+    <NavigationMenu.List class="flex items-center-safe justify-center-safe {orientation === 'vertical' ? 'min-w-60 flex-col' : 'flex-row'}">
       {#each links as link}
         <NavigationMenu.Item>
           {#if link.children}
-            <NavigationMenu.Trigger class="text-base font-normal p-2 bg-transparent {orientation === `vertical` ? `w-full` : ``}">{link.label}</NavigationMenu.Trigger>
+            <NavigationMenu.Trigger class="bg-transparent p-2 text-base font-normal {orientation === `vertical` ? `w-full` : ``}">{link.label}</NavigationMenu.Trigger>
             <NavigationMenu.Content>
               <ul class="grid gap-4 p-2">
                 <li>
@@ -322,8 +333,9 @@
   {:else}
     <meta property="og:title" content={`${m[`name`]()}`} />
   {/if}
+
   <meta property="og:description" content={page.data.pageMetadata?.description! ?? m[`homepage.subtitle`]()} />
-  <meta property="og:image" content={page.data.pageMetadata?.imageUrl ?? `${env.PUBLIC_BASE_URL}/modelsaber-logo-web.svg`} />
+  <meta property="og:image" content={page.data.pageMetadata?.imageUrl ?? `${PUBLIC_BASE_URL}/modelsaber-logo-web.svg`} />
   <meta name="theme-color" content="#972DE2" />
 </svelte:head>
 <!-- #endregion Page title & favicon -->
@@ -331,49 +343,50 @@
 <div>
   <!-- #region top bar -->
   {#if isNavigating}
-    <div class="fixed top-0 left-0 w-full h-1 bg-gradient-to-r from-[#8e28e2] via-[#DC2DE2] to-[#8e28e2] z-50 motion-safe:animate-pulse"></div>
+    <div class="fixed top-0 left-0 z-50 h-1 w-full bg-gradient-to-r from-[#8e28e2] via-[#DC2DE2] to-[#8e28e2] motion-safe:animate-pulse"></div>
   {/if}
-  <div class="flex w-auto flex-row text-base justify-between">
+  <div class="flex w-auto flex-row justify-between text-base">
     <!-- Logo -->
-    <a href="/" class="flex items-center justify-start md:w-32 h-16 lg:ml-16 ml-4 md:p-4 gap-0.5">
-      <img src="/modelsaber-logo-web.svg" alt="ModelSaber Logo" class="h-8 w-8 mr-2" />
+    <a href="/" class="ml-4 flex h-16 items-center justify-start gap-0.5 md:w-32 md:p-4 lg:ml-16">
+      <img src="/modelsaber-logo-web.svg" alt="ModelSaber Logo" class="mr-2 h-8 w-8" />
       <div class="flex flex-col items-center justify-center">
         <span class="text-xl font-bold">{m[`name`]()}</span>
-        {#if env.PUBLIC_BASE_URL.includes(`localhost`)}
+
+        {#if PUBLIC_BASE_URL.includes(`localhost`)}
           <Badge variant="outline" class="bg-linear-to-tl from-[#8e28e260] to-[#DC2DE260]">Development Instance</Badge>
-        {:else if env.PUBLIC_BASE_URL.includes(`saera.gay`)}
+        {:else if PUBLIC_BASE_URL.includes(`saera.gay`)}
           <Badge variant="outline" class="bg-linear-to-tl from-[#DC2DE260] to-[#8e28e260]">Public Development Instance</Badge>
         {/if}
       </div>
     </a>
     <!-- Navigation Bar -->
-    <div class="flex p-4 pt-3 justify-center items-center">
+    <div class="flex items-center justify-center p-4 pt-3">
       {#if showFullBar.current}
         {@render navbar_main("horizontal")}
       {/if}
     </div>
-    <div class="flex items-center justify-end md:w-32 h-16 lg:mr-16 mr-4 md:p-4 gap-0.5">
+    <div class="mr-4 flex h-16 items-center justify-end gap-0.5 md:w-32 md:p-4 lg:mr-16">
       <!-- Hamburger menu for Small Screens -->
       {#if !showFullBar.current}
         <Popover.Root>
           <Popover.Trigger class={buttonVariants({ variant: "ghost" })}>
             <Menu />
           </Popover.Trigger>
-          <Popover.Content class="flex flex-col items-center justify-center w-auto">
+          <Popover.Content class="flex w-auto flex-col items-center justify-center">
             {@render navbar_main("vertical")}
           </Popover.Content>
         </Popover.Root>
       {/if}
       <!-- User Avatar or Login Button -->
       <DropdownMenu.Root>
-        <DropdownMenu.Trigger class="flex not-md:flex-wrap flex-row items-center gap-1 p-2 rounded-full hover:bg-accent transition-colors duration-300">
+        <DropdownMenu.Trigger class="flex flex-row items-center gap-1 rounded-full p-2 transition-colors duration-300 not-md:flex-wrap hover:bg-accent">
           {#if isLoggedIn}
             {#if user && user.id == 9}
               <Badge variant="outline" class="border-orange-600 text-orange-200">Test User</Badge>
             {/if}
             <Avatar.Root>
               {#if hasUnreadAlerts}
-                <Avatar.Badge class="bg-red-400 top-0" />
+                <Avatar.Badge class="top-0 bg-red-400" />
               {/if}
               <Avatar.Image src={user?.avatarUrl} alt={user?.displayName} />
               <Avatar.Fallback>{user?.displayName}</Avatar.Fallback>
@@ -472,9 +485,10 @@
                 onValueChange={(val) => {
                   // @ts-expect-error: setLocale is a function that takes a string, but the type system doesn't know that
                   setLocale(val).then(() => {
-                    invalidateAll();
+                    refreshAll();
                   });
-                }}>
+                }}
+              >
                 <DropdownMenu.Label>{m[`layout.userMenu.language`]()}</DropdownMenu.Label>
                 {#each availableLocales as locale}
                   {#if locale.frontend}
@@ -490,9 +504,10 @@
             <button
               onclick={() => {
                 trpc.internal.auth.logout.mutate().then(() => {
-                  invalidateAll();
+                  refreshAll();
                 });
-              }}>
+              }}
+            >
               <DropdownMenu.Item>
                 <LogOutIcon class="text-red-400" />
                 {m[`layout.userMenu.logout`]()}
@@ -501,11 +516,11 @@
           {:else}
             <button
               onclick={async () => {
-                let url = await trpc.internal.auth.discord.login.init.query({
-                  redirect: `${env.PUBLIC_BASE_URL}${page.url.pathname}`,
-                });
+                let url = await trpc.internal.auth.discord.login.init.query({ redirect: `${PUBLIC_BASE_URL}${page.url.pathname}` });
+
                 window.location.href = url.url;
-              }}>
+              }}
+            >
               <DropdownMenu.Item>
                 <LogInIcon />
                 {m[`layout.userMenu.loginDiscord`]()}
@@ -513,11 +528,11 @@
             </button>
             <button
               onclick={async () => {
-                let url = await trpc.internal.auth.github.login.init.query({
-                  redirect: `${env.PUBLIC_BASE_URL}${page.url.pathname}`,
-                });
+                let url = await trpc.internal.auth.github.login.init.query({ redirect: `${PUBLIC_BASE_URL}${page.url.pathname}` });
+
                 window.location.href = url.url;
-              }}>
+              }}
+            >
               <DropdownMenu.Item>
                 <LogInIcon />
                 {m[`layout.userMenu.loginGitHub`]()}
@@ -525,13 +540,13 @@
             </button>
           {/if}
           <DropdownMenu.Separator />
-          <p class="text-xs text-muted-foreground text-center p-1"><a href="https://github.com/Saeraphinx/BadModelSaber" target="_blank">{m[`layout.userMenu.modelsaberOpenSource`]()}</a></p>
+          <p class="p-1 text-center text-xs text-muted-foreground"><a href="https://github.com/Saeraphinx/BadModelSaber" target="_blank">{m[`layout.userMenu.modelsaberOpenSource`]()}</a></p>
           {#if isLoggedIn}
-            <a class="text-xs text-muted-foreground text-center p-1" href="{env.PUBLIC_API_URL}/docs"> {m[`layout.userMenu.apiDocs`]()} </a>
+            <a class="p-1 text-center text-xs text-muted-foreground" href="{PUBLIC_API_URL}/docs">{m[`layout.userMenu.apiDocs`]()}</a>
           {/if}
           {#if user && checkRoles(user, [UserPermissions.Administrative_Tasks, UserPermissions.Secret_Features])}
             <DropdownMenu.Separator />
-            <span class="text-xs text-muted-foreground text-center p-1">
+            <span class="p-1 text-center text-xs text-muted-foreground">
               Administrative Information<br />
               Logged in as {user.displayName}<br />
               {user.id}
@@ -548,11 +563,11 @@
 
 <!-- #region Alert Sidebar -->
 <Sheet.Root bind:open={openAlerts}>
-  <Sheet.Content class="grid grid-rows-[auto_1fr_auto] h-full">
+  <Sheet.Content class="grid h-full grid-rows-[auto_1fr_auto]">
     <Sheet.Header>
       <Sheet.Title class="text-lg font-semibold">{m[`layout.userMenu.alerts`]()}</Sheet.Title>
-      <div class="flex flex-row justify-between items-center">
-        <Sheet.Description class="text-sm flex flex-row text-gray-500">
+      <div class="flex flex-row items-center justify-between">
+        <Sheet.Description class="flex flex-row text-sm text-gray-500">
           {#if !isLoadingAlerts}
             {#if showRead}
               {m[`layout.readAlerts`]({ count: allAlerts.length })}
@@ -580,9 +595,10 @@
             class="mb-2"
             deleteFromArray={() => {
               allAlerts = allAlerts.filter((a) => a.id !== alert.id && a.createdAt !== alert.createdAt);
-            }} />
+            }}
+          />
         {:else}
-          <div class="flex justify-center items-center gap-2">
+          <div class="flex items-center justify-center gap-2">
             <p class="text-gray-500">{m[`layout.alertSidebar.noAlertsAvailable`]()}</p>
           </div>
         {/each}
@@ -593,9 +609,10 @@
             class="mb-2"
             deleteFromArray={() => {
               allAlerts = allAlerts.filter((a) => a.id !== alert.id && a.createdAt !== alert.createdAt);
-            }} />
+            }}
+          />
         {:else}
-          <div class="flex justify-center items-center gap-2">
+          <div class="flex items-center justify-center gap-2">
             <p class="text-gray-500">{m[`layout.alertSidebar.noUnreadAlerts`]()}</p>
           </div>
         {/each}
@@ -619,6 +636,7 @@
     duration: 5000,
     classes: {
       toast: "",
-      title: "font-bold",
-    },
-  }} />
+      title: "font-bold"
+    }
+  }}
+/>

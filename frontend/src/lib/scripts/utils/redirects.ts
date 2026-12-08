@@ -1,7 +1,7 @@
 import { redirect } from "@sveltejs/kit";
 
 export function checkAssetRedirect(pageType: `Sabers` | `Notes` | `Platforms` | `Avatars`, searchQuery: URLSearchParams): never {
-  let id = searchQuery.get('id')
+  let id = searchQuery.get("id");
   if (id) {
     throw redirect(307, `/assets/${id}`);
   } else {

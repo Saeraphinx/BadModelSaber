@@ -1,8 +1,8 @@
 <script lang="ts">
-  import { Status } from "$lib/scripts/from_backend/DBExtras";
-  import { getStatusString } from "$lib/scripts/utils/stylizer";
-  import { Badge } from "$shadcn/components/ui/badge";
-  import * as ToolTip from "$shadcn/components/ui/tooltip";
+  import { Status } from "#lib/scripts/from_backend/DBExtras.ts";
+  import { getStatusString } from "#lib/scripts/utils/stylizer.ts";
+  import { Badge } from "#shadcn/components/ui/badge";
+  import * as ToolTip from "#shadcn/components/ui/tooltip";
   import type { HTMLAttributes } from "svelte/elements";
   import { cn } from "tailwind-variants";
   import { m } from "../../paraglide/messages";
@@ -14,7 +14,7 @@
     countdownDate = null,
     children = null,
     enableHover = true,
-    isMuted = false,
+    isMuted = false
   }: {
     status: Status;
     type: "mod" | "asset";
@@ -149,7 +149,7 @@
         {@render badge()}
       {/if}
     </ToolTip.Trigger>
-    <ToolTip.Content class="flex flex-col p-4 w-64">
+    <ToolTip.Content class="flex w-64 flex-col p-4">
       <p class="text-base font-semibold">{@html titleString}</p>
       <p class="text-xs text-gray-500">{@html descriptionString}</p>
     </ToolTip.Content>

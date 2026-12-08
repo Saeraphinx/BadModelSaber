@@ -1,11 +1,11 @@
 <script lang="ts">
-  import { m } from "$lib/paraglide/messages";
-  import type { ProjectApiV3, VersionApiV3 } from "$lib/scripts/from_backend/DBExtras";
-  import { getProjectThumbnailUrl, getVersionDownloadUrl } from "$lib/scripts/utils/api";
-  import Button from "$shadcn/components/ui/button/button.svelte";
+  import { m } from "#lib/paraglide/messages.js";
+  import type { ProjectApiV3, VersionApiV3 } from "#lib/scripts/from_backend/DBExtras.ts";
+  import { getProjectThumbnailUrl, getVersionDownloadUrl } from "#lib/scripts/utils/api.ts";
+  import Button from "#shadcn/components/ui/button/button.svelte";
   import type { HTMLAttributes } from "svelte/elements";
   import DownloadButton from "../generic/DownloadButton.svelte";
-  import { cn } from "$shadcn/utils";
+  import { cn } from "#shadcn/utils";
   import UserBadge from "../users/UserBadge.svelte";
   import StatusHoverCard from "../generic/StatusHoverCard.svelte";
   import { BadgeAlertIcon, Code2Icon, DownloadIcon, FileBracesCornerIcon, FolderKanbanIcon, InfoIcon } from "@lucide/svelte";
@@ -21,26 +21,26 @@
     showNonAuthorWarning = false,
     ...restProps
   }: {
-    project: ProjectApiV3,
-    version: VersionApiV3,
-    showFileDialog?: () => void
-    showCodeDialog?: () => void
-    showManifestDialog?: () => void
-    showApprovalDialog?: () => void
-    showNonAuthorWarning?: boolean
+    project: ProjectApiV3;
+    version: VersionApiV3;
+    showFileDialog?: () => void;
+    showCodeDialog?: () => void;
+    showManifestDialog?: () => void;
+    showApprovalDialog?: () => void;
+    showNonAuthorWarning?: boolean;
   } & HTMLAttributes<HTMLDivElement> = $props();
 </script>
 
-<div class={cn("flex flex-col w-84 min-h-36 gap-2 bg-card rounded-md p-4", className)} {...restProps}>
-  <div class="flex flex-row gap-2 items-center">
-    <div class="flex flex-col gap-1 items-center">
+<div class={cn("flex min-h-36 w-84 flex-col gap-2 rounded-md bg-card p-4", className)} {...restProps}>
+  <div class="flex flex-row items-center gap-2">
+    <div class="flex flex-col items-center gap-1">
       <img class="h-16 w-16 rounded-md" alt="icon for {project.name}" src={getProjectThumbnailUrl(project)} />
       <StatusHoverCard status={version?.status || project.status} type="mod" countdownDate={version?.nextStatusChangeTime} />
     </div>
     <div class="flex flex-col">
-      <span class="flex flex-row items-end gap-1 ">
-        <a href="/mods/{project.id}" class="flex flex-row flex-wrap items-end gap-1 max-w-56" title={project.name} aria-hidden="true">
-          <p class="text-lg/tight whitespace-nowrap overflow-hidden text-ellipsis">{project.name}</p>
+      <span class="flex flex-row items-end gap-1">
+        <a href="/mods/{project.id}" class="flex max-w-56 flex-row flex-wrap items-end gap-1" title={project.name} aria-hidden="true">
+          <p class="overflow-hidden text-lg/tight text-ellipsis whitespace-nowrap">{project.name}</p>
           {#if version}
             <p class="text-xs/normal text-muted-foreground">v{version.semver}</p>
           {/if}
@@ -51,19 +51,19 @@
           <a href="/users/{author.id}" class="text-xs text-gray-500 hover:underline">{author.displayName}</a>
           <!-- <UserBadge small={true} user={author} /> -->
         {/each}
-        <p class="text-xs text-muted-foreground"> | {project.category}</p>
+        <p class="text-xs text-muted-foreground">| {project.category}</p>
       </span>
-      {#if showNonAuthorWarning && project.authors.every(a => a.id !== version.uploaderId)}
+      {#if showNonAuthorWarning && project.authors.every((a) => a.id !== version.uploaderId)}
         <span class="flex flex-row items-center gap-1">
-          <p class="text-xs text-muted-foreground">[Non-Author] Uploaded by ID: </p>
+          <p class="text-xs text-muted-foreground">[Non-Author] Uploaded by ID:</p>
           <a href="/users/{version.uploaderId}" class="text-xs text-gray-500 hover:underline">{version.uploaderId}</a>
         </span>
       {/if}
-      <p class="text-sm line-clamp-3 mt-1">{project.summary}</p>
+      <p class="mt-1 line-clamp-3 text-sm">{project.summary}</p>
     </div>
   </div>
-  <div class="flex-1 flex flex-col justify-between">
-    <div class="flex flex-row justify-end items-end gap-2">
+  <div class="flex flex-1 flex-col justify-between">
+    <div class="flex flex-row items-end justify-end gap-2">
       {#if showFileDialog}
         <Button variant="secondary" size="icon" onclick={showFileDialog} class="" title="Show File Dialog"><FolderKanbanIcon /></Button>
       {/if}
