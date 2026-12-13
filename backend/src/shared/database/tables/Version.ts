@@ -727,11 +727,13 @@ export class Version extends Model<InferAttributes<Version>, InferCreationAttrib
         }
         let versions = this.supportedGameVersions.map((gv) => gv.toApiV3());
 
+        const semverFull = this.semver.build.length ? `${this.semver.version}+${this.semver.build.join('.')}` : this.semver.version;
+
         return {
             id: this.id,
             projectId: this.projectId,
             uploaderId: this.uploaderId,
-            semver: this.semver.raw,
+            semver: semverFull,
             platform: this.platform,
             supportedGameVersions: versions,
             status: this.status,
@@ -778,10 +780,12 @@ export class Version extends Model<InferAttributes<Version>, InferCreationAttrib
             translatedPlatform = `steam`;
         }
 
+        const semverFull = this.semver.build.length ? `${this.semver.version}+${this.semver.build.join('.')}` : this.semver.version;
+
         return {
             id: this.id,
             modId: this.projectId,
-            modVersion: this.semver.raw,
+            modVersion: semverFull,
             author: uploader.toApiV2(),
             platform: translatedPlatform,
             zipHash: this.zipHash,
@@ -847,10 +851,12 @@ export class Version extends Model<InferAttributes<Version>, InferCreationAttrib
 
         let dependencies = doResolution ? await Promise.all(dependencyPromises) as ModApiV1[] : await Promise.all(dependencyPromises) as string[];
 
+        const semverFull = this.semver.build.length ? `${this.semver.version}+${this.semver.build.join('.')}` : this.semver.version;
+
         return {
             _id: this.id.toString(),
             name: project.name.toString(),
-            version: this.semver.raw,
+            version: semverFull,
             gameVersion: gameVersion.version,
             authorId: this.uploaderId.toString(),
             updatedDate: this.updatedAt.toUTCString(),
