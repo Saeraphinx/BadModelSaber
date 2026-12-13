@@ -729,8 +729,6 @@ export class Version extends Model<InferAttributes<Version>, InferCreationAttrib
 
         const semverFull = this.semver.build.length ? `${this.semver.version}+${this.semver.build.join('.')}` : this.semver.version;
 
-        const semverFull = this.semver.build.length ? `${this.semver.version}+${this.semver.build.join('.')}` : this.semver.version;
-
         return {
             id: this.id,
             projectId: this.projectId,
