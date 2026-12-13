@@ -725,7 +725,7 @@ export class Version extends Model<InferAttributes<Version>, InferCreationAttrib
         if (!this.supportedGameVersions) {
             throw new Error(`Supported game versions not loaded for version id ${this.id}`);
         }
-        let versions = this.supportedGameVersions.map((gv) => gv.toApiV3());
+        let versions = this.supportedGameVersions.sort((a, b) => GameVersion.compare(b, a)).map((gv) => gv.toApiV3());
 
         const semverFull = this.semver.build.length ? `${this.semver.version}+${this.semver.build.join('.')}` : this.semver.version;
 
