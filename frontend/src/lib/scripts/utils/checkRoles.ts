@@ -6,6 +6,9 @@ type CheckRolesInput = { hasAllOf?: UserPermissions[]; hasOneOf?: UserPermission
 // #region Get frontend Allowed Statuses
 export function getAllowedVersionStatuses(userPermObj: UserPermObj | undefined, allowedToBypass = false, gameName?: string | null): Status[] {
   let statusLookup = [Status.Verified];
+  if (allowedToBypass) {
+    statusLookup.push(Status.Unverified, Status.Queue, Status.Testing, Status.NonDefault_Testing, Status.Removed, Status.Private);
+  }
   if (userPermObj) {
     statusLookup.push(Status.Unverified);
   }
@@ -20,6 +23,9 @@ export function getAllowedVersionStatuses(userPermObj: UserPermObj | undefined, 
 
 export function getAllowedAssetStatuses(userPermObj: UserPermObj | undefined, allowedToBypass = false, gameName?: string | null): Status[] {
   let statusLookup = [Status.Verified];
+  if (allowedToBypass) {
+    statusLookup.push(Status.Unverified, Status.Queue, Status.Removed, Status.Private);
+  }
   if (userPermObj) {
     statusLookup.push(Status.Unverified);
   }

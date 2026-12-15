@@ -7,15 +7,15 @@
   import { availableLocales, Status, type UserApiV3, UserPermissions } from "#lib/scripts/from_backend/DBExtras.js";
   import { checkRoles, getAllowedVersionStatuses, checkAllowApproval, checkAllowStatusHistory, checkAllowEdit, checkAllowTranslate, checkAllowUploadVersion } from "#lib/scripts/utils/checkRoles.ts";
   import { getRelativeTimeString, getStatusString } from "#lib/scripts/utils/stylizer.js";
-  import { Separator } from "#shadcn/components/ui/separator";
+  import { Separator } from "#shadcn/components/ui/separator/index.js";
   import * as Tooltip from "#shadcn/components/ui/tooltip/index.js";
   import Input from "#shadcn/components/ui/input/input.svelte";
   import { Button } from "#shadcn/components/ui/button/index.js";
-  import { Label } from "#shadcn/components/ui/label";
+  import { Label } from "#shadcn/components/ui/label/index.js";
   import * as Tabs from "#shadcn/components/ui/tabs/index.js";
   import Textarea from "#shadcn/components/ui/textarea/textarea.svelte";
-  import * as Select from "#shadcn/components/ui/select";
-  import * as HoverCard from "#shadcn/components/ui/hover-card";
+  import * as Select from "#shadcn/components/ui/select/index.js";
+  import * as HoverCard from "#shadcn/components/ui/hover-card/index.js";
   import { SquarePenIcon, LanguagesIcon, PlusIcon, UploadIcon, BadgeInfoIcon, InfoIcon } from "@lucide/svelte";
   import UserBadge from "#lib/components/users/UserBadge.svelte";
   import UserSelectionDialog from "#lib/components/dialogs/UserSelectionDialog.svelte";
@@ -61,9 +61,16 @@
     return project.authors.some((a) => a.id === user.id);
   });
 
-  let allowedStatuses = $derived.by(() => {
-    return getAllowedVersionStatuses(user, isAuthor, project.gameName);
+  let isContributor = $derived.by(() => {
+    if (!user) return false;
+    return project.collaboratorIds.some((c) => c === user.id);
   });
+
+  let allowedStatuses = $derived.by(() => {
+    //console.log("isAuthor:", isAuthor, "isContributor:", isContributor);
+    return getAllowedVersionStatuses(user, isAuthor || isContributor, project.gameName);
+  });
+
   // svelte-ignore state_referenced_locally
   let enabledStatuses: Status[] = $state(Array.from(new Set(versions.map((v) => v.status).filter((s) => allowedStatuses.includes(s)))));
   // #endregion
