@@ -115,7 +115,7 @@
   <div class="flex w-full flex-col gap-4 md:flex-row">
     <UserCard user={pdUser} class="md:min-w-92" />
     <div class="flex w-full flex-row rounded-lg bg-card p-4 not-md:flex-col not-md:items-center">
-      <Markdown bind:markdown={bio} class="w-full text-base prose-hr:m-2 prose-hr:pb-2" />
+      <Markdown bind:markdown={bio} class="w-full text-base" />
       <!-- User platforms and edit button section -->
       {#if showSomeLinkedButtons || showEditButton || showBanButton}
         <Separator orientation="vertical" class="mx-4 not-md:my-4" />

@@ -7,7 +7,10 @@
   import Alert from "marked-alert";
   import "highlight.js/styles/github-dark.min.css";
   import { markedHighlight } from "marked-highlight";
-  import { cn } from "#shadcn/utils";
+  import { cn } from "#shadcn/utils.ts";
+  import "github-markdown-css/github-markdown-dark.css";
+  import "highlight.js/styles/github-dark.min.css";
+  import { gfmHeadingId } from "marked-gfm-heading-id";
 
   const {
     markdown = $bindable(""),
@@ -47,6 +50,7 @@
         }
       ]
     }),
+    gfmHeadingId(),
     markedHighlight({
       langPrefix: "font-mono hljs language-",
       highlight(code, lang) {
@@ -64,12 +68,14 @@
           node.removeAttribute("href");
           return;
         }
-        // If it doesn't start with https://, remove it
-        if (!/^https:\/\//i.test(href)) {
+        // If it doesn't start with https:// or "#", remove it
+        if (!/^https:\/\//i.test(href) && !/^#/.test(href)) {
           node.removeAttribute("href");
         }
-        node.setAttribute("rel", "noopener noreferrer");
-        node.setAttribute("target", "_blank");
+        if (!/^#/.test(href)) {
+          node.setAttribute("rel", "noopener noreferrer");
+          node.setAttribute("target", "_blank");
+        }
       }
 
       // Check <img> tags for relative src
@@ -101,8 +107,10 @@
 <!-- https://github.com/tailwindlabs/tailwindcss-typography -->
 <div
   class={cn(
-    `wrap-break-words max-w-full min-w-0`,
-    `prose prose-neutral prose-invert`,
+    `wrap-break-words max-w-full min-w-0 markdown-body`,
+/*     `prose prose-neutral prose-invert`,
+    `prose-p:flex prose-p:items-center prose-p:gap-2`,
+    `prose-img:my-1`,
     `prose-h1:mb-2 prose-h1:border-b-2 prose-h1:pb-1 `,
     `prose-h2:mb-2 prose-h2:border-b-2 prose-h2:pb-1`,
     `prose-code:mx-1.5 prose-code:before:content-[""]! prose-code:after:content-[""]!`,
@@ -112,8 +120,8 @@
     `[&_.markdown-alert-tip]:border-green-500/50 [&_.markdown-alert-tip]:bg-green-800/50 [&_.markdown-alert-tip]:text-green-100`,
     `[&_.markdown-alert-important]:border-purple-500/50 [&_.markdown-alert-important]:bg-purple-800/50 [&_.markdown-alert-important]:text-purple-100`,
     `[&_.markdown-alert-warning]:border-yellow-500 [&_.markdown-alert-warning]:bg-orange-800 [&_.markdown-alert-warning]:text-yellow-100`,
-    `[&_.markdown-alert-caution]:border-red-500 [&_.markdown-alert-caution]:bg-red-800 [&_.markdown-alert-caution]:text-red-100`,
-    enableCodeBg ? `` : `prose-pre:w-full! prose-pre:overflow-x-visible! prose-pre:bg-black/0! [&_.hljs]:overflow-x-visible! [&_.hljs]:bg-transparent! [&_.hljs]:p-0!`,
+    `[&_.markdown-alert-caution]:border-red-500 [&_.markdown-alert-caution]:bg-red-800 [&_.markdown-alert-caution]:text-red-100`, */
+    enableCodeBg ? `` : `[&>pre]:w-full! [&>pre]:overflow-x-visible! [&>pre]:bg-black/0! [&_.hljs]:overflow-x-visible! [&_.hljs]:bg-transparent! [&_.hljs]:p-0!`,
     className
   )}
   {...restProps}

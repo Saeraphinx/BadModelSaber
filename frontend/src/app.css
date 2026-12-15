@@ -1,6 +1,6 @@
 @import "tailwindcss";
 @import "tw-animate-css";
-@plugin "@tailwindcss/typography";
+@plugin 'tailwindcss-github-markdown';
 
 /*@custom-variant dark (&:is(.dark *));*/
 
@@ -96,30 +96,28 @@
   }
 
   .bg-pride {
-    background: linear-gradient(
-      to right,
-      rgb(237, 34, 36),
-      rgb(243, 91, 34),
-      rgb(249, 150, 33),
-      rgb(245, 193, 30),
-      rgb(241, 235, 27) 27%,
-      rgb(241, 235, 27),
-      rgb(241, 235, 27) 33%,
-      rgb(99, 199, 32),
-      rgb(12, 155, 73),
-      rgb(33, 135, 141),
-      rgb(57, 84, 165),
-      rgb(97, 55, 155),
-      rgb(147, 40, 142)
-    );
+    background: linear-gradient(to right,
+        rgb(237, 34, 36),
+        rgb(243, 91, 34),
+        rgb(249, 150, 33),
+        rgb(245, 193, 30),
+        rgb(241, 235, 27) 27%,
+        rgb(241, 235, 27),
+        rgb(241, 235, 27) 33%,
+        rgb(99, 199, 32),
+        rgb(12, 155, 73),
+        rgb(33, 135, 141),
+        rgb(57, 84, 165),
+        rgb(97, 55, 155),
+        rgb(147, 40, 142));
   }
 
-  html.unrendered > body > div:not(.unrendered) > * {
+  html.unrendered>body>div:not(.unrendered)>* {
     opacity: 0;
     visibility: hidden;
   }
 
-  html.unrendered > body > div.unrendered {
+  html.unrendered>body>div.unrendered {
     @apply absolute flex flex-col items-center justify-center gap-4;
     color: oklch(0.708 0 0);
     font-size: 1.25rem;
@@ -129,11 +127,24 @@
     transform: translate(-50%, -50%);
   }
 
-  html > body > div.unrendered {
+  html>body>div.unrendered {
     display: none;
   }
 
-  html.unrendered > body {
+  html.unrendered>body {
     background-color: oklch(0.185 0 0);
+  }
+
+  .markdown-body ul {
+    list-style-type: disc;
+  }
+
+  .markdown-body ol {
+    list-style-type: decimal;
+  }
+
+  /* Optional: make the markdown container transparent so your Tailwind dark background shows through */
+  .markdown-body {
+    background-color: transparent !important;
   }
 }
