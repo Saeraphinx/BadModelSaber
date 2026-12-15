@@ -188,7 +188,7 @@
           <div class="flex flex-row flex-wrap gap-1">
             {#if version.dependencies.length > 0}
               {#await getDependencyProjects()}
-                <div class="flex flex-row items-center justify-center gap-2 p-2">
+                <div class="flex flex-row items-center justify-center gap-2 p-2 w-full">
                   <Spinner class="h-6 w-6" />
                   <p class="ml-2 text-sm text-gray-500">{m[`common.dataTable.loadingDependencies`]()}</p>
                 </div>
@@ -202,7 +202,9 @@
                 {/each}
               {/await}
             {:else}
-              <p class="text-sm text-gray-500">{m[`common.dataTable.noDependencies`]()}</p>
+              <div class="flex flex-row items-center justify-center w-full">
+                <p class="text-sm text-gray-500">{m[`common.dataTable.noDependencies`]()}</p>
+              </div>  
             {/if}
           </div>
         </Accordion.Content>
@@ -241,7 +243,7 @@
           <Accordion.Content class="flex flex-col justify-center p-2">
             {#if showStatusHistory}
               <div class="flex flex-col gap-2">
-                {#each version.statusHistory as sh}
+                {#each version.statusHistory.sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime()) as sh}
                   <div class="flex flex-row items-center gap-2 rounded-md border-2 p-2">
                     <p><span>{getStatusString(sh.status as Status)}</span> - {sh.userId} - {new Date(sh.timestamp).toLocaleString()}<br />{m[`mods.statusHistoryReason`]({ reason: sh.reason })}</p>
                   </div>
