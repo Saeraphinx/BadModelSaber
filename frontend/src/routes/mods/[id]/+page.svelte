@@ -547,7 +547,9 @@
                 <p class="py-2 text-right text-base text-muted-foreground">{editedDescription.length} / 8192</p>
               </Tabs.Content>
               <Tabs.Content value="preview">
-                <Markdown class="mt-2 rounded-md bg-card p-4" bind:markdown={editedDescription} />
+                <div class="rounded-md bg-card p-4">
+                  <Markdown bind:markdown={editedDescription} />
+                </div>
               </Tabs.Content>
             </Tabs.Root>
           </div>
@@ -634,13 +636,17 @@
                 <p class="mt-2 text-right text-sm text-muted-foreground">{translationDescription.length} / 8192</p>
               </Tabs.Content>
               <Tabs.Content value="preview">
-                <Markdown class="mt-2 rounded-md bg-card p-4" bind:markdown={translationDescription} />
+                <div class="rounded-md bg-card p-4">
+                  <Markdown bind:markdown={translationDescription} />
+                </div>
               </Tabs.Content>
               <Tabs.Content value="viewOriginal">
                 <Textarea class="mt-2 h-64 w-full" readonly bind:value={project.description} />
               </Tabs.Content>
               <Tabs.Content value="viewOriginalPreview">
-                <Markdown class="mt-2 rounded-md bg-card p-4" markdown={project.description} />
+              <div class="rounded-md bg-card p-4">
+                <Markdown markdown={project.description} />
+              </div>
               </Tabs.Content>
             </Tabs.Root>
             <div class="flex flex-row justify-end gap-2">
@@ -673,10 +679,14 @@
             </Tabs.List>
           {/if}
           <Tabs.Content value="translation">
-            <Markdown class="rounded-md bg-card p-4" markdown={project.translation?.description || ""} />
+            <div class="rounded-md bg-card p-4">
+              <Markdown markdown={project.translation?.description || ""} />
+            </div>
           </Tabs.Content>
           <Tabs.Content value="original">
-            <Markdown class="rounded-md bg-card p-4" markdown={project.description} />
+            <div class="rounded-md bg-card p-4">
+              <Markdown markdown={project.description} />
+            </div>
           </Tabs.Content>
         </Tabs.Root>
       {/if}

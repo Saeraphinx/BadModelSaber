@@ -21,7 +21,7 @@
   import Textarea from "#shadcn/components/ui/textarea/textarea.svelte";
   import TagPickerDialog from "#lib/components/dialogs/TagPickerDialog.svelte";
   import { zAsset } from "#lib/scripts/from_backend/validators.js";
-  import { cn } from "#shadcn/utils";
+  import { cn } from "#shadcn/utils.ts";
   import LinkAssetDialog from "#lib/components/dialogs/LinkAssetDialog.svelte";
   import { refreshAll } from "$app/navigation";
   import AssetPreview from "#lib/components/assets/AssetPreview.svelte";
@@ -489,15 +489,11 @@
         {/if}
       </Tabs.Content>
       <Tabs.Content value="preview">
-        <Markdown markdown={editDescription || m[`common.noDescription`]()} class="text-lg text-wrap wrap-anywhere text-gray-500 dark:text-gray-400" />
+         <Markdown markdown={editDescription || m[`common.noDescription`]()} class="text-gray-400! text-wrap wrap-anywhere" />
       </Tabs.Content>
     </Tabs.Root>
   {:else}
-    {#if pageData.status === Status.Verified}
-      <Markdown markdown={pageData.description || m[`common.noDescription`]()} class="text-lg text-wrap wrap-anywhere text-gray-500 dark:text-gray-400" />
-    {:else}
-      <span class="text-lg text-wrap wrap-anywhere text-gray-500 dark:text-gray-400">{pageData.description || m[`common.noDescription`]()}</span>
-    {/if}
+    <Markdown markdown={pageData.description || m[`common.noDescription`]()} class="text-gray-400! text-wrap wrap-anywhere" />
   {/if}
 {/snippet}
 <!-- #endregion -->
@@ -522,7 +518,7 @@
         <Separator class="my-4 w-full" />
         {@render description()}
         <Separator class="my-4 w-full" />
-        <span class="text-lg font-semibold">{m[`assets.preview.header`]()}</span>
+        <span class="ml-2 text-lg font-semibold">{m[`assets.preview.header`]()}</span>
         <AssetPreview asset={pageData} />
         <Separator class="my-4 w-full" />
         {#key relatedAssets}

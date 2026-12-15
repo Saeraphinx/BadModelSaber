@@ -190,7 +190,7 @@ export class Version extends Model<InferAttributes<Version>, InferCreationAttrib
     }
 
     get decompiledPath(): NonAttribute<string> {
-        return path.join(this.versionFolderPath, `decompiled`, `${this.baseFileName}.decompiled.cs`);
+        return path.join(this.versionFolderPath, `decompiled`, `${this.baseFileName}.dll.decompiled.cs`);
     }
 
     get zipFileName(): NonAttribute<string> {
@@ -600,8 +600,7 @@ export class Version extends Model<InferAttributes<Version>, InferCreationAttrib
     }
 
     public async doesDecompiledVersionExist(): Promise<boolean> {
-        let decompiledPath = path.join(await this.versionFolderPath, `decompiled`);
-        return fs.existsSync(decompiledPath);
+        return fs.existsSync(this.decompiledPath);
     }
 
     public async dotnetDecompile() {
@@ -624,6 +623,24 @@ export class Version extends Model<InferAttributes<Version>, InferCreationAttrib
         Logger.info(`Decompilation completed for version id ${this.id}. Decompiled files saved to ${path.join(this.versionFolderPath, `decompiled`)}. Total Time: ${(Date.now() - startTime) / 1000}s`);
 
         fs.unlinkSync(dllFilePath); // delete dll after decompilation
+
+        // check decompiled files exist
+        if (!await this.doesDecompiledVersionExist()) {
+            // if not, check if file was named something unexpected
+            let files = fs.readdirSync(path.join(this.versionFolderPath, `decompiled`))
+            if (files.length === 0) {
+                throw new Error(`No decompiled files found for version id ${this.id}`);
+            }
+
+            if (files.length === 1 && files[0].endsWith(`.decompiled.cs`)) {
+                Logger.warn(`Decompiled file found with unexpected name: ${files[0]}. Renaming file...`);
+                fs.renameSync(path.join(this.versionFolderPath, `decompiled`, files[0]), this.decompiledPath);
+            }
+
+            if (files.length > 1) {
+                throw new Error(`Multiple decompiled files found for version id ${this.id}`);
+            }
+        }
     }
 
     public async pullManifestOutOfZip(): Promise<boolean> {
