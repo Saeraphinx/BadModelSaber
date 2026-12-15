@@ -278,7 +278,8 @@
     "deprecatedVersionWarning": "Your selected game version is no longer supported.",
     "deprecatedVersionWarningDescription": "This version is no longer community supported and may not receive mod updates. Please consider updating your game to a more recent or supported version.",
     "encoreRepoAvailable": "Encore Unofficial Repository is available!",
-    "encoreRepoAvailableDescription": "This project has an unofficial Encore Repository available for use. You can use this to receive updates from the author directly via the repository. Using this repository is not required. <b>Versions obtained through the repository have not been verified by the approval team. Use at your own risk!</b>",
+    "encoreRepoAvailableDescription": "This project has an unofficial Encore Repository available for use. You can use this to receive updates from the author directly via the repository. Using this repository is not required. Versions obtained through the repository have not been verified by the approval team. Use at your own risk!",
+    "gameVersionNotDeprecated": "This version is currently supported.",
     "createProject": {
       "title": "Create Project",
       "subtitle": "Please fill out the form below to create a new project.",
@@ -287,6 +288,7 @@
       "thumbnailRuleList2": "Should be at least 128x128 pixels.",
       "thumbnailRuleList3": "Must be in .png, .jpeg, .webp, or .gif.",
       "thumbnailRuleList4": "Should be tasteful and appropriate",
+      "thumbnailRuleList5": "Must not be AI-generated.",
       "thumbnailFooter": "Please ensure your icon follows the rules listed above.",
       "fetchReadme": "Fetch Readme from GitHub",
       "fetchReadmeError": "Could not fetch README from GitHub. Please make sure the repository has a README.md file in the root directory.",

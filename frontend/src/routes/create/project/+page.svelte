@@ -192,6 +192,7 @@
         <li>{m[`mods.createProject.thumbnailRuleList2`]()}</li>
         <li>{m[`mods.createProject.thumbnailRuleList3`]()}</li>
         <li>{m[`mods.createProject.thumbnailRuleList4`]()}</li>
+        <li>{m[`mods.createProject.thumbnailRuleList5`]()}</li>
       </ul>
     </div>
     <div class="mt-4 flex w-full max-w-md flex-col justify-center rounded-lg bg-card p-4 shadow-md">
