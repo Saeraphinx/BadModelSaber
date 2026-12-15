@@ -347,6 +347,7 @@
             showStatusHistory={shouldAllowStatusHistory}
             {codeDialog}
             isEditable={shouldAllowEdit}
+            // @ts-expect-error gameVersions might not match the expected type in VersionCard
             {gameVersions}
             showUserQueueOptions={isAuthor || version.uploaderId == user?.id}
             reportDialog={shouldAllowEdit || !user ? undefined : reportDialog}

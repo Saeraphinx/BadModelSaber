@@ -22,7 +22,7 @@ export const load: PageLoad = async ({ parent, params }) => {
   }
 
   let pnv = await trpc.v3.mods.getProjectAndVersions.query({ projectId, language: language }).catch(handleTrpcError());
-  let games = await trpc.v3.games.getGameVersions.query({ gameName: pnv.project.gameName }).catch(handleTrpcError());
+  let games = await trpc.v3.games.getGameVersions.query({ gameName: pnv.project.gameName, includeExtras: `true` }).catch(handleTrpcError());
 
   return {
     pageMetadata: {
