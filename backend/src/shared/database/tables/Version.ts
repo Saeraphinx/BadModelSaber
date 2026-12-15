@@ -376,7 +376,20 @@ export class Version extends Model<InferAttributes<Version>, InferCreationAttrib
             return false;
         }
 
-        return await prj.canEdit(user);
+        let canEditProject = await prj.canEdit(user);
+        if (!canEditProject) {
+            return false;
+        }
+
+        if (!user) {
+            return false;
+        }
+
+        if (this.status == Status.Verified) {
+            return user.checkRoles([UserPermissions.Mods_Approval], prj.gameName);
+        } else {
+            return canEditProject;
+        }
     }
     // #endregion
     // #region Alerts
