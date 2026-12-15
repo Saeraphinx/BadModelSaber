@@ -1,8 +1,8 @@
 <script lang="ts">
-  import { Status, type GameVersionApiV3, type VersionApiV3 } from "#lib/scripts/from_backend/DBExtras.ts";
+  import { Status, type GameVersionApiV3, type VersionApiV3, type GameVersionApiV3_full } from "#lib/scripts/from_backend/DBExtras.ts";
   import { getRelativeTimeString, getStatusString } from "#lib/scripts/utils/stylizer.ts";
-  import * as Accordion from "#shadcn/components/ui/accordion/index";
-  import { BadgeInfoIcon, DownloadIcon, FileCodeIcon, FolderIcon, InfoIcon, Link2Icon, LinkIcon, MegaphoneIcon, ServerCogIcon, SquarePenIcon, XIcon } from "@lucide/svelte";
+  import * as Accordion from "#shadcn/components/ui/accordion/index.js";
+  import { BadgeCheckIcon, BadgeInfoIcon, DownloadIcon, FileCodeIcon, FolderIcon, InfoIcon, Link2Icon, LinkIcon, MegaphoneIcon, ServerCogIcon, SquarePenIcon, XIcon } from "@lucide/svelte";
   import ApprovalDialog from "../dialogs/ApprovalDialog.svelte";
   import CodeDialog from "../dialogs/CodeDialog.svelte";
   import ReportDialog from "../dialogs/ReportDialog.svelte";
@@ -11,12 +11,14 @@
   import Spinner from "#shadcn/components/ui/spinner/spinner.svelte";
   import Button from "#shadcn/components/ui/button/button.svelte";
   import DownloadButton from "../generic/DownloadButton.svelte";
-  import * as Select from "#shadcn/components/ui/select";
+  import * as Select from "#shadcn/components/ui/select/index.js";
   import { toast } from "svelte-sonner";
   import { gvCompareDecending } from "../../scripts/from_backend/sortGV";
   import { onMount, tick } from "svelte";
   import { Separator } from "../../shadcn/components/ui/separator";
   import { m } from "../../paraglide/messages";
+  import Badge from "../../shadcn/components/ui/badge/badge.svelte";
+  import * as HoverCard from "../../shadcn/components/ui/hover-card";
 
   const {
     version,
@@ -36,7 +38,7 @@
     codeDialog?: CodeDialog;
     reportDialog?: ReportDialog;
     isEditable?: boolean;
-    gameVersions?: GameVersionApiV3[];
+    gameVersions?: GameVersionApiV3_full[];
     id?: string;
   } = $props();
 
@@ -157,7 +159,19 @@
           {:else}
             <div class="flex flex-row flex-wrap gap-1">
               {#each version.supportedGameVersions.sort(gvCompareDecending) as gv}
-                <span class="rounded-md bg-accent p-0.5 px-1 text-sm">{gv.version}</span>
+                  {let gvFull = gameVersions.find(sgv => sgv.id === gv.id)}
+                  <span class="flex flex-row items-center gap-1 rounded-md bg-accent p-0.5 px-1 text-sm">{gv.version}
+                    {#if !gvFull?.isDeprecated}
+                      <HoverCard.Root>
+                        <HoverCard.Trigger>
+                          <BadgeCheckIcon class="h-3.5 w-3.5" />
+                        </HoverCard.Trigger>
+                        <HoverCard.Content>
+                          <p class="text-sm">{m[`mods.gameVersionNotDeprecated`]()}</p>
+                        </HoverCard.Content>
+                      </HoverCard.Root>
+                    {/if}
+                  </span>
               {/each}
             </div>
           {/if}
