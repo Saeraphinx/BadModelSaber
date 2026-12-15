@@ -30,7 +30,8 @@
     "Malformed zip file",
     "Missing or incorrect metadata",
     "Missing dependencies",
-    "Removed per submitter"
+    "Removed per submitter",
+    "Vibe-coded mods are not allowed. Please review BSMG's AI policy listed in the mod approval guidelines."
   ];
 
   let name = $state<string>("");
