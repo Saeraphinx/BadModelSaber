@@ -15,7 +15,7 @@ RUN yarn install --immutable
 
 FROM deps AS builder
 # copy the code & build
-COPY tsconfig.json vite.config.ts svelte.config.js ./
+COPY tsconfig.json vite.config.ts ./
 COPY ./messages ./messages
 COPY ./project.inlang ./project.inlang
 COPY ./static ./static
