@@ -49,6 +49,8 @@
   let editBio = $state(``);
   let editHideDiscordId = $state(false);
   let editHideGithubId = $state(false);
+  let editAllowDiscordSignin = $state(false);
+  let editAllowGithubSignin = $state(false);
   let editUserPlatforms: UserApiV3["userPlatforms"] = $state([]);
   let allowEditing = $derived.by(() => {
     if (!user) return false;
@@ -69,6 +71,8 @@
       bio: string;
       hideDiscordId?: boolean;
       hideGithubId?: boolean;
+      allowDiscordSignin?: boolean;
+      allowGithubSignin?: boolean;
       userPlatforms: { platform: PlatformType; username: string }[];
     } = {
       id: pdUser.id,
@@ -80,6 +84,8 @@
     if (allowEditingConfidentials) {
       editData.hideDiscordId = editHideDiscordId;
       editData.hideGithubId = editHideGithubId;
+      editData.allowDiscordSignin = editAllowDiscordSignin;
+      editData.allowGithubSignin = editAllowGithubSignin;
     }
 
     trpc.internal.updateThings.user.updateUser
@@ -100,6 +106,8 @@
     editHideDiscordId = user?.hideDiscordId || false;
     editHideGithubId = user?.hideGithubId || false;
     editUserPlatforms = pdUser?.userPlatforms || [];
+    editAllowDiscordSignin = user?.allowDiscordSignin || false;
+    editAllowGithubSignin = user?.allowGithubSignin || false;
   });
   // #endregion
 
@@ -310,6 +318,16 @@
             <div class="flex flex-row items-center justify-center gap-2">
               <Checkbox bind:checked={editHideGithubId} />
               <Label for="hideGithubId">{m[`users.hideGithubId`]()}</Label>
+            </div>
+          </div>
+          <div class="flex flex-row items-center justify-center gap-4">
+            <div class="flex flex-row items-center justify-center gap-2">
+              <Checkbox bind:checked={editAllowDiscordSignin} />
+              <Label for="allowDiscordSignin">{m[`users.allowDiscordSignin`]()}</Label>
+            </div>
+            <div class="flex flex-row items-center justify-center gap-2">
+              <Checkbox bind:checked={editAllowGithubSignin} />
+              <Label for="allowGithubSignin">{m[`users.allowGithubSignin`]()}</Label>
             </div>
           </div>
         {/if}

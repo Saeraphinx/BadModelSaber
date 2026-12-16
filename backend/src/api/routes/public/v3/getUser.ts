@@ -26,6 +26,8 @@ export const userRouterV3 = router({
                 discordId: z.string().nullable(),
                 hideGithubId: z.boolean(),
                 hideDiscordId: z.boolean(),
+                allowDiscordSignin: z.boolean(),
+                allowGithubSignin: z.boolean(),
             })
         ))
         .query(({ctx}) => {
@@ -35,6 +37,8 @@ export const userRouterV3 = router({
             discordId: ctx.user.discordId,
             hideGithubId: ctx.user.hideGithubId,
             hideDiscordId: ctx.user.hideDiscordId,
+            allowDiscordSignin: ctx.user.allowDiscordSignin,
+            allowGithubSignin: ctx.user.allowGithubSignin,
         };
     }),
     getUserById: anyProcedure().input(z.object({

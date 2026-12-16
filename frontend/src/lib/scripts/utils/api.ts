@@ -181,8 +181,7 @@ export function handleTrpcError(shouldSvelteThrow = true, shouldLog = `minimal`)
         parsedError.formattedMessage = m[`toasts.error.network`]();
         parsedError.httpCode = 503;
       }
-      throw error(parsedError.httpCode, {
-        message: parsedError.formattedMessage,
+      throw error(parsedError.httpCode, parsedError.formattedMessage, {
         additionalInfo: parsedError.zodError ? z.prettifyError(parsedError.zodError) : undefined,
         title: isZodError ? m[`toasts.error.validation.title`]() : undefined,
         subtitle: parsedError.formattedMessage,

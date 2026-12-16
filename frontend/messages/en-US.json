@@ -409,6 +409,8 @@
     "linkToDiscord": "Link to Discord",
     "hideGithubId": "Hide GitHub Publicly",
     "hideDiscordId": "Hide Discord Publicly",
+    "allowDiscordSignin": "Allow login with Discord",
+    "allowGithubSignin": "Allow login with GitHub",
     "username": "Username",
     "displayName": "Display Name",
     "bio": "Bio",

@@ -92,6 +92,18 @@ function sendSuccessfulHtmlString(ctx: Context, redirect?: string) {
     ctx.res.send(`<head><meta http-equiv="refresh" content="0; url=${redirect}" /></head><body style="background-color: black;"><a style="color:white;" href="${redirect}">Click here if you are not redirected...</a></body>`);
 }
 
+function sendErrorHtmlString(ctx: Context, message: string, redirect?: string) {
+    if (!redirect) redirect = EnvConfig.server.frontendUrl;
+    if (!(redirect?.startsWith('http:') || redirect?.startsWith('https:'))) redirect = EnvConfig.server.frontendUrl;
+    redirect.replaceAll(`&`, `&amp;`).replaceAll(`<`, `&lt;`).replaceAll(`>`, `&gt;`).replaceAll(`"`, `&quot;`).replaceAll(`'`, `&#39;`); // just in case
+
+    ctx.res.setHeader('Content-Security-Policy', `default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`);
+    ctx.res.setHeader('X-Content-Type-Options', 'nosniff');
+    ctx.res.setHeader('Referrer-Policy', 'no-referrer');
+    // try and make this look pretty
+    ctx.res.send(`<head><meta http-equiv="refresh" content="10; url=${redirect}" /></head><body style="background-color: black; margin: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; height: 100vh; font-family: sans-serif;"><p style="color:#D0342C; font-size: 2rem;">${message}</p><a style="color:white;" href="${redirect}">Click here if you are not redirected within 10 seconds...</a></body>`);
+}
+
 
 export const auth2Router = router({
     logout: loggedInProcedure()
@@ -221,7 +233,7 @@ export const auth2Router = router({
 
                 const stageUser = stage.user;
                 const state = ctx.req.session.oauth?.state;
-                const redirect = ctx.req.session.oauth?.redirect;
+                const redirect = ctx.req.session.oauth?.redirect ?? EnvConfig.server.frontendUrl;
                 if (!state) return;
                 if (!safeEqual(state, stage.state)) return;
                 if (input.type !== stage.action) return;
@@ -267,7 +279,11 @@ export const auth2Router = router({
                         return user;
                     })
 
-                    const redirect = ctx.req.session.oauth?.redirect ?? EnvConfig.server.frontendUrl;
+                    if (!dbUser.allowDiscordSignin) {
+                        sendErrorHtmlString(ctx, `Discord sign-in is disabled for this account.`, redirect);
+                        return;
+                    }
+
                     await regenerateSession(ctx);
                     ctx.req.session.userId = dbUser.id;
                     await saveSession(ctx);
@@ -469,6 +485,11 @@ export const auth2Router = router({
                         }
                         return user;
                     })
+
+                    if (!dbUser.allowGithubSignin) {
+                        sendErrorHtmlString(ctx, `GitHub sign-in is disabled for this account.`, redirect);
+                        return;
+                    }
 
                     await regenerateSession(ctx);
                     ctx.req.session.userId = dbUser.id;

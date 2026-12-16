@@ -114,6 +114,16 @@ export class User extends Model<InferAttributes<User>, InferCreationAttributes<U
     @Column(DataType.BOOLEAN)
     declare hideDiscordId: CreationOptional<boolean>;
 
+    @AllowNull(false)
+    @Default(true)
+    @Column(DataType.BOOLEAN)
+    declare allowDiscordSignin: CreationOptional<boolean>;
+
+    @AllowNull(false)
+    @Default(true)
+    @Column(DataType.BOOLEAN)
+    declare allowGithubSignin: CreationOptional<boolean>;
+
     @BelongsToMany(() => Project, () => ProjectAuthor)
     declare authoredProjects: NonAttribute<Project[]>;
 
@@ -147,6 +157,8 @@ export class User extends Model<InferAttributes<User>, InferCreationAttributes<U
         shouldDmAlerts: z.boolean(),
         hideGithubId: z.boolean(),
         hideDiscordId: z.boolean(),
+        allowDiscordSignin: z.boolean(),
+        allowGithubSignin: z.boolean(),
         createdAt: z.date(),
         updatedAt: z.date(),
         deletedAt: z.date().nullable()
@@ -165,6 +177,8 @@ export class User extends Model<InferAttributes<User>, InferCreationAttributes<U
         shouldDmAlerts: User.validator.shape.shouldDmAlerts.nullish(),
         hideGithubId: User.validator.shape.hideGithubId.nullish(),
         hideDiscordId: User.validator.shape.hideDiscordId.nullish(),
+        allowDiscordSignin: User.validator.shape.allowDiscordSignin.nullish(),
+        allowGithubSignin: User.validator.shape.allowGithubSignin.nullish(),
         createdAt: User.validator.shape.createdAt.nullish(),
         updatedAt: User.validator.shape.updatedAt.nullish(),
         deletedAt: User.validator.shape.deletedAt.nullish(),
