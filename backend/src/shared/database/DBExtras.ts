@@ -551,6 +551,11 @@ export const GameVersionApiV3_fullSchema = GameVersionApiV3Schema.extend({
   isDefault: z.boolean(),
   isDeprecated: z.boolean(),
   groupName: z.string().nullable(),
+  steamManifestId: z.string().nullable(),
+  oculusBinaryId: z.string().nullable(),
+  promoArtUrl: z.string().nullable(),
+  announcementUrl: z.string().nullable(),
+  releaseDate: z.date().nullable(),
   createdAt: z.date(),
   updatedAt: z.date()
 });

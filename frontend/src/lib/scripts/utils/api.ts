@@ -56,6 +56,7 @@ import { m, type LocalizedString } from "../../paraglide/messages";
 import { refreshAll } from "$app/navigation";
 
 export const trpc = createTRPC();
+export type TRPCType = typeof trpc;
 
 export function createTRPC(svelteFetch: typeof fetch = fetch) {
   //let svelteFetch = svelteFetcht;

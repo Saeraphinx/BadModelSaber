@@ -234,6 +234,12 @@ export const AdminRouter = router({
         }),
         createGameVersion: gameProcedure([UserPermissions.Game_EditVersions]).input(z.object({
             version: z.string(),
+            groupName: z.string().nullable().optional(),
+            steamManifestId: z.string().nullable().optional(),
+            oculusBinaryId: z.string().nullable().optional(),
+            promoArtUrl: z.string().nullable().optional(),
+            announcementUrl: z.string().nullable().optional(),
+            releaseDate: z.date().nullable().optional(),
         })).mutation(async ({ ctx, input }) => {
             let existingVersion = await GameVersion.findOne({
                 where: {
@@ -248,6 +254,12 @@ export const AdminRouter = router({
                 gameName: ctx.game.name,
                 version: input.version,
                 isDefault: false,
+                groupName: input.groupName || null,
+                steamManifestId: input.steamManifestId || null,
+                oculusBinaryId: input.oculusBinaryId || null,
+                promoArtUrl: input.promoArtUrl || null,
+                announcementUrl: input.announcementUrl || null,
+                releaseDate: input.releaseDate || null,
             }).catch(handleCatch(`creating game version`));
             Logger.log(`New version ${newVersion.version} created for game ${ctx.game.name} by admin user ${ctx.userId}`);
             return newVersion.toApiV3_full();
@@ -276,12 +288,28 @@ export const AdminRouter = router({
             Logger.log(`Set version ${version.version} deprecated status to ${input.isDeprecated} for game ${ctx.game.name} by admin user ${ctx.userId}`);
             return version.toApiV3_full();
         }),
-        setGroupName: loggedInGameVersionProcedure([UserPermissions.Game_EditVersions]).input(z.object({
-            groupName: z.string().max(100).nullable(),
+        editGameVersion: gameProcedure([UserPermissions.Game_EditVersions]).input(z.object({
+            versionId: z.number(),
+            groupName: z.string().max(100).nullable().optional(),
+            steamManifestId: z.string().nullable().optional(),
+            oculusBinaryId: z.string().nullable().optional(),
+            promoArtUrl: z.string().nullable().optional(),
+            announcementUrl: z.string().nullable().optional(),
+            releaseDate: z.date().nullable().optional(),
         })).mutation(async ({ ctx, input }) => {
-            await ctx.gameVersion.setGroupName(input.groupName).catch(handleCatch(`setting group name`));
-            Logger.log(`Set group name for version ${ctx.gameVersion.version} to ${input.groupName} for game ${ctx.gameVersion.gameName} by admin user ${ctx.userId}`);
-            return ctx.gameVersion.toApiV3_full();
+            let version = await GameVersion.findByPk(input.versionId);
+            if (!version || version.gameName !== ctx.game.name) {
+                throw new TRPCError({ code: "NOT_FOUND", message: `Version with id ${input.versionId} not found for game ${ctx.game.name}.` });
+            }
+            version.groupName = input.groupName ?? version.groupName;
+            version.steamManifestId = input.steamManifestId ?? version.steamManifestId;
+            version.oculusBinaryId = input.oculusBinaryId ?? version.oculusBinaryId;
+            version.promoArtUrl = input.promoArtUrl ?? version.promoArtUrl;
+            version.announcementUrl = input.announcementUrl ?? version.announcementUrl;
+            version.releaseDate = input.releaseDate ?? version.releaseDate;
+            await version.save().catch(handleCatch(`editing game version details`));
+            Logger.log(`Edited details for version ${version.version} for game ${ctx.game.name} by admin user ${ctx.userId}`);
+            return version.toApiV3_full();
         }),
     },
     project: {

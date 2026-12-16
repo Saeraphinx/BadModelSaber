@@ -45,6 +45,39 @@ export class GameVersion extends Model<InferAttributes<GameVersion>, InferCreati
     @Column(DataType.STRING)
     declare groupName: CreationOptional<string | null>;
 
+    /**
+     * Steam manifest ID for this game version.
+     * Can be found on https://steamdb.info/depot/620981/manifests/
+     */
+    @AllowNull(true)
+    @Default(null)
+    @Column(DataType.STRING)
+    declare steamManifestId: CreationOptional<string | null>;
+
+    /**
+     * Oculus binary ID for this game version.
+     * Can be found on https://oculusdb.rui2015.me/id/1304877726278670
+     */
+    @AllowNull(true)
+    @Default(null)
+    @Column(DataType.STRING)
+    declare oculusBinaryId: CreationOptional<string | null>;
+
+    @AllowNull(true)
+    @Default(null)
+    @Column(DataType.STRING)
+    declare promoArtUrl: CreationOptional<string | null>;
+
+    @AllowNull(true)
+    @Default(null)
+    @Column(DataType.STRING)
+    declare announcementUrl: CreationOptional<string | null>;
+
+    @AllowNull(true)
+    @Default(null)
+    @Column(DataType.DATE)
+    declare releaseDate: CreationOptional<Date | null>;
+
     @BelongsToMany(() => Version, () => VersionGameVersion)
     declare versions: NonAttribute<Version[]>;
 
@@ -118,6 +151,11 @@ export class GameVersion extends Model<InferAttributes<GameVersion>, InferCreati
             isDefault: this.isDefault,
             isDeprecated: this.isDeprecated,
             groupName: this.groupName || null,
+            steamManifestId: this.steamManifestId || null,
+            oculusBinaryId: this.oculusBinaryId || null,
+            promoArtUrl: this.promoArtUrl || null,
+            announcementUrl: this.announcementUrl || null,
+            releaseDate: this.releaseDate || null,
             createdAt: this.createdAt,
             updatedAt: this.updatedAt,
         };

@@ -1,13 +1,12 @@
 <script lang="ts">
   import { AlertType, UserPermissions, WebhookLogType, type GameVersionApiV3_full, type UserApiV3 } from "#lib/scripts/from_backend/DBExtras.js";
   import * as Tabs from "#shadcn/components/ui/tabs/index.js";
-  import * as Select from "#shadcn/components/ui/select";
-  import * as Accordion from "#shadcn/components/ui/accordion/index.js";
+  import * as Select from "#shadcn/components/ui/select/index.js";
   import Label from "#shadcn/components/ui/label/label.svelte";
   import Input from "#shadcn/components/ui/input/input.svelte";
-  import { Textarea } from "#shadcn/components/ui/textarea";
-  import { Button } from "#shadcn/components/ui/button";
-  import { Checkbox } from "#shadcn/components/ui/checkbox";
+  import { Textarea } from "#shadcn/components/ui/textarea/index.js";
+  import { Button } from "#shadcn/components/ui/button/index.js";
+  import { Checkbox } from "#shadcn/components/ui/checkbox/index.js";
   import { toast } from "svelte-sonner";
   import { RefreshCwIcon, PlusIcon, PencilLine, TrashIcon } from "@lucide/svelte";
   import { Dialog, DialogContent, DialogHeader } from "#shadcn/components/ui/dialog/index.js";
@@ -23,6 +22,7 @@
   import { page } from "$app/state";
   import { SemVer } from "semver";
   import RolesEditorDialog from "../../lib/components/dialogs/RolesEditorDialog.svelte";
+  import EditGameVersionDialog from "#lib/components/admin/EditGameVersionDialog.svelte";
 
   const { data: _internal } = $props();
   // svelte-ignore state_referenced_locally
@@ -156,8 +156,7 @@
   let newGameName = $state("");
   let newGameDisplayName = $state("");
 
-  let createVersionDialogOpen = $state(false);
-  let createVersionVersion = $state("");
+  let editGameVersionDialog: EditGameVersionDialog;
 
   let createWebhookDialogOpen = $state(false);
   let newWebhookUrl = $state("");
@@ -168,14 +167,6 @@
   let editWebhookId = $state("");
   let editWebhookTypes: WebhookLogType[] = $state([]);
   let editWebhookIsAsset = $state(false);
-
-  let setGroupNameDialogOpen = $state(false);
-  let setGroupNameVersionId = $state(-1);
-  let setGroupNameValue = $state("");
-
-  let confirmBulkChangeDialogOpen = $state(false);
-  let confirmBulkChangeChanges = $state([]);
-  let confirmBulkChangeConfirmAction = $state(() => {});
 
   // #endregion
   // #region Bulk Mod Actions (depends on Game Management)
@@ -673,18 +664,31 @@
           </Tabs.Content>
           <Tabs.Content value="versions" class="flex flex-col items-center">
             <div class="mb-4 flex flex-row gap-2">
-              <Button variant="default" onclick={() => (createVersionDialogOpen = true)}><PlusIcon />Create New Version</Button>
+              <Button
+                variant="default"
+                onclick={() =>
+                  editGameVersionDialog.showDialog({
+                    game: selectedGame,
+                    gameVersions: gameVersions[selectedGame.name] ?? [],
+                    versionIdValue: null,
+                    onSubmit: () => fetchGames()
+                  })}><PlusIcon />Create New Version</Button
+              >
             </div>
             <table class="m-auto w-full table-auto">
               <thead>
                 <tr>
                   <th>Version ID</th>
                   <th>Version</th>
-                  <th>Default</th>
-                  <th>Deprecated</th>
+                  <th>Flags</th>
                   <th>Group</th>
-                  <th>Created At</th>
-                  <th>Updated At</th>
+                  <th>Steam Manifest ID</th>
+                  <th>Oculus Binary ID</th>
+                  <th>Promo Art URL</th>
+                  <th>Release URL</th>
+                  <th>Release Date</th>
+                  <th>Created & Updated At</th>
+                  <th></th>
                 </tr>
               </thead>
               <tbody>
@@ -709,10 +713,8 @@
                             });
                         }}
                       >
-                        {version.isDefault ? "Default" : "Set as Default"}
+                        {version.isDefault ? "Default" : "Not Default"}
                       </Button>
-                    </td>
-                    <td>
                       <Button
                         variant={!version.isDeprecated ? "default" : "outline"}
                         onclick={() => {
@@ -732,21 +734,43 @@
                       </Button>
                     </td>
                     <td>
-                      <div class="flex flex-row items-center justify-center">
-                        {version.groupName ?? "N/A"}<Button
-                          size="icon"
-                          class="ml-2"
-                          variant="outline"
-                          onclick={() => {
-                            setGroupNameVersionId = version.id;
-                            setGroupNameValue = version.groupName ?? "";
-                            setGroupNameDialogOpen = true;
-                          }}><PencilLine /></Button
-                        >
-                      </div>
+                      {version.groupName ?? ""}
                     </td>
-                    <td>{`${new Date(version.createdAt).toLocaleString()}`}</td>
-                    <td>{`${new Date(version.updatedAt).toLocaleString()}`}</td>
+                    <td>
+                      {version.steamManifestId ?? ""}
+                    </td>
+                    <td>
+                      {version.oculusBinaryId ?? ""}
+                    </td>
+                    <td>
+                      <a class="underline" href={version.promoArtUrl ?? ""} target="_blank">{version.promoArtUrl ? `Link` : ""}</a>
+                    </td>
+                    <td>
+                      <a class="underline" href={version.announcementUrl ?? ""} target="_blank">{version.announcementUrl ? `Link` : ""}</a>
+                    </td>
+                    <td>
+                      {version.releaseDate ? `${new Date(version.releaseDate).toLocaleDateString()}` : ""}
+                    </td>
+                    <td>
+                      {`${new Date(version.createdAt).toLocaleString()}`}<br />
+                      {`${new Date(version.updatedAt).toLocaleString()}`}
+                    </td>
+                    <td>
+                      <Button
+                        variant="outline"
+                        size="icon"
+                        onclick={() => {
+                          editGameVersionDialog.showDialog({
+                            game: selectedGame,
+                            gameVersions: gameVersions[selectedGame.name] ?? [],
+                            versionIdValue: version.id,
+                            onSubmit: () => fetchGames()
+                          });
+                        }}
+                      >
+                        <PencilLine />
+                      </Button>
+                    </td>
                   </tr>
                 {/each}
               </tbody>
@@ -1003,36 +1027,6 @@
   </DialogContent>
 </Dialog>
 
-<Dialog bind:open={createVersionDialogOpen}>
-  <DialogContent>
-    <div class="flex flex-col items-center justify-center rounded-lg">
-      <p class="p-2 text-2xl">Create New Version for {selectedGame?.displayName}</p>
-      <Input placeholder="Version String" class="mb-2 w-full" bind:value={createVersionVersion} />
-      <Button
-        class="w-full"
-        onclick={() => {
-          if (!createVersionVersion || createVersionVersion.trim() === "") {
-            toast.error("Please enter a version string.");
-            return;
-          }
-          trpc.internal.admin.game.createGameVersion
-            .mutate({ gameName: selectedGame?.name ?? "", version: createVersionVersion })
-            .then(() => {
-              toast.success("Version created.");
-              createVersionVersion = "";
-              createVersionDialogOpen = false;
-              fetchGames();
-            })
-            .catch((err) => {
-              console.error(err);
-              toast.error("Failed to create version.");
-            });
-        }}>Create Version</Button
-      >
-    </div>
-  </DialogContent>
-</Dialog>
-
 <Dialog bind:open={createWebhookDialogOpen}>
   <DialogContent>
     <div class="flex flex-col items-center justify-center rounded-lg">
@@ -1129,40 +1123,11 @@
   </DialogContent>
 </Dialog>
 
-<Dialog bind:open={setGroupNameDialogOpen}>
-  <DialogContent>
-    <div class="flex flex-col items-center justify-center rounded-lg">
-      <p class="p-2 text-2xl">Set Group Name for {selectedGame?.displayName}</p>
-      <Input placeholder="Group Name" class="mb-2 w-full" bind:value={setGroupNameValue} />
-      <Button
-        class="w-full"
-        onclick={() => {
-          if (!setGroupNameValue || setGroupNameValue.trim() === "") {
-            toast.error("Please enter a group name.");
-            return;
-          }
-          trpc.internal.admin.game.setGroupName
-            .mutate({ id: setGroupNameVersionId, groupName: setGroupNameValue.trim() == "" ? null : setGroupNameValue.trim() })
-            .then(() => {
-              toast.success("Group name set.");
-              setGroupNameValue = "";
-              setGroupNameDialogOpen = false;
-              setGroupNameVersionId = -1;
-              fetchGames();
-            })
-            .catch((err) => {
-              console.error(err);
-              toast.error("Failed to set group name.", { description: parseErrorMessage(err) });
-            });
-        }}>Set Group Name</Button
-      >
-    </div>
-  </DialogContent>
-</Dialog>
-
 <ApprovalDialog bind:this={approvalDialog} />
 <CodeDialog bind:this={codeDialog} />
 <RolesEditorDialog bind:this={userRoleEditDialog} />
+
+<EditGameVersionDialog trpc={trpc} bind:this={editGameVersionDialog} />
 
 <style>
   table {
