@@ -161,8 +161,7 @@ export function handleTrpcError(shouldSvelteThrow = true, shouldLog = `minimal`)
     try {
       parsedError = parseTRPCError(err);
     } catch (err2) {
-      throw error(500, {
-        message: parseErrorMessage(err),
+      throw error(500, parseErrorMessage(err), {
         title: "Unknown Error"
       });
     }
