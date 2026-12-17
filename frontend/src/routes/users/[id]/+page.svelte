@@ -322,11 +322,11 @@
           </div>
           <div class="flex flex-row items-center justify-center gap-4">
             <div class="flex flex-row items-center justify-center gap-2">
-              <Checkbox bind:checked={editAllowDiscordSignin} />
+              <Checkbox bind:checked={editAllowDiscordSignin} disabled={user?.discordId === null || !editAllowGithubSignin} />
               <Label for="allowDiscordSignin">{m[`users.allowDiscordSignin`]()}</Label>
             </div>
             <div class="flex flex-row items-center justify-center gap-2">
-              <Checkbox bind:checked={editAllowGithubSignin} />
+              <Checkbox bind:checked={editAllowGithubSignin} disabled={user?.githubId === null || !editAllowDiscordSignin} />
               <Label for="allowGithubSignin">{m[`users.allowGithubSignin`]()}</Label>
             </div>
           </div>
