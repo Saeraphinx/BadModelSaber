@@ -63,7 +63,7 @@ export class Webhooks {
                 try {
                     let payloadResult = await payload;
                     let res = await webhookConfig.client.send(payloadResult);
-                    Logger.info(`Sent webhook log of type ${type} to ${webhookConfig.url} for game ${gameName}`);
+                    Logger.info(`Sent webhook log of type ${type} to webhook ${webhookConfig.client.id} for game ${gameName}`);
                     results.push(res);
                 } catch (error) {
                     Logger.error(`Failed to send webhook to ${webhookConfig.url}: ${error}`);

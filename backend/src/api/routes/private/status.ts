@@ -36,10 +36,6 @@ export const statusRouter = router({
         ]
     }, true).query(async ({ ctx }) => {
         let dbConnectionOK = await User.sequelize?.authenticate().then(() => `Connected`).catch(() => `Error`);
-        let serverTime = new Date().toISOString();
-        let isDocker = process.env.IS_DOCKER === `true`;
-        let environment = process.env.NODE_ENV || `unknown`;
-        let version = getGitVersion();
         let discordTokenUser = await new REST({ version: `10` }).setToken(process.env.DISCORD_TOKEN || ``).get(`/users/@me`).then(discordUser => {
             let user = discordUser as RESTGetAPICurrentUserResult
             return {
@@ -52,13 +48,24 @@ export const statusRouter = router({
         }).catch(() => {
             return undefined;
         });
+        
+        let nextID = await User.sequelize?.query(`SELECT last_value FROM global_id_seq`).then(([results]) => {
+            // @ts-expect-error
+            let lastValue = results[0].last_value;
+            if (typeof lastValue !== `number`) {
+                lastValue = parseInt(lastValue, 10);
+            }
+            return lastValue;
+        }).catch(() => undefined);
+
         return {
             dbConnectionOK,
-            serverTime,
-            isDocker,
-            environment,
-            version,
+            serverTime: new Date().toISOString(),
+            isDocker: process.env.IS_DOCKER === `true`,
+            environment: process.env.NODE_ENV || `unknown`,
+            version: getGitVersion(),
             discordTokenUser,
+            nextID,
         };
     }),
 });

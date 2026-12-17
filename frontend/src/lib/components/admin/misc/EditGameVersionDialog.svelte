@@ -6,8 +6,8 @@
   import { HoverCard, HoverCardTrigger, HoverCardContent } from "#shadcn/components/ui/hover-card/index.ts";
   import { InfoIcon } from "@lucide/svelte";
   import { Button } from "#shadcn/components/ui/button/index.ts";
-  import type { GameVersionApiV3_full } from "../../scripts/from_backend/DBExtras";
-  import type { TRPCType } from "../../scripts/utils/api";
+  import type { GameVersionApiV3_full } from "../../../scripts/from_backend/DBExtras";
+  import type { TRPCType } from "../../../scripts/utils/api";
 
   let { 
     trpc, 

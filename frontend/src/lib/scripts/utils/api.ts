@@ -54,9 +54,12 @@ import { error } from "@sveltejs/kit";
 import z from "zod";
 import { m, type LocalizedString } from "../../paraglide/messages";
 import { refreshAll } from "$app/navigation";
+import type { inferRouterInputs, inferRouterOutputs } from "@trpc/server";
 
 export const trpc = createTRPC();
 export type TRPCType = typeof trpc;
+export type TRPCRouteInput = inferRouterInputs<AppRouter>;
+export type TRPCRouteOutput = inferRouterOutputs<AppRouter>;
 
 export function createTRPC(svelteFetch: typeof fetch = fetch) {
   //let svelteFetch = svelteFetcht;
