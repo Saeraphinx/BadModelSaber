@@ -89,7 +89,7 @@ function sendSuccessfulHtmlString(ctx: Context, redirect?: string) {
     ctx.res.setHeader('Content-Security-Policy', `default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`);
     ctx.res.setHeader('X-Content-Type-Options', 'nosniff');
     ctx.res.setHeader('Referrer-Policy', 'no-referrer');
-    ctx.res.send(`<head><meta http-equiv="refresh" content="0; url=${redirect}" /></head><body style="background-color: black;"><a style="color:white;" href="${redirect}">Click here if you are not redirected...</a></body>`);
+    ctx.res.send(`<head><meta http-equiv="refresh" content="0; url=${redirect}" /></head><body style="background-color: black; margin: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; height: 100vh; font-family: sans-serif;"><p style="color:#0FD00F; font-size: 2rem; margin: 1rem;">Login Successful</p><a style="color:#707070; font-size: 0.85rem;" href="${redirect}">Click here if you are not redirected...</a></body>`);
 }
 
 function sendErrorHtmlString(ctx: Context, message: string, submessage: string, redirect?: string) {
