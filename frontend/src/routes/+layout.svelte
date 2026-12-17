@@ -19,7 +19,7 @@
   import { Switch } from "#shadcn/components/ui/switch";
   import { Label } from "#shadcn/components/ui/label";
   import ScrollArea from "#shadcn/components/ui/scroll-area/scroll-area.svelte";
-  import { refreshAll, beforeNavigate, afterNavigate } from "$app/navigation";
+  import { refreshAll, beforeNavigate, afterNavigate, onNavigate } from "$app/navigation";
   import { Spinner } from "#shadcn/components/ui/spinner";
   import { checkRoles } from "#lib/scripts/utils/checkRoles.ts";
   import { handleTrpcErrorWithToast, parseErrorMessage } from "#lib/scripts/utils/api.ts";
@@ -284,6 +284,17 @@
     if (shallow && type === "goto") return;
     isNavigating = false;
   });
+
+  // onNavigate((nav) => {
+  //   if (!document.startViewTransition) return;
+
+  //   return new Promise((resolve) => {
+  //     document.startViewTransition(async () => {
+  //       resolve();
+  //       await nav.complete;
+  //     });
+  //   });
+  // });
 </script>
 
 {#snippet navbar_main(orientation = "vertical")}
@@ -345,7 +356,7 @@
   {#if isNavigating}
     <div class="fixed top-0 left-0 z-50 h-1 w-full bg-gradient-to-r from-[#8e28e2] via-[#DC2DE2] to-[#8e28e2] motion-safe:animate-pulse"></div>
   {/if}
-  <div class="flex w-auto flex-row justify-between text-base">
+  <div style="view-transition-name: navbar" class="flex w-auto flex-row justify-between text-base">
     <!-- Logo -->
     <a href="/" class="ml-4 flex h-16 items-center justify-start gap-0.5 md:w-32 md:p-4 lg:ml-16">
       <img src="/modelsaber-logo-web.svg" alt="ModelSaber Logo" class="mr-2 h-8 w-8" />
@@ -640,3 +651,50 @@
     }
   }}
 />
+
+<!-- <style>
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes fade-out {
+    to {
+      opacity: 0;
+    }
+  }
+
+  @keyframes slide-from-right {
+    from {
+      transform: translateX(30px);
+    }
+  }
+
+  @keyframes slide-to-left {
+    to {
+      transform: translateX(-30px);
+    }
+  }
+
+  :root::view-transition-old(root) {
+    animation:
+      140ms cubic-bezier(0.4, 0, 1, 1) both fade-out,
+      /* 300ms cubic-bezier(0.4, 0, 0.2, 1) both slide-to-left; */
+  }
+
+  :root::view-transition-new(root) {
+    animation:
+      210ms cubic-bezier(0, 0, 0.2, 1) 90ms both fade-in,
+      /* 300ms cubic-bezier(0.4, 0, 0.2, 1) both slide-from-right; */
+  }
+
+  @media (prefers-reduced-motion) {
+    ::view-transition-group(*),
+    ::view-transition-old(*),
+    ::view-transition-new(*) {
+      animation: none !important;
+    }
+  }
+</style>
+ -->
