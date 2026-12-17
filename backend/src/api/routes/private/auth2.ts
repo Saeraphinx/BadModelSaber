@@ -92,7 +92,7 @@ function sendSuccessfulHtmlString(ctx: Context, redirect?: string) {
     ctx.res.send(`<head><meta http-equiv="refresh" content="0; url=${redirect}" /></head><body style="background-color: black;"><a style="color:white;" href="${redirect}">Click here if you are not redirected...</a></body>`);
 }
 
-function sendErrorHtmlString(ctx: Context, message: string, redirect?: string) {
+function sendErrorHtmlString(ctx: Context, message: string, submessage: string, redirect?: string) {
     if (!redirect) redirect = EnvConfig.server.frontendUrl;
     if (!(redirect?.startsWith('http:') || redirect?.startsWith('https:'))) redirect = EnvConfig.server.frontendUrl;
     redirect.replaceAll(`&`, `&amp;`).replaceAll(`<`, `&lt;`).replaceAll(`>`, `&gt;`).replaceAll(`"`, `&quot;`).replaceAll(`'`, `&#39;`); // just in case
@@ -101,8 +101,10 @@ function sendErrorHtmlString(ctx: Context, message: string, redirect?: string) {
     ctx.res.setHeader('X-Content-Type-Options', 'nosniff');
     ctx.res.setHeader('Referrer-Policy', 'no-referrer');
     // try and make this look pretty
-    ctx.res.send(`<head><meta http-equiv="refresh" content="10; url=${redirect}" /></head><body style="background-color: black; margin: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; height: 100vh; font-family: sans-serif;"><p style="color:#D0342C; font-size: 2rem;">${message}</p><a style="color:white;" href="${redirect}">Click here if you are not redirected within 10 seconds...</a></body>`);
+    ctx.res.send(`<head><meta http-equiv="refresh" content="10; url=${redirect}" /></head><body style="background-color: black; margin: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; height: 100vh; font-family: sans-serif;"><p style="color:#D0342C; font-size: 2rem; margin: 0;">${message}</p><p style="color:white; font-size: 1rem;">${submessage}</p><a style="color:#707070; font-size: 0.85rem;" href="${redirect}">Click here if you are not redirected within 10 seconds...</a></body>`);
 }
+
+const fallbackRedirect = EnvConfig.server.frontendUrl;
 
 
 export const auth2Router = router({
@@ -142,19 +144,33 @@ export const auth2Router = router({
                 .meta({ openapi: { method: 'GET', path: '/auth/discord/callback', tags: ['Authentication'] } })
                 .input(z.object({
                     code: z.string(),
-                    state: z.string()
+                    state: z.string(),
+                    error: z.string(),
+                    error_description: z.string()
                 }).partial().optional())
                 .output(z.void())
                 .query(async ({ ctx, input }) => {
-                    if (!input || !input.code || !input.state) return;
+                    if (input && input.error) {
+                        sendErrorHtmlString(ctx, `${input.error}`, `${input.error_description ?? ``}`, fallbackRedirect);
+                        return;
+                    }
+
+                    if (!input || !input.code || !input.state) {
+                        sendErrorHtmlString(ctx, `Invalid request`, `Missing required parameters`, fallbackRedirect);
+                        return;
+                    }
 
                     const userInfo = await getDiscordUser(input.code, `${EnvConfig.server.backendUrl}/api/auth/discord/callback`).catch(e => {
                         // all errors should be TRPC errors, but just in case
-                        if (e instanceof TRPCError) throw e;
-                        Logger.error(`Error fetching Discord user: ${parseErrorMessage(e)}`);
-                        throw new TRPCError({ code: 'INTERNAL_SERVER_ERROR' });
+                        Logger.error(`Error fetching Discord user: ${parseErrorMessage(e)}`); 
+                        if (e instanceof TRPCError) return e;
+                        return new TRPCError({ code: 'INTERNAL_SERVER_ERROR' });
                     });
                     const token = createRandomString(64);
+
+                    if (userInfo instanceof TRPCError) {
+                        return sendErrorHtmlString(ctx, `Error fetching Discord user`, `${userInfo.message}`, EnvConfig.server.frontendUrl);
+                    }
 
                     clearExpired();
                     finalizeStage.set(token, {
@@ -188,19 +204,33 @@ export const auth2Router = router({
                 .meta({ openapi: { method: 'GET', path: '/auth/discord/link/callback', tags: ['Authentication'] } })
                 .input(z.object({
                     code: z.string(),
-                    state: z.string()
+                    state: z.string(),
+                    error: z.string().optional(),
+                    error_description: z.string().optional()
                 }).partial().optional())
                 .output(z.void())
                 .query(async ({ ctx, input }) => {
-                    if (!input || !input.code || !input.state) return;
+                    if (input && input.error) {
+                        sendErrorHtmlString(ctx, `${input.error}`, `${input.error_description ?? ``}`, fallbackRedirect);
+                        return;
+                    }
+
+                    if (!input || !input.code || !input.state) {
+                        sendErrorHtmlString(ctx, `Invalid request`, `Missing required parameters`, fallbackRedirect);
+                        return;
+                    }
 
                     const userInfo = await getDiscordUser(input.code, `${EnvConfig.server.backendUrl}/api/auth/discord/link/callback`).catch(e => {
                         // all errors should be TRPC errors, but just in case
-                        if (e instanceof TRPCError) throw e;
                         Logger.error(`Error fetching Discord user: ${parseErrorMessage(e)}`);
-                        throw new TRPCError({ code: 'INTERNAL_SERVER_ERROR' });
+                        if (e instanceof TRPCError) return e;
+                        return new TRPCError({ code: 'INTERNAL_SERVER_ERROR' });
                     });
                     const token = createRandomString(64);
+
+                    if (userInfo instanceof TRPCError) {
+                        return sendErrorHtmlString(ctx, `Error fetching Discord user`, `${userInfo.message}`, EnvConfig.server.frontendUrl);
+                    }
 
                     clearExpired();
                     finalizeStage.set(token, {
@@ -225,18 +255,19 @@ export const auth2Router = router({
             }))
             .output(z.void())
             .query(async ({ input, ctx }) => {
-                if (!finalizeStage.has(input.token)) return;
+
+                if (!finalizeStage.has(input.token)) return sendErrorHtmlString(ctx, `Invalid request`, `Invalid or expired token`, fallbackRedirect);
                 const stage = finalizeStage.get(input.token);
-                if (!stage) return;
+                if (!stage) return sendErrorHtmlString(ctx, `Invalid request`, `Invalid or expired token`, fallbackRedirect);
                 finalizeStage.delete(input.token);
-                if (stage.expiresAt < new Date() || stage.platform !== 'discord' || !stage.user) return;
+                if (stage.expiresAt < new Date() || stage.platform !== 'discord' || !stage.user) return sendErrorHtmlString(ctx, `Invalid request`, `Invalid or expired token`, fallbackRedirect);
 
                 const stageUser = stage.user;
                 const state = ctx.req.session.oauth?.state;
                 const redirect = ctx.req.session.oauth?.redirect ?? EnvConfig.server.frontendUrl;
-                if (!state) return;
-                if (!safeEqual(state, stage.state)) return;
-                if (input.type !== stage.action) return;
+                if (!state) return sendErrorHtmlString(ctx, `Invalid request`, `Invalid or expired token`, fallbackRedirect);
+                if (!safeEqual(state, stage.state)) return sendErrorHtmlString(ctx, `Invalid request`, `Invalid or expired token`, fallbackRedirect);
+                if (input.type !== stage.action) return sendErrorHtmlString(ctx, `Invalid request`, `Invalid or expired token`, fallbackRedirect);
 
                 if (stage.action === 'login') {
                     const gamePerms = await Game.findAll().then(games => {
@@ -280,7 +311,7 @@ export const auth2Router = router({
                     })
 
                     if (!dbUser.allowDiscordSignin) {
-                        sendErrorHtmlString(ctx, `Discord sign-in is disabled for this account.`, redirect);
+                        sendErrorHtmlString(ctx, `Discord sign-in is disabled for this account.`, `You have disabled Discord sign-in for this account. If you'd like to enable it, please go to your profile and enable Discord sign-in.`, redirect);
                         return;
                     }
 
@@ -360,11 +391,15 @@ export const auth2Router = router({
 
                     const userInfo = await getGithubUser(input.code, `${EnvConfig.server.backendUrl}/api/auth/github/callback`).catch(e => {
                         // all errors should be TRPC errors, but just in case
-                        if (e instanceof TRPCError) throw e;
                         Logger.error(`Error fetching Github user: ${parseErrorMessage(e)}`);
-                        throw new TRPCError({ code: 'INTERNAL_SERVER_ERROR' });
+                        if (e instanceof TRPCError) return e;
+                        return new TRPCError({ code: 'INTERNAL_SERVER_ERROR' });
                     });
                     const token = createRandomString(64);
+
+                    if (userInfo instanceof TRPCError) {
+                        return sendErrorHtmlString(ctx, `Error fetching Github user`, `${userInfo.message}`, EnvConfig.server.frontendUrl);
+                    }
 
                     clearExpired();
                     finalizeStage.set(token, {
@@ -410,11 +445,15 @@ export const auth2Router = router({
 
                     const userInfo = await getGithubUser(input.code, `${EnvConfig.server.backendUrl}/api/auth/link/github/callback`).catch(e => {
                         // all errors should be TRPC errors, but just in case
-                        if (e instanceof TRPCError) throw e;
                         Logger.error(`Error fetching Github user: ${parseErrorMessage(e)}`);
-                        throw new TRPCError({ code: 'INTERNAL_SERVER_ERROR' });
+                        if (e instanceof TRPCError) return e;
+                        return new TRPCError({ code: 'INTERNAL_SERVER_ERROR' });
                     });
                     const token = createRandomString(64);
+
+                    if (userInfo instanceof TRPCError) {
+                        return sendErrorHtmlString(ctx, `Error fetching Github user`, `${userInfo.message}`, EnvConfig.server.frontendUrl);
+                    }
 
                     clearExpired();
                     finalizeStage.set(token, {
@@ -439,18 +478,18 @@ export const auth2Router = router({
             }))
             .output(z.void())
             .query(async ({ input, ctx }) => {
-                if (!finalizeStage.has(input.token)) return;
+                if (!finalizeStage.has(input.token)) return sendErrorHtmlString(ctx, `Invalid request`, `Invalid or expired token`, fallbackRedirect);
                 const stage = finalizeStage.get(input.token);
-                if (!stage) return;
+                if (!stage) return sendErrorHtmlString(ctx, `Invalid request`, `Invalid or expired token`, fallbackRedirect);
                 finalizeStage.delete(input.token);
-                if (stage.expiresAt < new Date() || stage.platform !== 'github' || !stage.user) return;
+                if (stage.expiresAt < new Date() || stage.platform !== 'github' || !stage.user) return sendErrorHtmlString(ctx, `Invalid request`, `Invalid or expired token`, fallbackRedirect);
 
                 const stageUser = stage.user;
                 const state = ctx.req.session.oauth?.state;
-                const redirect = ctx.req.session.oauth?.redirect;
-                if (!state) return;
-                if (!safeEqual(state, stage.state)) return;
-                if (input.type !== stage.action) return;
+                const redirect = ctx.req.session.oauth?.redirect ?? EnvConfig.server.frontendUrl;
+                if (!state) return sendErrorHtmlString(ctx, `Invalid request`, `Invalid or expired token`, fallbackRedirect);
+                if (!safeEqual(state, stage.state)) return sendErrorHtmlString(ctx, `Invalid request`, `Invalid or expired token`, fallbackRedirect);
+                if (input.type !== stage.action) return sendErrorHtmlString(ctx, `Invalid request`, `Invalid or expired token`, redirect);
 
                 if (stage.action === `login`) {
                     let gamePerms = await Game.findAll().then(games => {
@@ -487,8 +526,7 @@ export const auth2Router = router({
                     })
 
                     if (!dbUser.allowGithubSignin) {
-                        sendErrorHtmlString(ctx, `GitHub sign-in is disabled for this account.`, redirect);
-                        return;
+                        return sendErrorHtmlString(ctx, `GitHub sign-in is disabled for this account.`, `You have disabled GitHub sign-in for this account. If you'd like to enable it, please go to your profile and enable GitHub sign-in.`, redirect);
                     }
 
                     await regenerateSession(ctx);
