@@ -8,7 +8,7 @@
   import { Button } from "#shadcn/components/ui/button/index.js";
   import { Checkbox } from "#shadcn/components/ui/checkbox/index.js";
   import { toast } from "svelte-sonner";
-  import { RefreshCwIcon, PlusIcon, PencilLine, TrashIcon } from "@lucide/svelte";
+  import { RefreshCwIcon, PlusIcon, PencilLine, TrashIcon, ArrowDownIcon, ArrowUpIcon, ClockArrowUpIcon, ClockArrowDownIcon } from "@lucide/svelte";
   import { Dialog, DialogContent, DialogHeader } from "#shadcn/components/ui/dialog/index.js";
   import { checkRoles } from "#lib/scripts/utils/checkRoles.js";
   import { onMount, tick, untrack } from "svelte";
@@ -151,7 +151,7 @@
   });
   // #endregion
 
-  // dialogs
+  // #region dialogs
   let createGameDialogOpen = $state(false);
   let newGameName = $state("");
   let newGameDisplayName = $state("");
@@ -253,6 +253,8 @@
   let aqSelectedGame = $derived.by(() => games.find((game) => game.name === aqSelectedGameName));
   let aqModsInApprovalQueue: Awaited<ReturnType<typeof fetchApprovalQueue>> = $state([]);
   let aqSelectedGameVersionString = $state("All Versions");
+  let aqModSortType: `latest` | `oldest` = $state(`latest`);
+  let aqModsInApprovalQueueFiltered = $derived.by(() => aqSelectedGameVersionString === "All Versions" ? aqModsInApprovalQueue : aqModsInApprovalQueue.filter((mod) => mod.version.supportedGameVersions.some((v) => v.version === aqSelectedGameVersionString)));
   async function fetchApprovalQueue() {
     if (!aqSelectedGameName) {
       toast.error("Please select a game to view its approval queue.");
@@ -937,19 +939,30 @@
             }}><RefreshCwIcon /></Button
           >
         </div>
+        <div class="flex flex-row gap-1">
+          <Select.Root type="single" bind:value={aqSelectedGameVersionString}>
+            <Select.Trigger class="w-32">{aqSelectedGameVersionString ?? `Select a version...`}</Select.Trigger>
+            <Select.Content>
+              <Select.Item value="All Versions">All Versions</Select.Item>
+              {#each Array.from(new Set([...aqModsInApprovalQueue.map((mod) => mod.version.supportedGameVersions.map((v) => v.version)).flat()])).sort((a, b) => new SemVer(b).compare(a)) as version}
+                <Select.Item value={version}>{version}</Select.Item>
+              {/each}
+            </Select.Content>
+          </Select.Root>
+          <Button variant="outline" size="icon" onclick={() => {
+            aqModSortType = aqModSortType === `latest` ? `oldest` : `latest`;
+          }}>
+            {#if aqModSortType === `oldest`}
+              <ClockArrowUpIcon />
+            {:else}
+              <ClockArrowDownIcon />
+            {/if}
+          </Button>
+        </div>
         <Button disabled={!aqSelectedGameName} variant="default" onclick={fetchApprovalQueue}>Fetch Approval Queue</Button>
-        <Select.Root type="single" bind:value={aqSelectedGameVersionString}>
-          <Select.Trigger class="w-[180px]">{aqSelectedGameVersionString ?? `Select a version...`}</Select.Trigger>
-          <Select.Content>
-            <Select.Item value="All Versions">All Versions</Select.Item>
-            {#each Array.from(new Set([...aqModsInApprovalQueue.map((mod) => mod.version.supportedGameVersions.map((v) => v.version)).flat()])).sort((a, b) => new SemVer(b).compare(a)) as version}
-              <Select.Item value={version}>{version}</Select.Item>
-            {/each}
-          </Select.Content>
-        </Select.Root>
       </div>
       <div class="mt-4 flex flex-row flex-wrap items-center-safe justify-center-safe gap-4">
-        {#each aqSelectedGameVersionString === "All Versions" ? aqModsInApprovalQueue : aqModsInApprovalQueue.filter((mod) => mod.version.supportedGameVersions.some((v) => v.version === aqSelectedGameVersionString)) as mod}
+        {#each [...aqModsInApprovalQueueFiltered].sort((a, b) => aqModSortType === `latest` ? b.version.createdAt.getTime() - a.version.createdAt.getTime() : a.version.createdAt.getTime() - b.version.createdAt.getTime()) as mod}
           <ModCompactCard
             project={mod.project}
             version={mod.version}
