@@ -147,4 +147,11 @@
   .markdown-body {
     background-color: transparent !important;
   }
+
+  /* github-markdown-css expects browser defaults; undo preflight's media resets inside markdown */
+  .markdown-body :where(img, svg, video, canvas, audio, iframe, embed, object) {
+    display: revert-layer;
+    vertical-align: revert-layer;
+    height: revert-layer;
+  }
 }
