@@ -52,7 +52,7 @@ export function addCacheHeaders(ctx: { res: Context['res'], user: User|null}, op
     publicTime?: string;
     privateTime?: string;
 } = {}) {
-    const { checkUser = true, publicTime = "86400", privateTime = "600" } = options;
+    const { checkUser = true, publicTime = "600", privateTime = "600" } = options;
     if (checkUser) {
         ctx.res.setHeader('Vary', 'Cookie');
     }
