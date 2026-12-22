@@ -81,6 +81,14 @@
   --color-sidebar-ring: var(--sidebar-ring);
 }
 
+@utility flex-row-center {
+  @apply flex flex-row items-center justify-center;
+}
+
+@utility flex-col-center {
+  @apply flex flex-col items-center justify-center;
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;

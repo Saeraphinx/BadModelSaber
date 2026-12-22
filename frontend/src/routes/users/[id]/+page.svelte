@@ -310,22 +310,22 @@
           </div>
         </div>
         {#if allowEditingConfidentials}
-          <div class="flex flex-row items-center justify-center gap-4">
-            <div class="flex flex-row items-center justify-center gap-2">
+          <div class="flex-row-center gap-4">
+            <div class="flex-row-center gap-2">
               <Checkbox bind:checked={editHideDiscordId} />
               <Label for="hideDiscordId">{m[`users.hideDiscordId`]()}</Label>
             </div>
-            <div class="flex flex-row items-center justify-center gap-2">
+            <div class="flex-row-center gap-2">
               <Checkbox bind:checked={editHideGithubId} />
               <Label for="hideGithubId">{m[`users.hideGithubId`]()}</Label>
             </div>
           </div>
-          <div class="flex flex-row items-center justify-center gap-4">
-            <div class="flex flex-row items-center justify-center gap-2">
+          <div class="flex-row-center gap-4">
+            <div class="flex-row-center gap-2">
               <Checkbox bind:checked={editAllowDiscordSignin} disabled={user?.discordId === null || !editAllowGithubSignin} />
               <Label for="allowDiscordSignin">{m[`users.allowDiscordSignin`]()}</Label>
             </div>
-            <div class="flex flex-row items-center justify-center gap-2">
+            <div class="flex-row-center gap-2">
               <Checkbox bind:checked={editAllowGithubSignin} disabled={user?.githubId === null || !editAllowDiscordSignin} />
               <Label for="allowGithubSignin">{m[`users.allowGithubSignin`]()}</Label>
             </div>
@@ -363,14 +363,14 @@
             >
           </div>
           <Label for="apiKeys">{m[`users.apiKeys`]()}</Label>
-          <div class="mt-4 flex flex-col items-center justify-center gap-4">
+          <div class="mt-4 flex-col-center gap-4">
             {#await browser ? trpc.internal.auth.listApiKeys.query() : new Promise<never>(() => {})}
               <Spinner />
             {:then apiKeys}
               {#each apiKeys as apiKey}
                 {let showKey = true}
                 {#if showKey}
-                  <div class="flex flex-row items-center justify-center gap-2">
+                  <div class="flex-row-center gap-2">
                     <span>{apiKey.name}</span>
                     <Button
                       variant="destructive"

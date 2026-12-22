@@ -360,26 +360,26 @@
     <div class="w-full overflow-hidden">
       <!-- Databar -->
       <div class="mb-4 flex items-center justify-evenly rounded-md bg-card p-4">
-        <div class="flex flex-col items-center justify-center text-center">
+        <div class="flex-col-center text-center">
           <p class="text-sm text-gray-500">{m[`common.dataTable.status`]()}</p>
           <StatusHoverCard status={project.status} type="mod" enableHover={false} textSize="base-bold" />
           <!-- <p class="text-base font-bold">{getStatusString(project.status)}</p> -->
         </div>
-        <div class="flex flex-col items-center justify-center text-center">
+        <div class="flex-col-center text-center">
           <p class="text-sm text-gray-500">{m[`common.dataTable.game`]()}</p>
           <p class="text-base font-bold">{game.displayName}</p>
         </div>
-        <div class="flex flex-col items-center justify-center text-center">
+        <div class="flex-col-center text-center">
           <p class="text-sm text-gray-500">{m[`common.dataTable.category`]()}</p>
           <p class="text-base font-bold">{project.category}</p>
         </div>
-        <div class="flex flex-col items-center justify-center text-center">
+        <div class="flex-col-center text-center">
           <p class="text-sm text-gray-500">{m[`common.dataTable.moreInfo`]()}</p>
           <a class="text-base font-bold transition-colors hover:text-blue-400" href={project.gitUrl} target="_blank" rel="noopener noreferrer"
             >{[`github.com`, `gitlab.com`, `git.gay`, `codeberg.org`].some((domain) => project.gitUrl.includes(domain)) ? m[`common.dataTable.sourceUrl`]() : m[`common.dataTable.websiteUrl`]()}</a
           >
         </div>
-        <div class="flex flex-col items-center justify-center text-center">
+        <div class="flex-col-center text-center">
           <p class="text-sm text-gray-500">{m[`common.dataTable.created`]()}</p>
           <Tooltip.Root>
             <Tooltip.Trigger class="text-base font-bold">

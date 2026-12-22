@@ -360,7 +360,7 @@
     <!-- Logo -->
     <a href="/" class="ml-4 flex h-16 items-center justify-start gap-0.5 md:w-32 md:p-4 lg:ml-16">
       <img src="/modelsaber-logo-web.svg" alt="ModelSaber Logo" class="mr-2 h-8 w-8" />
-      <div class="flex flex-col items-center justify-center">
+      <div class="flex-col-center">
         <span class="text-xl font-bold">{m[`name`]()}</span>
 
         {#if PUBLIC_BASE_URL.includes(`localhost`)}
@@ -586,7 +586,7 @@
               {m[`layout.unreadAlerts`]({ count: unreadAlertCount })}
             {/if}
           {:else}
-            <div class="flex flex-row items-center justify-center gap-2">
+            <div class="flex-row-center gap-2">
               <Spinner class="text-gray-500" />
               <p class="text-gray-500">{m[`loading`]()}</p>
             </div>

@@ -137,7 +137,7 @@
         </Button>
       {/if}
     </div>
-    <div class="flex flex-col items-center justify-center">
+    <div class="flex-col-center">
       <MiniPagination bind:totalCount={totalSize} bind:selectedPageSize={pageSize} bind:currentPage />
     </div>
   </div>

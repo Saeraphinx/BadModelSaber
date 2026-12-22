@@ -14,6 +14,9 @@
   import { checkRoles } from "../../../scripts/utils/checkRoles";
   import { Checkbox } from "../../../shadcn/components/ui/checkbox";
   import EditGameVersionDialog from "../misc/EditGameVersionDialog.svelte";
+  import { PUBLIC_FILE_URL } from "$app/env/public"
+  import { Badge } from "../../../shadcn/components/ui/badge";
+  import { Separator } from "../../../shadcn/components/ui/separator";
 
   let {
     trpc,
@@ -47,13 +50,8 @@
 </script>
 
 <div>
-  <div class="m-auto flex w-[400px] flex-col items-center justify-center rounded-lg bg-accent p-4">
-    {#if checkRoles(user, [UserPermissions.Game_Create])}
-      <Button variant="default" size="icon" onclick={() => (createGameDialogOpen = true)}><PlusIcon /></Button>
-    {/if}
-  </div>
   {#if selectedGame}
-    <Tabs.Root class="mt-2" value="details">
+    <Tabs.Root value="details">
       <Tabs.List class="m-auto">
         <Tabs.Trigger value="details">Details</Tabs.Trigger>
         {#if selectedGameCanVersion}
@@ -62,15 +60,57 @@
         {#if selectedGameCanEdit}
           <Tabs.Trigger value="webhooks">Webhooks</Tabs.Trigger>
         {/if}
+        <!-- <Separator orientation="vertical" class=" h-6! w-1 bg-white/50" /> -->
+        {#if checkRoles(user, [UserPermissions.Game_Create])}
+          <Button variant="default" style="small" class="h-full p-1" onclick={() => (createGameDialogOpen = true)}>
+            <PlusIcon class="h-2" /> Add Game
+          </Button>
+        {/if}
       </Tabs.List>
       <Tabs.Content value="details">
-        <div class="flex flex-col items-center rounded-lg bg-accent p-4">
+        <div class="flex-col-center rounded-lg bg-accent p-4">
+          <div class="flex-row-center gap-4">
+            <img class="h-16 w-16 rounded-lg" src="{PUBLIC_FILE_URL}/{selectedGame.name}_default.png" alt="{selectedGame.displayName} default image">
+            <div>
+              <div class="flex-row-center gap-2">
+                <p class="text-2xl">{selectedGame.displayName}</p>
+                {#if selectedGame.isDefault}
+                  <Badge variant="outline" class="bg-green-900/20 text-green-500">Default</Badge>
+                {/if}
+              </div>
+              <p class="text-sm text-muted-foreground">ID: {selectedGame.name}</p>
+            </div>
+          </div>
+          <div class="flex-row-center gap-16">
+            <div class="flex-col-center gap-1">
+              <div>
+                <p class="text-xl">Platforms</p>
+              </div>
+              <div class="flex-row-center flex-wrap gap-1">
+                {#each selectedGame.platforms as platform}
+                  <Badge variant="outline">{platform}</Badge>
+                {/each}
+              </div>
+            </div>
+            <div class="flex-col-center gap-2 max-w-md">
+              <div>
+                <p class="text-xl">Categories</p>
+              </div>
+              <div class="flex-row-center flex-wrap gap-1">
+                {#each selectedGame.categories as category}
+                  <Badge variant="outline">{category}</Badge>
+                {/each}
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- <div class="flex flex-col items-center rounded-lg bg-accent p-4">
           <p><strong>Name:</strong> {selectedGame.name}</p>
           <p><strong>Display Name:</strong> {selectedGame.displayName}</p>
           <p><strong>Platforms:</strong> {selectedGame.platforms.join(", ")}</p>
           <p><strong>Categories:</strong> {selectedGame.categories.join(", ")}</p>
           <p><strong>Is Default:</strong> {selectedGame.isDefault ? "Yes" : "No"}</p>
-        </div>
+        </div> -->
       </Tabs.Content>
       <Tabs.Content value="versions" class="flex flex-col items-center">
         <div class="mb-4 flex flex-row gap-2">
@@ -249,7 +289,7 @@
   {let newGameName = $state("");}
   {let newGameDisplayName = $state("");}
   <DialogContent>
-    <div class="flex flex-col items-center justify-center rounded-lg">
+    <div class="flex-col-center rounded-lg">
       <p class="p-2 text-2xl">Create New Game</p>
       <Input placeholder="Game Name" class="mb-2 w-full" bind:value={newGameName} />
       <Input placeholder="Display Name" class="mb-2 w-full" bind:value={newGameDisplayName} />
@@ -287,7 +327,7 @@
   {let newWebhookTypes = $state([]);}
   {let newWebhookIsAsset = $state(false);}
   <DialogContent>
-    <div class="flex flex-col items-center justify-center rounded-lg">
+    <div class="flex-col-center rounded-lg">
       <p class="p-2 text-2xl">Create New Webhook for {selectedGame?.displayName}</p>
       <Input placeholder="Webhook URL" class="mb-2 w-full" bind:value={newWebhookUrl} />
       <Select.Root type="multiple" bind:value={newWebhookTypes}>
@@ -336,7 +376,7 @@
 
 <Dialog bind:open={editWebhookDialogOpen}>
   <DialogContent>
-    <div class="flex flex-col items-center justify-center rounded-lg">
+    <div class="flex-col-center rounded-lg">
       <p class="p-2 text-2xl">Edit Webhook ID {editWebhookId} for {selectedGame?.displayName}</p>
       <Select.Root type="multiple" bind:value={editWebhookTypes}>
         <Select.Trigger class="h-fit! w-full text-wrap wrap-anywhere whitespace-normal">{editWebhookTypes.length > 0 ? editWebhookTypes.join(", ") : "Select log types..."}</Select.Trigger>

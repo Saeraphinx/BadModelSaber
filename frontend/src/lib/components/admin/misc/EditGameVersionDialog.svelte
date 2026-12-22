@@ -108,7 +108,7 @@
 
 <Dialog bind:open={dialogOpen}>
   <DialogContent class="min-w-xl!">
-    <div class="flex flex-col items-center justify-center rounded-lg">
+    <div class="flex-col-center rounded-lg">
       <p class="p-2 text-2xl">{versionId == null ? `Create New Version for ${selectedGame?.displayName}` : `Edit Version for ${selectedGame?.displayName}`}</p>
       <div class="grid w-full grid-cols-2 gap-2 py-2">
         <Label>Version String</Label>

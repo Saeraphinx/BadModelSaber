@@ -71,7 +71,7 @@
   {/if}
 {/snippet}
 
-<div class="flex flex-col items-center justify-center">
+<div class="flex-col-center">
   <Tabs.Root class="w-full items-center" value="incoming">
     <Tabs.List>
       <Tabs.Trigger value="outgoing">
@@ -113,7 +113,7 @@
       {@render requestCards(incomingRequests)}
     </Tabs.Content>
     <Tabs.Content value="admin">
-      <div class="flex flex-col items-center justify-center gap-2 rounded-lg bg-accent p-4">
+      <div class="flex-col-center gap-2 rounded-lg bg-accent p-4">
         <div class="grid w-full grid-cols-[1fr_1.5fr] items-center justify-center gap-2 gap-x-8">
           <p class="text-base">Request Type</p>
           <Select.Root type="single" bind:value={reportsRequestType}>
@@ -146,7 +146,7 @@
         </div>
         <Button variant="default" class="w-full" onclick={getReports}>Get Reports</Button>
       </div>
-      <div class="mt-4 flex flex-col items-center justify-center gap-4">
+      <div class="mt-4 flex-col-center gap-4">
         {@render requestCards(reports)}
       </div>
     </Tabs.Content>

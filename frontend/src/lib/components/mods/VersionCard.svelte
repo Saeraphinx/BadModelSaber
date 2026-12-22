@@ -188,7 +188,7 @@
           <div class="flex flex-row flex-wrap gap-1">
             {#if version.dependencies.length > 0}
               {#await getDependencyProjects()}
-                <div class="flex flex-row items-center justify-center gap-2 p-2 w-full">
+                <div class="flex-row-center gap-2 p-2 w-full">
                   <Spinner class="h-6 w-6" />
                   <p class="ml-2 text-sm text-gray-500">{m[`common.dataTable.loadingDependencies`]()}</p>
                 </div>
@@ -202,7 +202,7 @@
                 {/each}
               {/await}
             {:else}
-              <div class="flex flex-row items-center justify-center w-full">
+              <div class="flex-row-center w-full">
                 <p class="text-sm text-gray-500">{m[`common.dataTable.noDependencies`]()}</p>
               </div>  
             {/if}
