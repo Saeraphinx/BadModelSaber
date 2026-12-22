@@ -205,6 +205,12 @@ export enum Tags {
   Featured = 'Featured',
 }
 
+export enum AIUsageType {
+  None = 'none',
+  Assisted = 'assisted',
+  Vibecoded = 'vibecoded',
+}
+
 // #region Alert & Reqeust & User Enums
 export enum UserPermissions {
   Mods_Create = "mods_create", // User can create new mods (e.g. sabers, platforms, etc.)

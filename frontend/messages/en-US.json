@@ -280,6 +280,12 @@
     "encoreRepoAvailable": "Encore Unofficial Repository is available!",
     "encoreRepoAvailableDescription": "This project has an unofficial Encore Repository available for use. You can use this to receive updates from the author directly via the repository. Using this repository is not required. Versions obtained through the repository have not been verified by the approval team. Use at your own risk!",
     "gameVersionNotDeprecated": "This version is currently supported.",
+    "aiUsage": "AI Usage",
+    "aiUsageDescription": {
+      "none": "No/minimal LLM usage was used in the creation of this version. Tools such as Google's AI Search do not count as AI usage for this purpose.",
+      "assisted": "LLMs were used to create a select few parts of this version, such as methods, single files, or other minor code segments.",
+      "vibecoded": "LLMs were used extensively to create this version, but all AI-generated content has been reviewed and edited by humans. AI-generated content that has not been reviewed & understood by humans is not allowed on BeatMods."
+    },
     "createProject": {
       "title": "Create Project",
       "subtitle": "Please fill out the form below to create a new project.",
@@ -533,6 +539,11 @@
       "project-report": "Project Report",
       "version-report": "Version Report",
       "user-report": "User Report"
+    },
+    "aiUsage": {
+      "none": "None",
+      "assisted": "AI-Assisted",
+      "vibecoded": "AI-Generated & Human Reviewed"
     }
   },
   "dialogs": {

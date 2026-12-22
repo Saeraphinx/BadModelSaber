@@ -223,6 +223,7 @@ export const uploadStuff = router({
             data: zfd.json(Version.validator.pick({
                 platform: true,
                 dependencies: true,
+                aiUsageType: true,
             }).extend({
                 semver: z.string().refine((version) => {
                     return !!parse(version, true, false);
@@ -344,6 +345,7 @@ export const uploadStuff = router({
                 lastUpdatedById: ctx.user.id,
                 status: Status.Private,
                 contentHashes: hashes,
+                aiUsageType: input.data.aiUsageType,
             }).catch((err) => {
                 Logger.error(`Error creating version: ${parseErrorMessage(err)}`);
                 throw new TRPCError({ code: 'INTERNAL_SERVER_ERROR', message: 'Failed to create version. Please contact a site administrator.' });

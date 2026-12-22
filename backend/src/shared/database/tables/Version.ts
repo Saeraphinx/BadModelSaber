@@ -1,6 +1,6 @@
 import { CreationOptional, InferAttributes, InferCreationAttributes, NonAttribute, Op, WhereOptions } from "sequelize";
 import { AfterCreate, AfterUpdate, AfterValidate, AllowNull, BeforeCreate, BeforeValidate, BelongsTo, BelongsToMany, Column, CreatedAt, DataType, Default, DeletedAt, ForeignKey, Model, Sequelize, Table, UpdatedAt } from "sequelize-typescript";
-import { AlertType, ContentHash, ContentHashSchema, Dependency, DependencySchema, ModApiV1, ModVersionsApiv2, RequestType, Status, StatusHistory, statusHistorySchema, UserPermissions, VersionApiV3, WebhookLogType } from "../DBExtras.ts";
+import { AIUsageType, AlertType, ContentHash, ContentHashSchema, Dependency, DependencySchema, ModApiV1, ModVersionsApiv2, RequestType, Status, StatusHistory, statusHistorySchema, UserPermissions, VersionApiV3, WebhookLogType } from "../DBExtras.ts";
 import { SemVer, parse } from "semver";
 import { Project } from "./Project.ts";
 import { DEFAULT_BSMG_MODDERS_USER_ID, User } from "./User.ts";
@@ -121,6 +121,11 @@ export class Version extends Model<InferAttributes<Version>, InferCreationAttrib
     @Column(DataType.ARRAY(DataType.JSONB))
     declare statusHistory: CreationOptional<StatusHistory[]>;
 
+    @AllowNull(true)
+    @Default(`none`)
+    @Column(DataType.STRING)
+    declare aiUsageType: AIUsageType;
+
     @Column({
         type: DataType.STRING,
         allowNull: true,
@@ -230,6 +235,7 @@ export class Version extends Model<InferAttributes<Version>, InferCreationAttrib
             .refine(str => !Version.invalidFileNameWin.test(str), `File name is a reserved Windows name`)
             .refine(str => str !== `.` && str !== `..` && !/[. ]$/.test(str), `File name cannot be a dot-only name or end with a dot or space`),
         nextStatusChangeTime: z.date().nullable(),
+        aiUsageType: z.enum(AIUsageType),
         createdAt: z.date(),
         updatedAt: z.date(),
         deletedAt: z.date().nullable(),

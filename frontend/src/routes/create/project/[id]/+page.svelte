@@ -2,16 +2,16 @@
   import DependencySelector from "#lib/components/forms/ProjectSelector.svelte";
   import GameVersionSelector from "#lib/components/forms/GameVersionSelector.svelte";
   import { m } from "#lib/paraglide/messages.js";
-  import { Status, type GameVersionApiV3, type GameVersionApiV3_full } from "#lib/scripts/from_backend/DBExtras.js";
+  import { AIUsageType, Status, type GameVersionApiV3, type GameVersionApiV3_full } from "#lib/scripts/from_backend/DBExtras.js";
   import { getManifestFromFile, getManifestFromZip, type Manifest } from "#lib/scripts/from_backend/modParser.js";
   import { manifestAllDependenciesExist, manifestGameVersionIsLowestSupportedVersion } from "#lib/scripts/utils/checkManifest.js";
-  import { Button } from "#shadcn/components/ui/button";
+  import { Button } from "#shadcn/components/ui/button/index.js";
   import * as Command from "#shadcn/components/ui/command/index.js";
   import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "#shadcn/components/ui/dialog/index.js";
   import Input from "#shadcn/components/ui/input/input.svelte";
   import Label from "#shadcn/components/ui/label/label.svelte";
-  import * as Select from "#shadcn/components/ui/select";
-  import { Spinner } from "#shadcn/components/ui/spinner";
+  import * as Select from "#shadcn/components/ui/select/index.js";
+  import { Spinner } from "#shadcn/components/ui/spinner/index.js";
   import { CheckIcon, TriangleAlertIcon } from "@lucide/svelte";
   import JSZip from "jszip";
   import { parse, validRange } from "semver";
@@ -34,6 +34,7 @@
 
   let semverString = $state("");
   let platform = $state("universal");
+  let aiUsageType: AIUsageType | undefined = $state();
   let supportedGameVersionIds = $state<number[]>([]);
   let webDependencies = $state<{ pId: number; pName: string; pNameId: string; sv: string }[]>([]);
   let files: FileList | undefined = $state();
@@ -235,12 +236,36 @@
         </Select.Root>
       </span>
       <span>
+        <Label class="p-1 pb-2" for="aiUsage">{m[`mods.aiUsage`]()}</Label>
+        <Select.Root type="single" bind:value={aiUsageType}>
+          <Select.Trigger class="w-full capitalize" aria-invalid={!aiUsageType}>
+            {#if !aiUsageType}
+              {m[`mods.aiUsage`]()}
+            {:else}
+              {aiUsageType}
+            {/if}
+          </Select.Trigger>
+          <Select.Content class="w-full">
+            <Select.Item class="capitalize" value="none">
+              {m[`enums.aiUsage.none`]()}
+            </Select.Item>
+            <Select.Item class="capitalize" value="assisted">
+              {m[`enums.aiUsage.assisted`]()}
+            </Select.Item>
+            <Select.Item class="capitalize" value="vibecoded">
+              {m[`enums.aiUsage.vibecoded`]()}
+            </Select.Item>
+          </Select.Content>
+        </Select.Root>
+        <p class="mt-2 pl-1 text-sm text-muted-foreground">{aiUsageType ? m[`mods.aiUsageDescription.${aiUsageType}`]() : ""}</p>
+      </span>
+      <span>
         <Label class="p-1 pb-2" for="supportedGameVersions">{m[`common.dataTable.supportedGameVersions`]()}</Label>
         <GameVersionSelector bind:selectedGameVersionIds={supportedGameVersionIds} {gameVersions} />
         {#if supportedGameVersionIds.length > 0 && supportedGameVersionIds.every((id) => gameVersions.find((v) => v.id === id)?.isDeprecated)}
-          <div class="flex flex-col gap-2 rounded-md bg-orange-800/20 px-4 py-2">
+          <div class="flex flex-col gap-1 rounded-md bg-orange-800/20 px-4 p-2 mt-2">
             <div class="flex flex-row items-center gap-2">
-              <TriangleAlertIcon class="mx-1 h-16 w-16 text-amber-500" />
+              <TriangleAlertIcon class="mx-1 h-12 w-16 text-amber-500" />
               <span class="text-base/tight text-amber-500">{m[`mods.createVersion.deprecatedVersionUploadWarning`]()}</span>
             </div>
             <span class="text-xs text-orange-300">{m[`mods.createVersion.deprecatedVersionUploadWarningDescription`]()}</span>
@@ -320,7 +345,9 @@
           files.length === 0 ||
           files.length > 1 ||
           manifestIssues.some((i) => i.majorIssue) ||
-          submissionIssues.length > 0}
+          submissionIssues.length > 0 ||
+          !aiUsageType
+        }
         onclick={submit}>{m[`dialogs.submit`]()}</Button
       >
       {#if submissionIssues.length > 0}

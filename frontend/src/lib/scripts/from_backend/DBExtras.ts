@@ -23,42 +23,42 @@ export const availableLocales: {
   frontend: boolean; // whether this translation is used on the frontend
   backend: boolean; // whether this translation is used in mod/asset translations (e.g. backend things) or just text translations (e.g. frontend things)
 }[] = [
-    {
-      code: "en-US",
-      name: "English",
-      secret: false,
-      backend: false, // English is the default language and is used as a fallback for missing translations, so it should not be marked as a backend translation
-      frontend: true,
-    },
-    {
-      code: "ja",
-      name: "日本語", // Japanese
-      secret: false,
-      backend: false,
-      frontend: false,
-    },
-    {
-      code: "zh-CN",
-      name: "简体中文", // Chinese (Written)
-      secret: false,
-      frontend: true,
-      backend: true,
-    },
-    {
-      code: "owo",
-      name: "OwO",
-      secret: true,
-      frontend: true,
-      backend: false,
-    },
-    {
-      code: "keys",
-      name: "Translation Keys",
-      secret: true,
-      frontend: true,
-      backend: false,
-    }
-  ]
+  {
+    code: "en-US",
+    name: "English",
+    secret: false,
+    backend: false, // English is the default language and is used as a fallback for missing translations, so it should not be marked as a backend translation
+    frontend: true,
+  },
+  {
+    code: "ja",
+    name: "日本語", // Japanese
+    secret: false,
+    backend: false,
+    frontend: false,
+  },
+  {
+    code: "zh-CN",
+    name: "简体中文", // Chinese (Written)
+    secret: false,
+    frontend: true,
+    backend: true,
+  },
+  {
+    code: "owo",
+    name: "OwO",
+    secret: true,
+    frontend: true,
+    backend: false,
+  },
+  {
+    code: "keys",
+    name: "Translation Keys",
+    secret: true,
+    frontend: true,
+    backend: false,
+  }
+]
 
 export const availableFrontendLocaleCodes = availableLocales.filter(l => l.frontend).map(l => l.code);
 export const availableBackendLocaleCodes = availableLocales.filter(l => l.backend).map(l => l.code);
@@ -203,6 +203,12 @@ export enum Tags {
 
   // internal tags
   Featured = 'Featured',
+}
+
+export enum AIUsageType {
+  None = 'none',
+  Assisted = 'assisted',
+  Vibecoded = 'vibecoded',
 }
 
 // #region Alert & Reqeust & User Enums
@@ -492,7 +498,7 @@ export const ModApiv2Schema = z.object({
   summary: z.string(),
   description: z.string(),
   gameName: z.string(),
-  category: z.enum(["core", "essential", "library", "cosmetic", "practice", "gameplay", "streamtools", "ui", "lighting", "tweaks", "multiplayer", "text", "editor", "other"]),
+  category: z.enum(["core","essential","library","cosmetic","practice","gameplay","streamtools","ui","lighting","tweaks","multiplayer","text","editor","other"]),
   authors: z.array(UserApiV2Schema),
   status: z.enum([`private`, `removed`, `pending`, `unverified`, `verified`]),
   iconFileName: z.string(),
