@@ -4,7 +4,7 @@
   import { onMount, setContext } from "svelte";
   import { buttonVariants } from "#shadcn/components/ui/button/index.js";
   import * as Avatar from "#shadcn/components/ui/avatar/index.js";
-  import { BellIcon, LogInIcon, LogOutIcon, Menu, MessageCircleQuestionIcon, PlusIcon, Settings, TrafficConeIcon, UserIcon, SettingsIcon, LanguagesIcon, FolderGit2Icon, FileAxis3DIcon, Server, ChevronDownIcon } from "@lucide/svelte";
+  import { BellIcon, LogInIcon, LogOutIcon, Menu, MessageCircleQuestionIcon, PlusIcon, Settings, TrafficConeIcon, UserIcon, SettingsIcon, LanguagesIcon, FolderGit2Icon, FileAxis3DIcon, Server, ChevronDownIcon, SnowflakeIcon } from "@lucide/svelte";
   import { MediaQuery } from "svelte/reactivity";
   import * as Popover from "#shadcn/components/ui/popover/index.js";
   import { page } from "$app/state";
@@ -26,6 +26,7 @@
   import { getLocale, setLocale } from "#lib/paraglide/runtime.js";
   import { Button } from "#shadcn/components/ui/button/index.js";
   import { HoverCard, HoverCardTrigger, HoverCardContent } from "#shadcn/components/ui/hover-card/index.js";
+  import { fade } from "svelte/transition";
 
   const { data: _internal, children } = $props();
   const { user, alertCount, pendingToasts, trpc } = $derived(_internal);
@@ -33,6 +34,7 @@
   let showFullBar = new MediaQuery("min-width: 850px");
   let showDevbar = new MediaQuery(`min-height: 550px`);
   let isLoggedIn = $derived(!!(user && user.id));
+  let toggleSnow = $state(false);
 
   // #region KonamiListener
   onMount(() => {
@@ -296,27 +298,35 @@
   //     });
   //   });
   // });
+
+  onMount(() => {
+    localStorage.getItem("toggleSnow") != "false" && (toggleSnow = true);
+  });
+
+  $effect(() => {
+    localStorage.setItem("toggleSnow", toggleSnow ? "true" : "false");
+  });
 </script>
 
 {#snippet navbar_main(orientation = "vertical")}
-  <div class="{orientation === 'vertical' ? 'flex-col-center' : 'flex-row-center'}">
+  <div class={orientation === "vertical" ? "flex-col-center" : "flex-row-center"}>
     {#each links as item (item.label)}
       {#if item.href}
         <Button variant="ghost" class="text-base" href={item.href}>{item.label}</Button>
       {:else}
-          {let isOpen = $state(false)}
-          <HoverCard openDelay={100} closeDelay={100} bind:open={isOpen}>
-            <HoverCardTrigger>
-              <Button variant="ghost" class="text-base" onclick={() => isOpen = !isOpen}>{item.label}<ChevronDownIcon class="{isOpen ? "rotate-180" : ""} transition-transform duration-200" /></Button>
-            </HoverCardTrigger>
-            <HoverCardContent side="bottom" class="flex flex-col gap-0 w-[initial] p-1 py-2">
-              {#each item.children as subItem (subItem.label)}
-                {#if `href` in subItem}
-                  <Button variant="ghost" class="text-base text-left" href={subItem.href}>{subItem.label}</Button>
-                {/if}
-              {/each}
-            </HoverCardContent>
-          </HoverCard>
+        {let isOpen = $state(false)}
+        <HoverCard openDelay={100} closeDelay={100} bind:open={isOpen}>
+          <HoverCardTrigger>
+            <Button variant="ghost" class="text-base" onclick={() => (isOpen = !isOpen)}>{item.label}<ChevronDownIcon class="{isOpen ? 'rotate-180' : ''} transition-transform duration-200" /></Button>
+          </HoverCardTrigger>
+          <HoverCardContent side="bottom" class="flex w-[initial] flex-col gap-0 p-1 py-2">
+            {#each item.children as subItem (subItem.label)}
+              {#if `href` in subItem}
+                <Button variant="ghost" class="text-left text-base" href={subItem.href}>{subItem.label}</Button>
+              {/if}
+            {/each}
+          </HoverCardContent>
+        </HoverCard>
       {/if}
     {/each}
   </div>
@@ -346,6 +356,56 @@
   <meta name="theme-color" content="#972DE2" />
 </svelte:head>
 <!-- #endregion Page title & favicon -->
+
+<!-- snow for holidays -->
+<div class="fixed inset-0 z-10 h-full w-full transition-opacity duration-500 {toggleSnow ? 'opacity-100' : 'opacity-0'} motion-reduce:hidden pointer-events-none">
+  <style>
+    @scope {
+      .animate-fall1 {
+        animation: fall 20s linear infinite;
+      }
+      .animate-fall2 {
+        animation: moveLeft1 20s linear infinite;
+      }
+      @keyframes fall {
+        0% {
+          opacity: 0;
+          transform: translateY(-10vh);
+        }
+        5% {
+          opacity: 1;
+        }
+        95% {
+          opacity: 1;
+        }
+        100% {
+          opacity: 0;
+          transform: translateY(110vh);
+        }
+      }
+      @keyframes moveLeft1 {
+        0% {
+          opacity: 0;
+          transform: translateY(-10vh) translateX(0);
+        
+        }
+        5% {
+          opacity: 1;
+        }
+        95% {
+          opacity: 1;
+        }
+        100% {
+          opacity: 0;
+          transform: translateY(110vh) translateX(200px);
+        }
+      }
+    }
+  </style>
+  {#each Array(75) as _, i}
+    <span class="absolute h-1.5 w-1.5 rounded-full bg-white/50 animate-fall{Math.floor(Math.random() * 2) + 1}" style="left: {Math.random() * 100}%; top: {-10}px; animation-delay: {Math.random() * 20 - 20}s; animation-duration: {20 + Math.random() * 10}s;"></span>
+  {/each}
+</div>
 
 <div>
   <!-- #region top bar -->
@@ -507,6 +567,14 @@
               </DropdownMenu.RadioGroup>
             </DropdownMenu.SubContent>
           </DropdownMenu.Sub>
+          <DropdownMenu.Item
+            onclick={() => {
+              toggleSnow = !toggleSnow;
+            }}
+          >
+            <SnowflakeIcon />
+            {m[`layout.userMenu.toggleSnow`]()}
+          </DropdownMenu.Item>
           {#if isLoggedIn}
             <button
               onclick={() => {
