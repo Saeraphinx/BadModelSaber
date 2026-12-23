@@ -1,30 +1,31 @@
 <script lang="ts">
   import "../app.css";
-  import * as NavigationMenu from "#shadcn/components/ui/navigation-menu/index.js";
   import * as DropdownMenu from "#shadcn/components/ui/dropdown-menu/index.js";
   import { onMount, setContext } from "svelte";
-  import { buttonVariants } from "#shadcn/components/ui/button";
-  import * as Avatar from "#shadcn/components/ui/avatar";
-  import { BellIcon, LogInIcon, LogOutIcon, Menu, MessageCircleQuestionIcon, PlusIcon, Settings, TrafficConeIcon, UserIcon, SettingsIcon, LanguagesIcon, FolderGit2Icon, FileAxis3DIcon, Server } from "@lucide/svelte";
+  import { buttonVariants } from "#shadcn/components/ui/button/index.js";
+  import * as Avatar from "#shadcn/components/ui/avatar/index.js";
+  import { BellIcon, LogInIcon, LogOutIcon, Menu, MessageCircleQuestionIcon, PlusIcon, Settings, TrafficConeIcon, UserIcon, SettingsIcon, LanguagesIcon, FolderGit2Icon, FileAxis3DIcon, Server, ChevronDownIcon } from "@lucide/svelte";
   import { MediaQuery } from "svelte/reactivity";
-  import * as Popover from "#shadcn/components/ui/popover";
+  import * as Popover from "#shadcn/components/ui/popover/index.js";
   import { page } from "$app/state";
-  import { Toaster } from "#shadcn/components/ui/sonner";
+  import { Toaster } from "#shadcn/components/ui/sonner/index.js";
   import { toast, type ExternalToast } from "svelte-sonner";
   import { PUBLIC_BASE_URL, PUBLIC_API_URL } from "$app/env/public";
   import { UserPermissions, type AlertApiV3, availableLocales } from "#lib/scripts/from_backend/DBExtras.ts";
-  import { Badge } from "#shadcn/components/ui/badge";
-  import * as Sheet from "#shadcn/components/ui/sheet";
+  import { Badge } from "#shadcn/components/ui/badge/index.js";
+  import * as Sheet from "#shadcn/components/ui/sheet/index.js";
   import Alert from "#lib/components/generic/Alert.svelte";
-  import { Switch } from "#shadcn/components/ui/switch";
-  import { Label } from "#shadcn/components/ui/label";
+  import { Switch } from "#shadcn/components/ui/switch/index.js";
+  import { Label } from "#shadcn/components/ui/label/index.js";
   import ScrollArea from "#shadcn/components/ui/scroll-area/scroll-area.svelte";
   import { refreshAll, beforeNavigate, afterNavigate, onNavigate } from "$app/navigation";
-  import { Spinner } from "#shadcn/components/ui/spinner";
+  import { Spinner } from "#shadcn/components/ui/spinner/index.js";
   import { checkRoles } from "#lib/scripts/utils/checkRoles.ts";
   import { handleTrpcErrorWithToast, parseErrorMessage } from "#lib/scripts/utils/api.ts";
   import { m } from "#lib/paraglide/messages.js";
   import { getLocale, setLocale } from "#lib/paraglide/runtime.js";
+  import { Button } from "#shadcn/components/ui/button/index.js";
+  import { HoverCard, HoverCardTrigger, HoverCardContent } from "#shadcn/components/ui/hover-card/index.js";
 
   const { data: _internal, children } = $props();
   const { user, alertCount, pendingToasts, trpc } = $derived(_internal);
@@ -298,32 +299,27 @@
 </script>
 
 {#snippet navbar_main(orientation = "vertical")}
-  <NavigationMenu.Root viewport={orientation === "horizontal"}>
-    <NavigationMenu.List class="flex items-center-safe justify-center-safe {orientation === 'vertical' ? 'min-w-60 flex-col' : 'flex-row'}">
-      {#each links as link}
-        <NavigationMenu.Item>
-          {#if link.children}
-            <NavigationMenu.Trigger class="bg-transparent p-2 text-base font-normal {orientation === `vertical` ? `w-full` : ``}">{link.label}</NavigationMenu.Trigger>
-            <NavigationMenu.Content>
-              <ul class="grid gap-4 p-2">
-                <li>
-                  {#each link.children as child}
-                    <NavigationMenu.Link href={child.href} target={child.target} class="text-base text-nowrap">
-                      {child.label}
-                    </NavigationMenu.Link>
-                  {/each}
-                </li>
-              </ul>
-            </NavigationMenu.Content>
-          {:else}
-            <NavigationMenu.Link href={link.href} target={link.target} class="text-base text-nowrap">
-              {link.label}
-            </NavigationMenu.Link>
-          {/if}
-        </NavigationMenu.Item>
-      {/each}
-    </NavigationMenu.List>
-  </NavigationMenu.Root>
+  <div class="{orientation === 'vertical' ? 'flex-col-center' : 'flex-row-center'}">
+    {#each links as item (item.label)}
+      {#if item.href}
+        <Button variant="ghost" class="text-base" href={item.href}>{item.label}</Button>
+      {:else}
+          {let isOpen = $state(false)}
+          <HoverCard openDelay={100} closeDelay={100} bind:open={isOpen}>
+            <HoverCardTrigger>
+              <Button variant="ghost" class="text-base" onclick={() => isOpen = !isOpen}>{item.label}<ChevronDownIcon class="{isOpen ? "rotate-180" : ""} transition-transform duration-200" /></Button>
+            </HoverCardTrigger>
+            <HoverCardContent side="bottom" class="flex flex-col gap-0 w-[initial] p-1 py-2">
+              {#each item.children as subItem (subItem.label)}
+                {#if `href` in subItem}
+                  <Button variant="ghost" class="text-base text-left" href={subItem.href}>{subItem.label}</Button>
+                {/if}
+              {/each}
+            </HoverCardContent>
+          </HoverCard>
+      {/if}
+    {/each}
+  </div>
 {/snippet}
 
 <!-- #region Page title & favicon -->
