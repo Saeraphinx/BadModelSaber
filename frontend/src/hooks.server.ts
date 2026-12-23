@@ -5,6 +5,7 @@ import { m } from "#lib/paraglide/messages.js";
 import { PUBLIC_API_URL } from "$app/env/public";
 import { LOCAL_API_URL } from "$app/env/private";
 import { browser, dev } from "$app/env";
+import { redirect } from "@sveltejs/kit";
 
 // // creating a handle to use the paraglide middleware
 // const paraglideHandle: Handle = ({ event, resolve }) =>
@@ -60,13 +61,70 @@ export const handleFetch: HandleFetch = async ({ request, fetch: svelteFetch, ev
     });
 };
 
-const handleParaglide: Handle = ({ event, resolve }) =>
-  paraglideMiddleware(event.request, ({ request, locale }) => {
-    event.request = request;
+// export function checkAssetRedirect(pageType: `Sabers` | `Notes` | `Platforms` | `Avatars`, searchQuery: URLSearchParams): string {
+//   let id = searchQuery.get("id");
+//   if (id) {
+//     return `/assets/${id}`;
+//   } else {
+//     switch (pageType) {
+//       case `Sabers`:
+//         return `/assets?type=saber_saber`;
+//       case `Notes`:
+//         return `/assets?type=note_bloq`;
+//       case `Platforms`:
+//         return `/assets?type=platform_plat`;
+//       case `Avatars`:
+//         return `/assets?type=avatar_avatar`;
+//       default:
+//         return `/assets`;
+//     }
+//   }
+// }
 
-    return resolve(event, {
-      transformPageChunk: ({ html }) => html.replace("%paraglide.lang%", locale).replace("%paraglide.dir%", getTextDirection(locale)).replace("%bms.loadingSite%", m.loadingSite({}, { locale }))
-    });
+export function checkAssetRedirect(pageType: `Sabers` | `Notes` | `Platforms` | `Avatars`, searchQuery: URLSearchParams): never {
+  let id = searchQuery.get("id");
+  if (id) {
+    throw redirect(307, `/assets/${id}`);
+  } else {
+    switch (pageType) {
+      case `Sabers`:
+        throw redirect(307, `/assets?type=saber_saber`);
+      case `Notes`:
+        throw redirect(307, `/assets?type=note_bloq`);
+      case `Platforms`:
+        throw redirect(307, `/assets?type=platform_plat`);
+      case `Avatars`:
+        throw redirect(307, `/assets?type=avatar_avatar`);
+      default:
+        throw redirect(307, `/assets`);
+    }
+  }
+}
+
+const paraglideHandle: Handle = ({ event, resolve }) =>
+  paraglideMiddleware(event.request, ({ request: localizedRequest, locale }) => {
+    return resolve(
+      { ...event, request: localizedRequest },
+      {
+        transformPageChunk: ({ html }) => {
+          return html.replace('%lang%', locale).replace('%dir%', getTextDirection(locale));
+        }
+      }
+    );
   });
 
-export const handle: Handle = handleParaglide;
+export const handle: Handle = (input) => {
+  if (input.event.url.pathname.startsWith("/Sabers")) {
+    return checkAssetRedirect(`Sabers`, input.event.url.searchParams);
+  }
+  if (input.event.url.pathname.startsWith("/Notes")) {
+    return checkAssetRedirect(`Notes`, input.event.url.searchParams);
+  }
+  if (input.event.url.pathname.startsWith("/Platforms")) {
+    return checkAssetRedirect(`Platforms`, input.event.url.searchParams);
+  }
+  if (input.event.url.pathname.startsWith("/Avatars")) {
+    return checkAssetRedirect(`Avatars`, input.event.url.searchParams);
+  }
+  return paraglideHandle(input);
+};
