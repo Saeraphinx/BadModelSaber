@@ -247,6 +247,7 @@ export const updateThingsRouter = router({
             hideGithubId: User.validator.shape.hideGithubId.optional(),
             allowDiscordSignin: User.validator.shape.allowDiscordSignin.optional(),
             allowGithubSignin: User.validator.shape.allowGithubSignin.optional(),
+            allowGithubPatSignin: User.validator.shape.allowGithubPatSignin.optional(),
         })).mutation(async ({ input, ctx }) => {
             const user = ctx.user;
             if (input.id && input.id !== user.id) {
@@ -276,6 +277,9 @@ export const updateThingsRouter = router({
                 }
                 if (input.allowGithubSignin !== undefined) {
                     user.allowGithubSignin = input.allowGithubSignin;
+                }
+                if (input.allowGithubPatSignin !== undefined) {
+                    user.allowGithubPatSignin = input.allowGithubPatSignin;
                 }
             }
             await user.save().catch(handleCatch(`Error saving user ${ctx.user.id} (${ctx.user.username})`));

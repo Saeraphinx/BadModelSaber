@@ -9,6 +9,9 @@ import z, { ZodError } from 'zod/v4';
 import { Session, SessionData } from 'express-session';
 import { Keys } from '../shared/database/tables/Keys.ts';
 import { EnvConfig } from '../shared/EnvConfig.ts';
+import { Octokit } from '@octokit/rest';
+import { TTLCache } from '@isaacs/ttlcache';
+import { Logger } from '../shared/Logger.ts';
 
 
 // eslint-disable-next-line quotes
@@ -25,10 +28,10 @@ declare module 'express-session' {
 
 // inherits from express request obj
 declare module 'http' {
-  interface IncomingMessage {
-    session: Session & Partial<SessionData>;
-    database: DatabaseManager;
-  }
+    interface IncomingMessage {
+        session: Session & Partial<SessionData>;
+        database: DatabaseManager;
+    }
 }
 
 /**
@@ -39,12 +42,44 @@ export async function createContext(opts: CreateExpressContextOptions) {
     return await manualCreateContext(opts.req, opts.res);
 }
 
+const invalidTokensCache = new TTLCache<string, number>({ max: 1000, ttl: 1000 * 60 * 60 });
 export async function manualCreateContext(req: CreateExpressContextOptions['req'], res: CreateExpressContextOptions['res']) {
     let userId = undefined;
     let isApiKey = false;
     if (req.session?.userId) {
         userId = req.session.userId;
-    } else if (req.headers.authorization && req.headers.authorization.startsWith('Bearer ')) {
+    } else if (req.headers.authorization && req.headers.authorization.startsWith('Bearer github_pat_')) {
+        const token = req.headers.authorization.slice(7);
+        try {
+            const octokit = new Octokit({ auth: token });
+
+            if ((invalidTokensCache.get(token) ?? 0) > 2) {
+                throw new Error(`Too many invalid attempts for this GitHub token`);
+            }
+
+            // https://docs.github.com/en/rest/reference/users#get-the-authenticated-user
+            await octokit.rest.users.getAuthenticated().then(async (response) => {
+                if (response.status !== 200 || response.data === undefined) {
+                    throw new Error(`Invalid GitHub token`);
+                }
+                let profile = response.data;
+                const user = await User.findOne({ where: { githubId: profile.id.toString() } });
+                if (!user) {
+                    throw new Error(`Invalid GitHub token`);
+                }
+
+                if (user.allowGithubPatSignin === false) {
+                    throw new Error(`GitHub PAT sign-in is not allowed for this user`);
+                }
+
+                userId = user.id;
+            });
+        } catch (err) {
+            invalidTokensCache.set(token ? token : `unknown`, (invalidTokensCache.get(token ? token : `unknown`) ?? 0) + 1);
+            Logger.info(`GitHub token rejected: ${err}`);
+            // use the errors as a way to skip invalid tokens
+        }
+    } else if (req.headers.authorization && req.headers.authorization.startsWith('Bearer ') && EnvConfig.server.enableApiKeys) {
         const token = req.headers.authorization.slice(7);
         userId = await Keys.checkKey(token);
         isApiKey = true;
@@ -71,8 +106,8 @@ const t = initTRPC.context<Context>().meta<OpenApiMeta>().create({
                 ...shape.data,
                 formattedMessage: parseErrorMessage(error.cause),
                 zodError: error.code === 'BAD_REQUEST' && error.cause instanceof ZodError
-                        ? error.cause
-                        : undefined,
+                    ? error.cause
+                    : undefined,
             },
         };
     },
@@ -301,7 +336,7 @@ export function loggedInGameVersionProcedure(roles?: UserPermissions[] | { hasAl
     });
 }
 
-async function roleCheckLogic(ctx: Context, roles?: UserPermissions[] | { hasAllOf?: UserPermissions[], hasOneOf?: UserPermissions[], denied?: UserPermissions[] }, gameName?:string): Promise<User> {
+async function roleCheckLogic(ctx: Context, roles?: UserPermissions[] | { hasAllOf?: UserPermissions[], hasOneOf?: UserPermissions[], denied?: UserPermissions[] }, gameName?: string): Promise<User> {
     if (!ctx.userId) {
         throw new TRPCError({ code: 'UNAUTHORIZED', message: 'You are not logged in.' });
     }

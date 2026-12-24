@@ -418,6 +418,8 @@
     "hideDiscordId": "Hide Discord Publicly",
     "allowDiscordSignin": "Allow login with Discord",
     "allowGithubSignin": "Allow login with GitHub",
+    "allowGithubPatSignin": "Allow API login with GitHub PAT",
+    "allowGithubPatSigninDescription": "Enable using the API with a Fine-grained GitHub personal access token.",
     "username": "Username",
     "displayName": "Display Name",
     "bio": "Bio",

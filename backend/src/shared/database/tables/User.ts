@@ -124,6 +124,11 @@ export class User extends Model<InferAttributes<User>, InferCreationAttributes<U
     @Column(DataType.BOOLEAN)
     declare allowGithubSignin: CreationOptional<boolean>;
 
+    @AllowNull(false)
+    @Default(false)
+    @Column(DataType.BOOLEAN)
+    declare allowGithubPatSignin: CreationOptional<boolean>;
+
     @BelongsToMany(() => Project, () => ProjectAuthor)
     declare authoredProjects: NonAttribute<Project[]>;
 
@@ -159,6 +164,7 @@ export class User extends Model<InferAttributes<User>, InferCreationAttributes<U
         hideDiscordId: z.boolean(),
         allowDiscordSignin: z.boolean(),
         allowGithubSignin: z.boolean(),
+        allowGithubPatSignin: z.boolean(),
         createdAt: z.date(),
         updatedAt: z.date(),
         deletedAt: z.date().nullable()

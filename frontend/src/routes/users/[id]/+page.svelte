@@ -21,9 +21,10 @@
   import RolesEditorDialog from "../../../lib/components/dialogs/RolesEditorDialog.svelte";
   import z from "zod/v4";
   import * as Select from "../../../lib/shadcn/components/ui/select";
-  import { XIcon } from "@lucide/svelte";
+  import { XIcon, CircleQuestionMarkIcon } from "@lucide/svelte";
   import { m } from "#lib/paraglide/messages.js";
   import Spinner from "../../../lib/shadcn/components/ui/spinner/spinner.svelte";
+  import { HoverCard, HoverCardContent, HoverCardTrigger } from "../../../lib/shadcn/components/ui/hover-card/index.js";
 
   const { data: _internal } = $props();
   const { pageData, trpc, user, fetch } = $derived(_internal);
@@ -51,6 +52,8 @@
   let editHideGithubId = $state(false);
   let editAllowDiscordSignin = $state(false);
   let editAllowGithubSignin = $state(false);
+  let editAllowGithubPatSignin = $state(false);
+ 
   let editUserPlatforms: UserApiV3["userPlatforms"] = $state([]);
   let allowEditing = $derived.by(() => {
     if (!user) return false;
@@ -73,6 +76,7 @@
       hideGithubId?: boolean;
       allowDiscordSignin?: boolean;
       allowGithubSignin?: boolean;
+      allowGithubPatSignin?: boolean;
       userPlatforms: { platform: PlatformType; username: string }[];
     } = {
       id: pdUser.id,
@@ -86,6 +90,7 @@
       editData.hideGithubId = editHideGithubId;
       editData.allowDiscordSignin = editAllowDiscordSignin;
       editData.allowGithubSignin = editAllowGithubSignin;
+      editData.allowGithubPatSignin = editAllowGithubPatSignin;
     }
 
     trpc.internal.updateThings.user.updateUser
@@ -108,6 +113,7 @@
     editUserPlatforms = pdUser?.userPlatforms || [];
     editAllowDiscordSignin = user?.allowDiscordSignin || false;
     editAllowGithubSignin = user?.allowGithubSignin || false;
+    editAllowGithubPatSignin = user?.allowGithubPatSignin || false;
   });
   // #endregion
 
@@ -330,6 +336,22 @@
               <Label for="allowGithubSignin">{m[`users.allowGithubSignin`]()}</Label>
             </div>
           </div>
+          <div class="flex-row-center gap-4">
+            <div class="flex-row-center gap-2">
+              <Checkbox bind:checked={editAllowGithubPatSignin} disabled={user?.githubId === null} />
+              <Label for="allowGithubPatSignin">
+                {m[`users.allowGithubPatSignin`]()}
+                <HoverCard>
+                  <HoverCardTrigger>
+                    <CircleQuestionMarkIcon class="w-4 h-4" />
+                  </HoverCardTrigger>
+                  <HoverCardContent>
+                    <p>{m[`users.allowGithubPatSigninDescription`]()}</p>
+                  </HoverCardContent>
+                </HoverCard>
+              </Label>
+            </div>
+          </div>
         {/if}
         <Button onclick={onEditSubmit}>{m[`dialogs.saveChanges`]()}</Button>
       </div>
@@ -362,7 +384,7 @@
               }}>{m[`users.linkToDiscord`]()}</Button
             >
           </div>
-          <Label for="apiKeys">{m[`users.apiKeys`]()}</Label>
+          <!-- <Label for="apiKeys">{m[`users.apiKeys`]()}</Label>
           <div class="mt-4 flex-col-center gap-4">
             {#await browser ? trpc.internal.auth.listApiKeys.query() : new Promise<never>(() => {})}
               <Spinner />
@@ -413,7 +435,7 @@
                 }}>{m[`users.generateApiKey`]()}</Button
               >
             {/await}
-          </div>
+          </div> -->
         </div>
       {/if}
     </Tabs.Content>
