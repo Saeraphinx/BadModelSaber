@@ -200,6 +200,9 @@
         <span class="text-xs text-orange-300">{m[`mods.deprecatedVersionWarningDescription`]()}</span>
       </div>
     {/if}
+    {#if selectedGameVersion?.promoArtUrl}
+      <img src={selectedGameVersion.promoArtUrl} alt="Promo Art" class="w-full rounded-md" />
+    {/if}
   </div>
 {/snippet}
 
