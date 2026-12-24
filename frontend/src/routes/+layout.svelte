@@ -319,7 +319,7 @@
           <HoverCardTrigger>
             <Button variant="ghost" class="text-base" onclick={() => (isOpen = !isOpen)}>{item.label}<ChevronDownIcon class="{isOpen ? 'rotate-180' : ''} transition-transform duration-200" /></Button>
           </HoverCardTrigger>
-          <HoverCardContent side="bottom" class="flex w-[initial] flex-col gap-0 p-1 py-2">
+          <HoverCardContent side="bottom" class="flex w-[initial] flex-col gap-0 p-1 py-2 mt-0">
             {#each item.children as subItem (subItem.label)}
               {#if `href` in subItem}
                 <Button variant="ghost" class="text-left text-base" href={subItem.href}>{subItem.label}</Button>

@@ -1,7 +1,7 @@
 <script lang="ts">
   import { m } from "#lib/paraglide/messages.js";
-  import { Button, type ButtonProps } from "#shadcn/components/ui/button";
-  import * as Dialog from "#shadcn/components/ui/dialog";
+  import { Button, type ButtonProps } from "#shadcn/components/ui/button/index.ts";
+  import * as Dialog from "#shadcn/components/ui/dialog/index.ts";
   import { onMount, type Snippet } from "svelte";
   import type { ClassValue } from "svelte/elements";
   import { Status } from "#lib/scripts/from_backend/DBExtras.ts";

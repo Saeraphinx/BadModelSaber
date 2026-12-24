@@ -2,24 +2,29 @@
   import MiniPagination from "#lib/components/generic/MiniPagination.svelte";
   import ModCard from "#lib/components/mods/ModCard.svelte";
   import { m } from "#lib/paraglide/messages.js";
-  import { Status, UserPermissions, type GameVersionApiV3, type GameVersionApiV3_full } from "#lib/scripts/from_backend/DBExtras.ts";
+  import { Status, UserPermissions, type GameVersionApiV3, type GameVersionApiV3_full, type VersionApiV3, type ProjectApiV3 } from "#lib/scripts/from_backend/DBExtras.ts";
   import { generateProjectSearchEngine } from "#lib/scripts/utils/search.js";
   import { getStatusString, sortCategoriesPublic } from "#lib/scripts/utils/stylizer.ts";
   import Checkbox from "#shadcn/components/ui/checkbox/checkbox.svelte";
-  import * as Collapsible from "#shadcn/components/ui/collapsible";
+  import * as Collapsible from "#shadcn/components/ui/collapsible/index.ts";
   import Input from "#shadcn/components/ui/input/input.svelte";
   import Label from "#shadcn/components/ui/label/label.svelte";
-  import * as Select from "#shadcn/components/ui/select";
+  import * as Select from "#shadcn/components/ui/select/index.ts";
+  import * as Tabs from "#shadcn/components/ui/tabs/index.ts";
   import Skeleton from "#shadcn/components/ui/skeleton/skeleton.svelte";
-  import { ChevronRightIcon, FunnelIcon, TriangleAlertIcon } from "@lucide/svelte";
+  import { ChevronRightIcon, FunnelIcon, TriangleAlertIcon, DownloadIcon } from "@lucide/svelte";
   import { onMount, tick, untrack } from "svelte";
   import { MediaQuery } from "svelte/reactivity";
   import { Button } from "#lib/shadcn/components/ui/button/index.ts";
   import { getAllowedVersionStatuses } from "#lib/scripts/utils/checkRoles.ts";
-  import * as Drawer from "../../lib/shadcn/components/ui/drawer";
+  import * as Drawer from "../../lib/shadcn/components/ui/drawer/index.ts";
   import { goto } from "$app/navigation";
   import { page } from "$app/state";
-  import { Separator } from "../../lib/shadcn/components/ui/separator";
+  import { Separator } from "../../lib/shadcn/components/ui/separator/index.ts";
+  import { getProjectThumbnailUrl, getVersionDownloadUrl } from "../../lib/scripts/utils/api.ts";
+  import DownloadButton from "../../lib/components/generic/DownloadButton.svelte";
+  import StatusHoverCard from "../../lib/components/generic/StatusHoverCard.svelte";
+  import BigPagination from "../../lib/components/generic/BigPagination.svelte";
 
   const { data: _internal } = $props();
   const {
@@ -41,6 +46,8 @@
   let selectedGameVersionId = $state<string>(query.gameVersionId || ``);
   let selectedGameVersion = $derived.by(() => gameVersions.find((v) => v.id === parseInt(selectedGameVersionId)));
   // #endregion
+
+  let viewState: `grid` | `list` = $state(`grid`);
 
   let isFilterStatusVisible = $state(true);
   let isFilterCategoryVisible = $state(true);
@@ -66,7 +73,7 @@
   });
   let totalSize = $derived(filteredMods.length);
   let currentPage = $state(1);
-  let pageSize = $state(20);
+  let pageSize = $state(40);
   let filterModsPageView = $derived.by(() => {
     let startIndex = (currentPage - 1) * pageSize;
     let endIndex = startIndex + pageSize;
@@ -96,6 +103,10 @@
   onMount(async () => {
     isLoading = true;
     fetchMods();
+    const storedViewState = localStorage.getItem(`mods-viewState`);
+    if (storedViewState === `grid` || storedViewState === `list`) {
+      viewState = storedViewState;
+    }
   });
 
   $effect(() => {
@@ -123,11 +134,21 @@
     if (currentPage !== 1 && totalSize < pageSize) {
       currentPage = 1;
     }
+
+    localStorage.setItem(`mods-viewState`, viewState);
   });
 </script>
 
 {#snippet searchFilter()}
   <div class="flex flex-col gap-2 rounded-md bg-card p-4">
+    <div class="flex w-full flex-row gap-2">
+      <Tabs.Root class="w-full" bind:value={viewState}>
+        <Tabs.List class="w-full">
+          <Tabs.Trigger value="grid">{m[`search.grid`]()}</Tabs.Trigger>
+          <Tabs.Trigger value="list">{m[`search.list`]()}</Tabs.Trigger>
+        </Tabs.List>
+      </Tabs.Root>
+    </div>
     <div class="flex w-full flex-row gap-2">
       <Input bind:value={searchQuery} placeholder={m[`search.placeholder`]()} />
       {#if tooSmall.current}
@@ -244,6 +265,74 @@
   </Collapsible.Root>
 {/snippet}
 
+{#snippet tableView(mods: { project: ProjectApiV3; version: VersionApiV3 }[])}
+  {const seperatedByCategory: Record<string, { project: ProjectApiV3; version: VersionApiV3 }[]> = $derived(mods.reduce((acc, mod) => {
+    const category = mod.project.category ?? "Uncategorized";
+    if (!acc[category]) acc[category] = [];
+    acc[category].push(mod);
+    return acc;
+  }, {} as Record<string, { project: ProjectApiV3; version: VersionApiV3 }[]>))}
+  <div>
+    <style>
+      @scope {
+        thead {
+          font-weight: bold;
+          padding: 0.5rem;
+        }
+        th {
+          background-color: #2c2c2c80;
+          padding: 0.5rem;
+        }
+        th:first-child {
+          border-top-left-radius: 0.5rem;
+        }
+        th:last-child {
+          border-top-right-radius: 0.5rem;
+        }
+        tr:nth-child(even) {
+          background-color: #2c2c2c40;
+        }
+      }
+    </style>
+    <table class="w-full">
+      <thead>
+        <tr>
+          <th><!-- icon --></th>
+          <th><p>{m[`common.mod`]()}</p></th>
+          <th><p>{m[`common.version`]()}</p></th>
+          <th><p>{m[`common.dataTable.summary`]()}</p></th>
+          <th><!-- actions --></th>
+        </tr>
+      </thead>
+      <tbody>
+        {#each Object.entries(seperatedByCategory) as [category, mods]}
+          <tr>
+            <td colspan="5" class="font-bold text-lg pl-2 py-1">{category}</td>
+          </tr>
+          {#each mods as mod}
+            <tr>
+              <td class="min-[500px]:w-15 max-[500px]:opacity-0">
+                <img src={getProjectThumbnailUrl(mod.project)} alt="icon" class="m-1 h-12 w-12 rounded-md" />
+              </td>
+              <td>
+                <a href={`/mods/${mod.project.id}`} class="text-base font-bold text-wrap not-sm:max-w-16 min-[300px]:break-all">
+                  {mod.project.name}
+                  {#if mod.version.status !== Status.Verified}
+                    <StatusHoverCard type="mod" status={mod.version.status} />
+                  {/if}
+                </a>
+              </td>
+              <td><p class="px-2 text-center">{mod.version.semver}</p></td>
+              <td><p class="line-clamp-1 text-ellipsis">{mod.project.summary}</p></td>
+              <td><DownloadButton class="size-9 mr-2" href={getVersionDownloadUrl(mod.version)} status={mod.version.status} downloadType="mod"><DownloadIcon /></DownloadButton></td>
+            </tr>
+          {/each}
+        {/each}
+      </tbody>
+    </table>
+  </div>
+{/snippet}
+
 <div class="m-auto mb-4 flex max-w-[95%] flex-row gap-4 not-md:flex-col">
   <!-- left filter/search bar -->
   {#if !tooSmall.current}
@@ -262,9 +351,14 @@
   <!-- right content area -->
   <div class="flex flex-1 flex-row flex-wrap items-start justify-center-safe gap-4">
     {#if !isLoading}
-      {#each filterModsPageView as mod}
-        <ModCard project={mod.project} version={mod.version} gameDisplayName={selectedGame?.displayName} />
-      {/each}
+      {#if viewState == `grid`}
+        {#each filterModsPageView as mod}
+          <ModCard project={mod.project} version={mod.version} gameDisplayName={selectedGame?.displayName} />
+        {/each}
+      {:else if viewState == `list`}
+        {@render tableView(filterModsPageView)}
+      {/if}
+      <BigPagination bind:totalItems={totalSize} bind:selectedPageSize={pageSize} bind:currentPage />
     {:else}
       {#each { length: pageSize }}
         <Skeleton class="h-64 w-84 rounded-md" />

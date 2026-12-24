@@ -186,7 +186,9 @@
       "small": "Small",
       "normal": "Normal",
       "large": "Large"
-    }
+    },
+    "grid": "Grid View",
+    "list": "List View"
   },
   "assets": {
     "noAssetsFound": "No models or assets found.",
