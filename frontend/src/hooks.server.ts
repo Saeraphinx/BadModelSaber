@@ -24,7 +24,7 @@ export const handleFetch: HandleFetch = async ({ request, fetch: svelteFetch, ev
   let modifiedRequest = request;
   let fetchToUse = svelteFetch;
 
-  if (!browser && request.url.startsWith(PUBLIC_API_URL)) {
+  if (!browser && PUBLIC_API_URL && request.url.startsWith(PUBLIC_API_URL)) {
     // replace url with local version if the request is going to the API, no need to hit the proxy
     let url = new URL(LOCAL_API_URL ? request.url.replace(PUBLIC_API_URL, LOCAL_API_URL || PUBLIC_API_URL) : request.url);
 
@@ -107,7 +107,7 @@ const paraglideHandle: Handle = ({ event, resolve }) =>
       { ...event, request: localizedRequest },
       {
         transformPageChunk: ({ html }) => {
-          return html.replace('%paraglide.lang%', locale).replace('%paraglide.dir%', getTextDirection(locale));
+          return html.replace('%paraglide.lang%', locale).replace('%paraglide.dir%', getTextDirection(locale)).replace('%bms.loadingSite%', m[`loadingSite`]());
         }
       }
     );

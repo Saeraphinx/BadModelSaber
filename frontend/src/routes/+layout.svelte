@@ -402,7 +402,7 @@
       }
     }
   </style>
-  {#each Array(75) as _, i}
+  {#each Array(50) as _, i}
     <span class="absolute h-1.5 w-1.5 rounded-full bg-white/50 animate-fall{Math.floor(Math.random() * 2) + 1}" style="left: {Math.random() * 100}%; top: {-10}px; animation-delay: {Math.random() * 20 - 20}s; animation-duration: {20 + Math.random() * 10}s;"></span>
   {/each}
 </div>
@@ -419,9 +419,9 @@
       <div class="flex-col-center">
         <span class="text-xl font-bold">{m[`name`]()}</span>
 
-        {#if PUBLIC_BASE_URL.includes(`localhost`)}
+        {#if PUBLIC_BASE_URL?.includes(`localhost`)}
           <Badge variant="outline" class="bg-linear-to-tl from-[#8e28e260] to-[#DC2DE260]">Development Instance</Badge>
-        {:else if PUBLIC_BASE_URL.includes(`saera.gay`)}
+        {:else if PUBLIC_BASE_URL?.includes(`saera.gay`)}
           <Badge variant="outline" class="bg-linear-to-tl from-[#DC2DE260] to-[#8e28e260]">Public Development Instance</Badge>
         {/if}
       </div>
