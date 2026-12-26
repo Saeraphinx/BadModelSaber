@@ -243,19 +243,15 @@
             {#if !aiUsageType}
               {m[`mods.aiUsage`]()}
             {:else}
-              {aiUsageType}
+              {m[`enums.aiUsage.${aiUsageType}`]()}
             {/if}
           </Select.Trigger>
           <Select.Content class="w-full">
-            <Select.Item class="capitalize" value="none">
-              {m[`enums.aiUsage.none`]()}
-            </Select.Item>
-            <Select.Item class="capitalize" value="assisted">
-              {m[`enums.aiUsage.assisted`]()}
-            </Select.Item>
-            <Select.Item class="capitalize" value="vibecoded">
-              {m[`enums.aiUsage.vibecoded`]()}
-            </Select.Item>
+            {#each Object.values(AIUsageType) as type}
+              <Select.Item class="capitalize" value={type}>
+                {m[`enums.aiUsage.${type}`]()}
+              </Select.Item>
+            {/each}
           </Select.Content>
         </Select.Root>
         <p class="mt-2 pl-1 text-sm text-muted-foreground">{aiUsageType ? m[`mods.aiUsageDescription.${aiUsageType}`]() : ""}</p>
