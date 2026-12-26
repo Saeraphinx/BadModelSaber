@@ -157,6 +157,7 @@
         semver: semverString,
         platform,
         supportedGameVersionIds: supportedGameVersionIds,
+        aiUsageType: aiUsageType,
         dependencies: webDependencies.map((d) => {
           return { pId: d.pId, sv: d.sv };
         })
