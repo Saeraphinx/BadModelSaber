@@ -247,7 +247,7 @@
             {/if}
           </Select.Trigger>
           <Select.Content class="w-full">
-            {#each Object.values(AIUsageType) as type}
+            {#each [`none`, `vibecoded`] as type}
               <Select.Item class="capitalize" value={type}>
                 {m[`enums.aiUsage.${type}`]()}
               </Select.Item>

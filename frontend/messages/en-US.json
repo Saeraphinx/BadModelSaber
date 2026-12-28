@@ -285,9 +285,8 @@
     "gameVersionNotDeprecated": "This version is currently supported.",
     "aiUsage": "AI Usage",
     "aiUsageDescription": {
-      "none": "No/minimal LLM usage was used in the creation of this version. Tools such as Google's AI Search do not count as AI usage for this purpose.",
-      "assisted": "LLMs were used to create a select few parts of this version, such as methods, single files, or other minor code segments.",
-      "vibecoded": "LLMs were used extensively to create this version, but all AI-generated content has been reviewed and edited by humans. AI-generated content that has not been reviewed & understood by humans is not allowed on BeatMods."
+      "none": "No/minimal LLM usage was used in the creation of this version. Tools such as Google's AI Search or inline suggestions do not count as AI usage for this purpose.",
+      "vibecoded": "LLMs were used extensively to create this version, but all AI-generated content has been reviewed and edited by humans. Vibecoded, or AI-generated content that has not been reviewed & understood by humans, is not allowed on BeatMods."
     },
     "createProject": {
       "title": "Create Project",
@@ -547,7 +546,6 @@
     },
     "aiUsage": {
       "none": "None",
-      "assisted": "AI-Assisted",
       "vibecoded": "AI-Generated & Human Reviewed"
     }
   },
