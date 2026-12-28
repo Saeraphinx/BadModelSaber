@@ -130,7 +130,7 @@ export class EnvConfig {
                 break;
         }
 
-        if (fs.existsSync(`${process.env.NODE_ENV}.env`)) {
+        if (fs.existsSync(`.${process.env.NODE_ENV}.env`)) {
             dotenv.config({ path: `.${process.env.NODE_ENV}.env`, quiet: true });
             console.log(`Loading environment configuration from .${process.env.NODE_ENV}.env`);
         }
@@ -154,7 +154,7 @@ export class EnvConfig {
             port: parseInt(process.env.PORT || `${DEFAULT_CONFIG.server.port}`),
             frontendUrl: process.env.FRONTEND_URL || DEFAULT_CONFIG.server.frontendUrl,
             backendUrl: process.env.BACKEND_URL || DEFAULT_CONFIG.server.backendUrl,
-            corsOrigin: process.env.CORS_ORIGIN?.split(`,`) || DEFAULT_CONFIG.server.corsOrigin,
+            corsOrigin: process.env.CORS_ORIGIN === `*` ? `*` : process.env.CORS_ORIGIN?.split(`,`) || DEFAULT_CONFIG.server.corsOrigin,
             corsAllowCredentials: process.env.CORS_ALLOW_CREDENTIALS === `true` || DEFAULT_CONFIG.server.corsAllowCredentials,
             apiRoute: process.env.API_ROUTE || DEFAULT_CONFIG.server.apiRoute,
             fileRoute: process.env.FILE_ROUTE || DEFAULT_CONFIG.server.fileRoute,
